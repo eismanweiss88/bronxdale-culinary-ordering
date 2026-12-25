@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Josefin+Sans:wght@400;600;700&family=Poiret+One&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
- --bg:#09090a;--card:#131315;--ink:#eeeff1;--mute:#9da1a7;
+ --bg:#09090a;--card:#131315;--ink:#eeeff1;--mute:#b6babf;
  --line:#26272b;--edge:#45484d;--onacc:#0a0a0b;--soft:#1b1c1f;
  --navy:#0b0b0c;--navy2:#000;--accent:#c9cdd2;--accent2:#eef0f2;--err:#f08b7b;--ok:#9fd6b2;--okb:#132019;
  --silver:linear-gradient(180deg,#f3f4f5 0%,#d5d8dc 45%,#b4b9be 100%);
@@ -156,7 +156,7 @@ ol.matches li{align-items:center}
 .bulk p{margin:0;flex:1 1 200px}
 .sentctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sentctl .step{background:var(--card)}
-.sentctl .saved{font-size:14px;color:var(--mute)}
+.sentctl .saved{font-size:15px;color:var(--ink);font-weight:700}
 .redo-done{margin:0;padding:0 18px 16px;color:var(--ok);font-weight:700}
 .tip{font-size:15px;color:var(--mute);margin:0 0 10px}
 .warn{font-size:15px;color:var(--err);font-weight:700;margin:0 0 10px}
@@ -166,7 +166,7 @@ ol.matches li.best{border-color:#8f949a;background:#18181b}
 .pill{display:inline-flex;align-items:center;font-family:var(--deco);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#0a0a0b;background:var(--silver);border-radius:999px;padding:4px 10px 2px;margin-bottom:6px}
 ol.matches .info{flex:1}
 .nm{font-weight:700;font-size:17px;line-height:1.25}
-.mt{font-size:14px;color:var(--mute);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.mt{font-size:15px;color:var(--mute);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .badge{display:inline-flex;align-items:center;font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.02em}
 .b-Dry{background:var(--dryb);color:var(--dry)}.b-Refrigerated{background:var(--refb);color:var(--ref)}.b-Frozen{background:var(--frob);color:var(--fro)}.b-Note{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .add.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #8f949a}
@@ -502,6 +502,12 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     'canola oil': ['oil canola', 'oil vegetable', 'vegetable oil'], 'olive oil': ['oil olive', 'evoo'], crisco: ['=shortening'],
     'maple syrup': ['syrup maple', 'syrup pancake'], 'pancake syrup': ['syrup pancake', 'syrup maple'],
     'pizza flour': ['=flour high gluten', 'flour hi gluten'], 'hair nets': ['=hairnet'], 'hair net': ['=hairnet'], hairnets: ['=hairnet'], bowties: ['=farfalle'], bowtie: ['=farfalle'], 'bow ties': ['=farfalle'], 'bow tie pasta': ['=farfalle'], 'bowtie pasta': ['=farfalle'], russet: ['=potato idaho'], 'russet potatoes': ['=potato idaho'], 'russet potato': ['=potato idaho'], 'baking potatoes': ['=potato idaho'], 'gallon bags': ['=bag freezer 1 gal zip'], 'gallon plastic bags': ['=bag freezer 1 gal zip'], 'gallon ziploc bags': ['=bag freezer 1 gal zip'], 'gallon ziplocs': ['=bag freezer 1 gal zip'], 'sanitizer bucket': ['=sanitizer multi quat'], 'sani bucket': ['=sanitizer multi quat'], quat: ['=sanitizer multi quat'], 'quat sanitizer': ['=sanitizer multi quat'], 'surface sanitizer': ['=sanitizer multi quat'], 'whole turkey': ['=turkey whole'], 'whole turkeys': ['=turkey whole'], 'whole chicken': ['=chicken whole'], 'whole chickens': ['=chicken whole'], 'gluten free flour': ['=gf all purpose flour', 'gf flour'], 'gf flour': ['=gf all purpose flour', 'gf flour'], 'parchment paper full sheet': ['=pan liner 16x24', 'parchment 16x24'], 'full sheet parchment': ['=pan liner 16x24', 'parchment 16x24'], 'parchment paper half sheet': ['=pan liner 12x16', 'parchment 12x16'], 'piping bag': ['=pastry bag disposable'], 'piping bags': ['=pastry bag disposable'], 'good vanilla': ['=pure vanilla extract'], 'real vanilla': ['=pure vanilla extract'], 'land o lakes': ['=butter'], 'land o lakes butter': ['=butter'], 'kraft singles': ['=american cheese sliced'], 'pam spray': ['=pan spray'], 'pam': ['pan spray', 'spray'],
+    'rooster sauce': ['=sriracha'], 'rooster': ['=sriracha'], 'purple onion': ['=onion red'], 'purple onions': ['=onion red'],
+    'parchment': ['=pan liner'], 'parchment paper': ['=pan liner'], 'baking paper': ['=pan liner'], 'sheet pan paper': ['=pan liner'], 'sheet pan liners': ['=pan liner'], 'paper for sheet pans': ['=pan liner'], 'paper you put on sheet pans': ['=pan liner'],
+    'foil pans with lids': ['=pan steam half', 'pan alum combo'], 'foil pan with lid': ['=pan steam half', 'pan alum combo'], 'foil pan': ['=pan steam', 'pan alum'], 'foil pans': ['=pan steam', 'pan alum'], 'aluminum pans': ['=pan steam', 'pan alum'], 'aluminum pan': ['=pan steam', 'pan alum'], 'tin pans': ['=pan steam', 'pan alum'], 'disposable pans': ['=pan steam', 'pan alum'],
+    'crema mexicana': ['=mexican crema', 'sour cream'], 'crema': ['=mexican crema', 'sour cream'], 'cilantro fresco': ['=cilantro'], 'perejil fresco': ['=parsley'], 'queso blanco': ['=queso fresco'],
+    'black gloves': ['=glove nitrile black'], 'black nitrile gloves': ['=glove nitrile black'], 'nitrile gloves': ['=glove nitrile'],
+    'vanilla bean paste': ['=vanilla bean paste', 'vanilla paste'], 'vanilla paste': ['=vanilla bean paste', 'vanilla paste'], 'glucose syrup': ['=glucose', 'corn syrup'], 'glucose': ['=glucose', 'corn syrup'],
     'paper towel': ['=towel paper', 'towel roll'], napkin: ['napkin'], 'parchment paper': ['=parchment', 'pan liner'], parchment: ['parchment', 'pan liner'],
     'plastic wrap': ['=film wrap', 'film plastic', 'cling wrap'], 'saran wrap': ['=film wrap', 'film plastic'], 'cling wrap': ['film wrap'],
     'aluminum foil': ['foil aluminum', 'foil'], 'aluminum pan': ['=pan steam', 'pan aluminum', 'pan foil'], 'foil pan': ['=pan steam', 'pan aluminum'],
@@ -845,9 +851,10 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     if (/^(or|optional|to taste|see|preferably|if|such as|about|approximately|weighing|each|at room temperature|room temperature|for (garnish|serving|decoration|dusting|greasing|brushing|the pan|frying|sprinkling|drizzling|topping))\b/.test(n)) return true;
     const ws = n.split(' ').filter(Boolean);
     if (ws.length === 1 && FORM_ONE.test(ws[0])) return false;
-    const kind = w => ix && !NOT_KIND.test(w) && ((ix.kindCount.get(stem(w)) || ix.kindCount.get(w) || 0) >= 3);
-    const known = w => ix && !PREP.has(w) && !CUT.test(w) && !FORM_ONE.test(w) && !STOP.has(w) && !NOT_KIND.test(w) && ((ix.vocab.get(w) || ix.vocab.get(stem(w)) || {}).df || 0) >= 2;
-    if (ix && ws.some(w => PREP.has(w) || (CUT.test(w) && !STOP.has(w) && w.length > 3) || (/[a-z]{3}ed$/.test(w) && !ix.vocab.has(w)) || (ws.length > 1 && FORM_ONE.test(w))) && !ws.some(kind) && (PREP.has(ws[0]) || CUT.test(ws[0]) || STOP.has(ws[0]) || /^\d/.test(ws[0]) || ws.slice(1).some(w => (CUT.test(w) && w.length > 3 && !STOP.has(w)) || /[a-z]{3}ed$/.test(w)) || !ws.some(known)) && !ws.some(w => unitOf(w) && unitOf(w) !== 'weight')) return true;
+    const one = w => w.replace(/(?<=[a-z]{3})s$/, ''); // "gloves" -> "glove" (stem() gives "glof")
+    const kind = w => ix && !NOT_KIND.test(w) && ((ix.kindCount.get(stem(w)) || ix.kindCount.get(w) || ix.kindCount.get(one(w)) || 0) >= 3);
+    const known = w => ix && !PREP.has(w) && !CUT.test(w) && !FORM_ONE.test(w) && !STOP.has(w) && !NOT_KIND.test(w) && ((ix.vocab.get(w) || ix.vocab.get(stem(w)) || ix.vocab.get(one(w)) || {}).df || 0) >= 2;
+    if (ix && ws.some(w => PREP.has(w) || (CUT.test(w) && !STOP.has(w) && w.length > 3) || (/[a-z]{3}ed$/.test(w) && !ix.vocab.has(w)) || (ws.length > 1 && FORM_ONE.test(w))) && !ws.some(kind) && (PREP.has(ws[0]) || CUT.test(ws[0]) || STOP.has(ws[0]) || /^\d/.test(ws[0]) || !ws.some(known)) && !ws.some(w => unitOf(w) && unitOf(w) !== 'weight')) return true;
     return ws.some(w => PREP.has(w) || CUT.test(w)) && ws.every(w => PREP.has(w) || CUT.test(w) || STOP.has(w) || /^\d/.test(w) || new RegExp('^(' + KITCHEN_U + ')$').test(w));
   }
   const STORAGE_WORDS = {
@@ -873,7 +880,8 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     if (t.length <= 3 || /\d/.test(t)) return t;
     if (/ies$/.test(t) && t.length > 4) return t.slice(0, -3) + 'y';
     if (/(ches|shes|sses|xes|zes|oes)$/.test(t)) return t.slice(0, -2);
-    if (/ves$/.test(t)) return t.slice(0, -3) + 'f';
+    if (/^(hal|lea|loa|cal|shel|wol|scar|thie|el)ves$/.test(t)) return t.slice(0, -3) + 'f'; // halves, leaves, loaves; not gloves, olives, cloves, chives
+    if (t === 'knives') return 'knife';
     if (/(oni|ini|oli|ali)s$/.test(t)) return t.slice(0, -1); // pepperonis, zucchinis, raviolis
     if (/s$/.test(t) && !/(ss|us|is)$/.test(t)) return t.slice(0, -1);
     return t;
@@ -1197,7 +1205,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     const rest = []; for (let k = from; k < ws.length && !/^(and|n|y)$/.test(ws[k]); k++) if (!STOP.has(ws[k])) rest.push(ws[k]);
     return rest.length > 0 && rest.every(w => CONTEXT[w] || CONTEXT[stem(w)]);
   }
-  function parenComment(x) { const n = norm(x); return /\d/.test(n) || /^(optional|about|appx|approx|approximately|see|preferably|or|if|such as|like|for|can|do|it'?s)\b/.test(n) || commentSeg(x); }
+  function parenComment(x) { const n = norm(x); return /\d/.test(n) || /^(optional|about|appx|approx|approximately|see|preferably|or|if|such as|like|for|can|do|it'?s)\b/.test(n) || /^(?:egg )?(wash|garnish|sauce|dressing|batter|filling|topping|frying|dough|crust|marinade|glaze|breading|dredging|dusting|greasing|decoration)$/.test(n) || commentSeg(x); }
   // ---------- talking: fillers and changes of mind ----------
   // "um I need uh two cases", "two cases of mozzarella no wait make that three", "a case of butter scratch that"
   const SAY_FILLER = /(^|[\s,.])(?:um+|uh+|uhh+|uhm+|er+m*|erm|hmm+|mm+|ah+|you know|i guess|let me see|let'?s see|lemme see|okay so|ok so|alright so|all right so)(?=[\s,.!?]|$)/gi;
@@ -1222,14 +1230,23 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
   // "hi this is chef Gary for my culinary class, I need ...": the introduction is not an item
   const SAY_INTRO = /^(?=[^]*?\b(?:hi|hello|hey|good (?:morning|afternoon|evening)|this is|it'?s me|it is|chef|mrs?\.?|ms\.?|miss|for my|for the|my class|my students)\b)[^]{0,160}?\b(?:i need|i'?d like|i would like|i'?ll need|i will need|i'?m going to need|i'?m gonna need|gonna need|can i (?:get|have|order)|could i (?:get|have|order)|can we (?:get|have)|could we (?:get|have)|we need|we'?ll need|please send(?: me)?|send me|i want|we want|i'?d like to order|i want to order|i need to order)\b[\s,:]*/i;
   function speechEdits(text) {
-    text = String(text || '').replace(SAY_FILLER, '$1 ').replace(SAY_NUMU, (m, t, o, w) => String(t ? SAY_W[t.toLowerCase()] + SAY_W[o.toLowerCase()] : SAY_W[w.toLowerCase()]));
+    // dictation hears "unsalted" as "on salted" / "un salted" / "and salted" after butter
+    text = String(text || '').replace(/\b(butter|margarine)\s+(?:on|un|an|and)[\s-]+salted\b/gi, '$1 unsalted').replace(/\b(?:on|un)[\s-]+salted\s+(butter|margarine)\b/gi, 'unsalted $1');
+    text = text.replace(SAY_FILLER, '$1 ').replace(SAY_NUMU, (m, t, o, w) => String(t ? SAY_W[t.toLowerCase()] + SAY_W[o.toLowerCase()] : SAY_W[w.toLowerCase()]));
     if (!/\n/.test(text.trim())) text = text.replace(SAY_INTRO, '');
     for (let n = 0; n < 6; n++) {
       const sc = SAY_SCRATCH.exec(text), fx = SAY_FIX.exec(text);
       const m = sc && (!fx || sc.index <= fx.index) ? sc : fx; if (!m) break;
       const before = text.slice(0, m.index).replace(/[\s,.;!?]+$/, ''), after = text.slice(m.index + m[0].length);
       const st = lastItemStart(before), head = before.slice(0, st).replace(/(?:[\s,]|\b(?:and|also|plus|then)\b)+$/i, ''), prev = before.slice(st).trim();
-      if (m === sc) { text = head + (head.trim() ? ', ' : '') + after; continue; }
+      if (m === sc) {
+        // "butter the salted kind, scratch that, unsalted": a lone describing word after "scratch that" corrects the item instead of deleting it
+        SAY_SEP.lastIndex = 0; const nx0 = SAY_SEP.exec(after), said0 = (nx0 ? after.slice(0, nx0.index) : after).trim();
+        const mod = said0.match(/^(?:the\s+)?((?:un|non|low|reduced|fat|sugar|gluten)?[\s-]*(?:salted|sodium|fat|free|sugar)|large|small|medium|jumbo|red|green|yellow|white|whole|skim|fresh|frozen|shredded|sliced|diced|grated|boneless|skinless|organic|plain|sweet|hot|mild|light|dark)(?:\s+(?:kind|one|ones|type))?(?:\s+(?:instead|please))?$/i);
+        if (prev && mod) { const core = prev.replace(/\b(?:the\s+)?[\w-]+\s+(?:kind|one|ones|type)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+          text = head + (head.trim() ? ', ' : '') + mod[1].trim() + ' ' + core + (nx0 ? after.slice(nx0.index) : ''); continue; }
+        text = head + (head.trim() ? ', ' : '') + after; continue;
+      }
       // the new words run to the next break
       let nx; SAY_SEP.lastIndex = 0; while ((nx = SAY_SEP.exec(after)) && /^and$/i.test(nx[0]) && KEEP_AND.test(norm(after.slice(Math.max(0, nx.index - 24), nx.index + 24)))) {} const said = (nx ? after.slice(0, nx.index) : after).trim(), rest = nx ? after.slice(nx.index) : '';
       if (!prev || !said) { text = before + ' ' + after; continue; }
@@ -1250,7 +1267,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     return text;
   }
   function splitRequests(text) {
-    text = speechEdits(text);
+    text = speechEdits(text).replace(/[\s,]*\b(?:to taste|as needed|if needed|for serving)\b/gi, '');
     // "a dozen and a half", "case and a half", "two and a half cases": one amount, not two items
     text = String(text || '').replace(/\b(?:(a|an|one|1)\s+)?(dozen|case|pound|lb|gallon|box|bag|bottle|jug|block|loaf|pan|tray|bunch|head)(s|es)?\s+and\s+a\s+half\b/gi, (m, a, u) => '1.5 ' + u + 's')
       .replace(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+and\s+a\s+half\b/gi, (m, n) => String((/\d/.test(n) ? +n : NUMWORDS[n.toLowerCase()]) + 0.5))
@@ -1887,6 +1904,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
   }
   // one line with no commas: "2 cases mozzarella 1 case pizza sauce 6 cans parm" or "heavy cream 2 cases butter 1 case sugar 1 case"
   function splitRunOn(seg) {
+    seg = seg.replace(/^\s*(?:[-*•·]+|\d+[.)](?=\s))\s*/, ''); // a bullet isn't a word
     const ws = norm(seg).split(' ').filter(Boolean);
     if (ws.length < 5) return [seg];
     const marks = []; // [start, end) of each amount: "2 cases", "for dozen", "10 pounds"
@@ -1939,14 +1957,50 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     return out;
   }
   const CATEGORY = /^(dairy|dairy stuff|dairy items|produce|produce stuff|fresh produce|veggies|vegetables|fresh vegetables|fruits?|fresh fruits?|fruit and veg(gies|etables)?|meats?|proteins?|seafood|poultry|groceries|grocery|staples|pantry|pantry (stuff|items|staples)|dry goods|baking|baking (stuff|supplies|items|things|ingredients)|condiments|spices|seasonings|snacks|supplies|paper goods|cleaning (stuff|supplies)|stuff|things|items|ingredients|food|everything|the rest|whatever|soup day stuff|soup stuff|(?:taco|salad|nacho|sundae|baked potato|potato|pasta|burrito|yogurt|oatmeal|waffle|pancake) bar)$/;
+  /* A pasted email or text: drop the parts that aren't the list (headers, addresses, lead-in lines ending in ":",
+     the sign-off and the signature after it), and pull out "times 3" / "x3 for each class" so the page can ask about it. */
+  function cleanPaste(text) {
+    text = String(text || '');
+    const out = { text: text, times: 0, skipped: 0 };
+    if (!/\n/.test(text.trim())) return out;
+    const HEAD = /^\s*(?:-{2,}.*(?:forward|original).*-*|(?:from|date|sent|to|cc|bcc|subject|re|fwd?|reply-to)\s*:.*|sent from my \w+.*|get outlook for \w+.*|on .+ wrote:\s*)$/i;
+    const SIGN = /^\s*(?:thanks|thank you|thank u|thx|ty|regards|best|best regards|kind regards|warm regards|sincerely|cheers|appreciate it|much appreciated|talk soon|-+)\s*[!.,]*\s*$/i;
+    const TIMES = /^\s*(?:and\s+)?(?:(?:multiply|double|triple)\b.*|(?:times|x)\s*(\d+)\b.*|.*\b(?:times|x)\s*(\d+)\s*(?:periods?|classes|class|sections?|groups?)\b.*|.*\bfor (?:each of )?(?:my )?(\d+|two|three|four|five|six) (?:periods|classes|sections|groups)\b.*)$/i;
+    const W = { two: 2, three: 3, four: 4, five: 5, six: 6 };
+    const lines = text.replace(/\r/g, '').split('\n'), keep = [];
+    let signed = false, sawHead = false;
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i], t = l.trim();
+      if (!t) { keep.push(l); continue; }
+      if (signed) { out.skipped++; continue; }
+      if (HEAD.test(t) || /[\w.+-]+@[\w-]+\.[\w.]+/.test(t)) { sawHead = true; out.skipped++; continue; }
+      if (SIGN.test(t) && i > 0) { signed = true; out.skipped++; continue; }
+      if (/:\s*$/.test(t) && !/\d/.test(t)) { out.skipped++; continue; } // "For the pot pie unit I need:"
+      const tm = t.match(TIMES);
+      if (tm && !/\b(cases?|lbs?|pounds?|gallons?|dozen|bags?|boxes)\b/i.test(t.replace(/\b(times|x)\s*\d+/i, ''))) {
+        const n = +(tm[1] || tm[2]) || W[String(tm[3] || '').toLowerCase()] || +tm[3] || (/double/i.test(t) ? 2 : /triple/i.test(t) ? 3 : 0);
+        if (n > 1 && n <= 12) { out.times = n; out.skipped++; continue; }
+      }
+      if (/^\s*(?:hi|hello|hey|good morning|morning)\b[\w\s,!.]*$/i.test(t) && t.split(/\s+/).length <= 4) { out.skipped++; continue; }
+      keep.push(l);
+    }
+    out.text = keep.join('\n');
+    return out;
+  }
   function find(ix, text, opts) {
+    const c = cleanPaste(text), r = findCore(ix, c.text, opts);
+    if (c.times) r.times = c.times;
+    if (c.skipped) r.skipped = c.skipped;
+    return r;
+  }
+  function findCore(ix, text, opts) {
     opts = opts || {};
     text = String(text || '').replace(/[\s,.!-]*\b(?:thanks|thank you|thank u|thx|ty|regards|best regards|sincerely|cheers|much appreciated)\b[\s,.!-]*((?:mrs?|ms|miss|chef|dr|coach)\.?\s+)?([a-z]+\.?(\s+[a-z]+)?)?[\s.!]*$/i, '');
     const raw = splitRequests(text), joined = [], extra = new Map();
     let lead = '';
     for (let s of raw) {
       if (lead) { s = lead + ' ' + s; lead = ''; }
-      if (raw.length > 1 && s !== raw[raw.length - 1] && leadIn(s, ix) && !(joined.length && commentSeg(s, ix))) { lead = s; continue; }
+      if (raw.length > 1 && s !== raw[raw.length - 1] && leadIn(s, ix) && !(joined.length && (commentSeg(s, ix) || (norm(s).split(' ').length === 1 && FORM_ONE.test(norm(s)))))) { lead = s; continue; }
       const prev = joined.length - 1;
       if (prev >= 0 && commentSeg(s, ix)) { const c = norm(s).replace(/^zzcmt\s*/, '').trim(); if (c) extra.set(prev, (extra.get(prev) || []).concat(c)); continue; }
       if (prev >= 0 && norm(s).split(' ').length === 1 && FORM_ONE.test(norm(s))) { joined[prev] += ' ' + s; continue; } // "cheddar, shredded"
@@ -2267,7 +2321,7 @@ var DFO = (function () {
   var IX = null, BY_SKU = {}, priceDate = '';
   var draftKey = 'dfo.draft.' + CODE;
   var draft = D.store.get(draftKey, []);
-  var favs = [], sentTimers = {};
+  var favs = [], sentTimers = {}, sentRows0 = {};
   var sentCount = 0, sentRows = [], sentMsg = '', CLOSES = '';
   var OTHER = '__other__';
   var SHOW = 5; // matches shown before "Show more", unless they drift off topic (see onTopic)
@@ -2374,12 +2428,16 @@ var DFO = (function () {
     $('findStatus').innerHTML = 'Cleared. <button type="button" class="link" id="undoClear">Undo</button>';
   });
   $('findStatus').addEventListener('click', function (e) {
+    if (e.target.closest('#timesGo') && timesN) {
+      reqs.forEach(function (r) { if (!r.added) r.qty = Math.round(r.qty * timesN * 100) / 100; });
+      render(); $('findStatus').textContent = 'Done: every amount is now ' + timesN + ' times bigger. Check them before you tap Add.'; timesN = 0; return;
+    }
     if (!e.target.closest('#undoClear') || !cleared) return;
     $('q').value = cleared.text; grow(); reqs = cleared.reqs; render(); cleared = null; $('findStatus').textContent = ''; $('q').focus();
   });
 
   // ---------- result cards ----------
-  var reqs = [];
+  var reqs = [], timesN = 0;
   function find(text) {
     var found = OrderSearch.find(IX, text, { storage: 'Any', teacher: teacherName() });
     var again = found.filter(function (r) { return r.repeat && !r.query.replace(/\b(order|stuff|things?|items?)\b/g, '').trim(); });
@@ -2392,6 +2450,9 @@ var DFO = (function () {
     render();
     var check = reqs.filter(function (r) { return !r.results[0] || !r.results[0].sure; }).length;
     $('findStatus').textContent = reqs.length ? 'Found ' + reqs.length + (reqs.length === 1 ? ' thing' : ' things') + ' you asked for.' + (check ? ' ' + check + ' need' + (check === 1 ? 's' : '') + ' a check.' : '') : (again.length ? '' : 'Nothing to look up. Type what you need.');
+    if (found.skipped && reqs.length) $('findStatus').textContent += ' Left out ' + found.skipped + ' line' + (found.skipped === 1 ? '' : 's') + ' that weren\'t items (greeting, email details, signature).';
+    if (found.times && reqs.length) { timesN = found.times;
+      $('findStatus').insertAdjacentHTML('beforeend', '<br>Your list says <b>times ' + timesN + '</b>. <button type="button" class="link" id="timesGo">Multiply every amount by ' + timesN + '</button>'); }
     var first = $('results').firstElementChild;
     if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'start' }); var h3 = first.querySelector('h3'); if (h3) h3.focus({ preventScroll: true }); }
   }
@@ -2473,7 +2534,7 @@ var DFO = (function () {
     var askDesk = '<button type="button" class="askdesk" data-note="1">Ask the order desk for “' + esc(r.text) + '”</button>';
     var tell = r.notes && r.notes.length ? '<p class="tip">We\'ll tell the order desk: “' + esc(r.notes.join(', ')) + '”.' + (r.asked && best ? oneCase(best.item) : '') + '</p>' : '';
     var body = (r.instead ? '<p class="tip">' + esc(r.instead) + '</p>' + (r.results.length ? askDesk : '') : '') + tell;
-    if (!r.results.length) body += '<p class="warn">' + (r.repeat ? 'We don\'t have an earlier order from you yet. Type what you need, or ask the order desk.' : r.dietMiss ? 'Nothing in the Driscoll\'s list is labeled ' + r.dietMiss + '. Ask the order desk: they can check labels and find one.' : r.category ? 'That\'s a whole group of things. Type the items you need, like: romaine, tomatoes, 2 cases onions. Or ask the order desk to choose.' : 'We can\'t find this in the Driscoll\'s list. Try other words, or ask the order desk.') + '</p>' + askDesk;
+    if (!r.results.length) body += (r.repeat ? '<p class="tip">' : '<p class="warn">') + (r.repeat ? 'No earlier order from you is saved here yet, so there\'s no \u201clast time\u201d to copy. Type what you need, or tap below and the order desk will repeat your usual order.' : r.dietMiss ? 'Nothing in the Driscoll\'s list is labeled ' + r.dietMiss + '. Ask the order desk: they can check labels and find one.' : r.category ? 'That\'s a whole group of things. Type the items you need, like: romaine, tomatoes, 2 cases onions. Or ask the order desk to choose.' : 'We can\'t find this in the Driscoll\'s list. Try other words, or ask the order desk.') + '</p>' + askDesk;
     else if (weak) body += '<p class="warn">No exact match. These are only close. Read the name before you tap Add, or ask the order desk.</p>' + askDesk;
     else if (vague) body += '<p class="tip">Which kind? Pick the one you want.</p>';
     if (list.length) body += '<ol class="matches">' + list.map(function (m, k) { return matchHTML(r, m, k, sure); }).join('') + '</ol>';
@@ -2504,7 +2565,7 @@ var DFO = (function () {
   }
   $('bulkGo').addEventListener('click', function () {
     var list = reqs.filter(lost); list.forEach(noteFor); saveDraft(true); render();
-    $('findStatus').textContent = 'Added ' + list.length + ' requests for the order desk to your list.';
+    $('findStatus').textContent = 'Added ' + list.length + (list.length === 1 ? ' request' : ' requests') + ' for the order desk to your list.';
     $('findStatus').focus && $('findStatus').setAttribute('tabindex', '-1'); $('findStatus').focus();
   });
   function syncBulk() {
@@ -2685,7 +2746,7 @@ var DFO = (function () {
   function loadSent() {
     var name = teacherName(); loadLast(name); loadFavs(name); if (!name) { sentCount = 0; $('sentBox').hidden = true; renderDraft(); return; }
     D.run('mySentLines', CODE, name).then(function (rows) {
-      sentCount = rows.length; sentRows = rows;
+      sentCount = rows.length; sentRows = rows; sentRows0 = {}; rows.forEach(function (x) { sentRows0[x.id] = x.qty; });
       $('sentBanner').hidden = !rows.length;
       var nItems = rows.length + ' item' + (rows.length === 1 ? '' : 's');
       $('sentBannerText').textContent = sentMsg ? sentMsg.replace('{n}', nItems) : ('You sent ' + nItems + ' for this order. You can add more until ' + CLOSES + '.');
@@ -2708,14 +2769,26 @@ var DFO = (function () {
     }).join('');
   }
   function saveSent(l, li) {
+    if (l.qty0 == null) l.qty0 = l.saved != null ? l.saved : (sentRows0[l.id] != null ? sentRows0[l.id] : l.qty);
     clearTimeout(sentTimers[l.id]);
     var s = li.querySelector('[data-saved]'); if (s) s.textContent = '';
     sentTimers[l.id] = setTimeout(function () {
       if (s) s.textContent = 'Saving…';
-      D.run('changeSentLine', CODE, teacherName(), l.id, l.qty).then(function (q) { l.qty = q; if (s) s.textContent = '✓ Saved'; })
+      var was = l.saved != null ? l.saved : l.qty0;
+      D.run('changeSentLine', CODE, teacherName(), l.id, l.qty).then(function (q) {
+        l.qty = q; l.saved = q;
+        if (s) s.innerHTML = was != null && was !== q ? '✓ Changed from ' + esc(D.fmtQty(was)) + ' to ' + esc(D.fmtQty(q)) + '. <button type="button" class="link" data-undosent="' + esc(String(was)) + '">Undo</button>' : '✓ Saved';
+      })
         .catch(function (err) { if (s) s.textContent = ''; D.say($('mineMsg'), err.message, true); $('sendFoot').hidden = false; loadSent(); });
     }, 700);
   }
+  $('sentList').addEventListener('click', function (e) {
+    var u = e.target.closest('[data-undosent]'); if (!u) return;
+    var li = u.closest('li'), l = sentRows.filter(function (x) { return x.id === li.dataset.id; })[0]; if (!l) return;
+    l.qty = +u.dataset.undosent; var inp = li.querySelector('[data-qty]'); if (inp) inp.value = D.fmtQty(l.qty);
+    var ul = li.querySelector('.sentctl .unitlbl'); if (ul) ul.textContent = D.unitWord(/piece/i.test(l.unit) ? 'piece' : 'case', l.qty);
+    saveSent(l, li);
+  });
   $('sentList').addEventListener('input', function (e) {
     if (!e.target.dataset.qty) return;
     var li = e.target.closest('li'), l = sentRows.filter(function (x) { return x.id === li.dataset.id; })[0], v = Math.round(parseFloat(e.target.value));
