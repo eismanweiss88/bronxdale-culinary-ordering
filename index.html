@@ -260,6 +260,16 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
 .dialog .dbox{background:var(--card);border-radius:22px;padding:22px;max-width:440px;width:100%;display:grid;gap:14px;box-shadow:var(--shadow);margin-bottom:var(--safe)}
 .dialog h3{margin:0;font-family:var(--deco);font-weight:600;font-size:20px;letter-spacing:.02em}
 .dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pastebtn{margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}.pastebtn svg{width:20px;height:20px}
+.install{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
+.install-t{display:grid;gap:2px;flex:1 1 220px}.install-t small{color:var(--mute);font-size:15px}
+.install-b{display:flex;align-items:center;gap:12px}
+.sharerow{display:flex;gap:10px;margin:12px 0 4px;flex-wrap:wrap}.sharerow .btn{flex:1}
+.offnote{font-size:15px;color:var(--mute);text-align:center;margin:6px 0 0}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;background:#fff;font:12pt/1.4 Georgia,serif;padding:0}
+#printArea h1{font-size:18pt;margin:0 0 4pt}#printArea p{margin:0 0 10pt}#printArea table{border-collapse:collapse;width:100%}
+#printArea th,#printArea td{border-bottom:1px solid #999;padding:5pt 4pt;text-align:left;vertical-align:top}#printArea th{font-size:10pt;text-transform:uppercase;letter-spacing:.05em}}
 .dialog .dbox.item{max-height:88vh;overflow:auto;gap:12px}
 #itemAdd{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-transform:none;letter-spacing:0;font-family:inherit;font-size:16px;white-space:nowrap;padding-left:10px;padding-right:10px}#itemAdd svg{width:18px;height:18px}
 .bigph{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff;border-radius:14px;margin-bottom:12px}
@@ -277,6 +287,13 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <script>window.DFO_API = "https://script.google.com/macros/s/AKfycbwYzKmplhyZzcylbWRo6-sCxBUhv7qhV7rQkSzpD7naPNWF6QdiV9jIyRpekJrV4C_d7A/exec";</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bronxdale Order">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head>
 <body>
 <header class="hero"><div class="in">
@@ -295,6 +312,10 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
   </div>
 
   <div class="layout" id="v-open" hidden>
+    <section class="card install" id="installCard" hidden>
+      <div class="install-t"><b>Put the order page on your phone</b><small id="installText"></small></div>
+      <div class="install-b"><button type="button" class="btn sm primary" id="installBtn" hidden>Add the app</button><button type="button" class="link" id="installNo">Not now</button></div>
+    </section>
     <div class="col">
       <section class="card" id="whoCard">
         <div class="pick" id="whoPick">
@@ -351,9 +372,11 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
         </div>
         <p class="live" id="live" aria-live="polite"></p>
         <p id="micHint" hidden></p>
+        <button type="button" id="paste" class="btn plain block pastebtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste my list</button>
         <button type="button" id="go" class="btn primary block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find items</button>
       </section>
 
+      <p class="offnote" id="offNote" hidden>No signal right now. You can still find items and build your list; it sends when you're back online.</p>
       <p id="findStatus" role="status"></p>
       <section class="card bulk" id="bulk" hidden><p id="bulkText"></p><button type="button" class="btn sm" id="bulkGo">Send them as requests</button></section>
       <div id="results"></div>
@@ -372,6 +395,7 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
         <ul class="lines" id="draft"></ul>
         <div class="empty" id="draftEmpty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg><span id="draftEmptyText">Your list is empty. Find items above, then tap Add.</span></div>
         <details class="sent" id="sentBox" hidden><summary><span id="sentSum">Already sent</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="lines" id="sentList"></ul></details>
+        <div class="sharerow" id="shareRow" hidden><button type="button" class="btn sm" id="shareOrder">Share a copy</button><button type="button" class="btn sm plain" id="printOrder">Print</button></div>
       </div>
       <div class="sh-f" id="sendFoot">
         <p class="listtot" id="listTot" hidden></p>
@@ -2376,6 +2400,12 @@ var DFO = (function () {
 (function () {
   var CODE = (new URLSearchParams(location.search).get('w') || '').replace(/[^A-Za-z0-9]/g, '');
   var D = DFO, $ = D.$, esc = D.esc;
+  /* Outside Google (the GitHub page, or the app on a phone's home screen): remember the last real link's code, so the app icon
+     opens the order without the link, and take text shared from another app (Messages, Notes, email). */
+  var OUTSIDE = !!window.DFO_API, QS = new URLSearchParams(location.search);
+  if (OUTSIDE) { if (CODE) D.store.set('dfo.code', CODE); else CODE = D.store.get('dfo.code', ''); }
+  var SHARED = OUTSIDE ? [QS.get('text'), QS.get('title'), QS.get('url')].filter(Boolean).join('\n').trim() : '';
+  if (OUTSIDE && CODE && (SHARED || !QS.get('w')) && history.replaceState) history.replaceState(null, '', location.pathname + '?w=' + CODE);
   var IX = null, BY_SKU = {}, priceDate = '';
   var draftKey = 'dfo.draft.' + CODE;
   var draft = D.store.get(draftKey, []);
@@ -2409,11 +2439,49 @@ var DFO = (function () {
   }
   function stepQty(q, d) { q = Math.max(1, (parseFloat(q) || 0) + d); if (q > 1 && q % 1) q = Math.round(q); return q; }
 
-  D.run('teacherBoot', CODE).then(start).catch(function (e) {
-    $('loading').querySelector('.spin').hidden = true;
-    $('loadingText').textContent = 'The page did not load: ' + e.message + ' Please reload.';
+  // ---------- start: a saved copy opens at once (and with no signal); the live one replaces it ----------
+  var started = false;
+  function savedBoot() {
+    if (!OUTSIDE || !window.caches || !CODE) return Promise.resolve(null);
+    return caches.open('dfo-boot').then(function (c) { return c.match('boot/' + CODE); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; });
+  }
+  function saveBoot(b) {
+    if (!OUTSIDE || !window.caches || b.state !== 'open') return;
+    caches.open('dfo-boot').then(function (c) { return c.put('boot/' + CODE, new Response(JSON.stringify({ at: Date.now(), b: b }), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {});
+  }
+  function dropBoot() { return window.caches ? caches.open('dfo-boot').then(function (c) { return c.delete('boot/' + CODE); }).catch(function () {}) : Promise.resolve(); }
+  function boot(b) { // an old code: the app asks for this month's order before saying the link is over
+    if (OUTSIDE && b.state !== 'open' && CODE && !sessionStorage.getItem('dfo.next.' + CODE)) {
+      try { sessionStorage.setItem('dfo.next.' + CODE, '1'); } catch (e) {}
+      return D.run('currentWindow', CODE).then(function (n) {
+        if (n && n.code && n.code !== CODE) { D.store.set('dfo.code', n.code); location.replace(location.pathname + '?w=' + n.code); return; }
+        start(b);
+      }, function () { start(b); });
+    }
+    start(b);
+  }
+  function noLoad(msg) { $('loading').querySelector('.spin').hidden = true; $('loadingText').textContent = msg; }
+  if (OUTSIDE && !CODE) noLoad('Open the Order Now link from the order desk once, and this page will remember it.');
+  else savedBoot().then(function (c) {
+    if (c && c.b && c.b.state === 'open' && c.b.window && (!c.b.window.closesAt || c.b.window.closesAt > Date.now()) && Date.now() - c.at < 14 * 864e5) { started = true; start(c.b); }
+    D.run('teacherBoot', CODE).then(function (b) {
+      saveBoot(b);
+      if (!started) { started = true; boot(b); return; }
+      if (b.state !== 'open') { dropBoot().then(function () { location.reload(); }); return; } // closed since the copy was saved
+      loadData(b); $('offNote').hidden = true;
+    }).catch(function (e) {
+      if (!started) noLoad(navigator.onLine === false ? 'No internet right now. Once this page has opened with signal, it also opens without.' : 'The page did not load: ' + e.message + ' Please reload.');
+      else { $('offNote').hidden = false; }
+    });
   });
 
+  function loadData(b) {
+    priceDate = b.priceDate || '';
+    IX = OrderSearch.buildIndex(b.catalog); BY_SKU = {};
+    IX.items.forEach(function (it) { BY_SKU[it.sku] = it; });
+    try { OrderSearch.learn(IX, b.history || []); } catch (e) { /* search still works without history */ }
+    try { OrderSearch.school(IX, b.school || []); } catch (e) { /* optional */ }
+  }
   function start(b) {
     $('loading').hidden = true;
     if (b.window) $('winName').textContent = b.window.name;
@@ -2424,11 +2492,7 @@ var DFO = (function () {
       else { $('closedH').textContent = 'Ordering is closed'; $('closedP').textContent = 'This order closed ' + b.window.closes + '. If you still need something, please ask the order desk.'; }
       return;
     }
-    priceDate = b.priceDate || '';
-    IX = OrderSearch.buildIndex(b.catalog);
-    IX.items.forEach(function (it) { BY_SKU[it.sku] = it; });
-    try { OrderSearch.learn(IX, b.history || []); } catch (e) { /* search still works without history */ }
-    try { OrderSearch.school(IX, b.school || []); } catch (e) { /* optional */ }
+    loadData(b);
     $('v-open').hidden = false;
     $('dueChip').hidden = false;
     $('winWhen').innerHTML = 'Send by <b>' + esc(b.window.closes) + '</b>';
@@ -2448,6 +2512,7 @@ var DFO = (function () {
         alts.forEach(function (a, k) { try { var sc = OrderSearch.find(IX, a, { storage: 'Any' }).reduce(function (s, r) { var b = r.results[0]; return s + (!b ? -1 : b.sure ? 2 : b.vague ? 1.5 : 0.5); }, 0) - k * 0.2;
           if (sc > top) { top = sc; best = a; } } catch (e) {} });
         return best; });
+    appStart();
   }
 
   // ---------- name ----------
@@ -2615,6 +2680,60 @@ var DFO = (function () {
     while (n < Math.min(SHOW, list.length) && (list[n].score || 0) >= floor) n++;
     return n;
   }
+  // ---------- app: install card, paste, share and print (outside Google only) ----------
+  var installEvt = null;
+  var standalone = function () { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; };
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (started) showInstall(); });
+  addEventListener('appinstalled', function () { $('installCard').hidden = true; });
+  function showInstall(afterSend) {
+    if (!OUTSIDE || standalone() || D.store.get('dfo.installNo', 0) > Date.now()) return;
+    if (!afterSend && D.store.get('dfo.visits', 0) < 2) return;
+    if (installEvt) { $('installText').textContent = 'One tap opens the order every month, even with bad signal.'; $('installBtn').hidden = false; }
+    else if (isIOS) { $('installText').innerHTML = 'Tap the Share button <b aria-hidden="true">(square with an arrow)</b>, then <b>Add to Home Screen</b>. One tap opens the order every month.'; $('installBtn').hidden = true; }
+    else return;
+    $('installCard').hidden = false;
+  }
+  $('installBtn').addEventListener('click', function () {
+    if (!installEvt) return; installEvt.prompt();
+    installEvt.userChoice.then(function () { installEvt = null; $('installCard').hidden = true; }, function () {});
+  });
+  $('installNo').addEventListener('click', function () { D.store.set('dfo.installNo', Date.now() + 30 * 864e5); $('installCard').hidden = true; });
+  function appStart() {
+    if (!OUTSIDE) return;
+    D.store.set('dfo.visits', D.store.get('dfo.visits', 0) + 1);
+    showInstall(); showOutbox(); flushOutbox();
+    $('paste').hidden = !(navigator.clipboard && typeof navigator.clipboard.readText === 'function');
+    if (SHARED) { $('q').value = SHARED; grow(); setTimeout(runFind, 50); SHARED = ''; }
+  }
+  $('paste').addEventListener('click', function () {
+    navigator.clipboard.readText().then(function (t) {
+      t = String(t || '').trim();
+      if (!t) { $('findStatus').textContent = 'Nothing is copied right now. Copy your list first (press and hold on it, then Copy).'; return; }
+      var q = $('q'); q.value = (q.value.trim() ? q.value.trim() + '\n' : '') + t; grow(); runFind();
+    }, function () { $('findStatus').textContent = 'Your phone didn\'t allow pasting. Press and hold inside the box, then choose Paste.'; $('q').focus(); });
+  });
+  function orderLines() {
+    return sentRows.map(function (l) {
+      var it = l.sku ? BY_SKU[String(l.sku).replace(/^0+/, '')] || BY_SKU[l.sku] : null, unit = /piece/i.test(l.unit) ? 'piece' : 'case';
+      var nm = it ? it.name : String(l.desc || '').replace(/^NOTE:\s*/, '');
+      return { qty: it ? D.fmtQty(l.qty) + ' ' + D.unitWord(unit, l.qty, it) : 'Request', name: nm, sku: it ? String(it.sku).replace(/^0+/, '') : '', note: l.note || '' };
+    });
+  }
+  function orderHead() { return { title: 'Bronxdale Culinary Academy · ' + ($('winName').textContent || 'Order'), who: teacherName() + ' · ' + sentRows.length + (sentRows.length === 1 ? ' item' : ' items') + ' sent to the order desk' }; }
+  $('shareOrder').addEventListener('click', function () {
+    var h = orderHead(), text = h.title + '\n' + h.who + '\n\n' + orderLines().map(function (x) { return '• ' + x.qty + ' · ' + x.name + (x.sku ? ' (#' + x.sku + ')' : '') + (x.note ? ' (' + x.note + ')' : ''); }).join('\n');
+    if (navigator.share) { navigator.share({ title: h.title, text: text }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { D.say($('mineMsg'), 'Copied. Paste it into a text or an email.'); }, function () {});
+  });
+  $('printOrder').addEventListener('click', function () {
+    var h = orderHead();
+    $('printArea').innerHTML = '<h1>' + esc(h.title) + '</h1><p>' + esc(h.who) + ' · printed ' + esc(new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</p>' +
+      '<table><thead><tr><th>Amount</th><th>Item</th><th>Item #</th><th>Note</th></tr></thead><tbody>' +
+      orderLines().map(function (x) { return '<tr><td>' + esc(x.qty) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.sku) + '</td><td>' + esc(x.note) + '</td></tr>'; }).join('') + '</tbody></table>';
+    window.print();
+  });
+
   // ---------- the details sheet: everything we know about one product ----------
   var detailFrom = null;
   function openDetail(r, k, from) {
@@ -2829,11 +2948,42 @@ var DFO = (function () {
       $('whoCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { $('who').focus(); }, 300);
       D.say($('mineMsg'), 'Please pick your name first.', true); return;
     }
+    if (outbox()) { flushOutbox(true); return; }
     if (!draft.length) return;
     $('send').disabled = true; D.say($('mineMsg'), 'Sending…');
     var payload = draft.map(function (l) { return { sku: l.sku || '', custom: l.custom || '', qty: Number(l.qty) || 1, unit: l.unit, note: l.note || '', said: l.said || '' }; });
-    D.run('submitOrder', CODE, name, payload).then(function (r) {
-      draft = []; reqs = []; render(); $('q').value = ''; grow();
+    var ids = draft.map(function (l) { return l.id; }), sig = JSON.stringify([name, payload]);
+    if (!lastSend || lastSend.sig !== sig) lastSend = { sig: sig, id: D.uid() + D.uid() };
+    var sendId = lastSend.id;
+    D.run('submitOrder', CODE, name, payload, sendId).then(function (r) {
+      reqs = []; render(); $('q').value = ''; grow();
+      sent(r, name, ids);
+    }).catch(function (e) {
+      if (OUTSIDE && offline(e)) { D.store.set(outKey, { name: name, payload: payload, ids: ids, sendId: sendId }); showOutbox(); return; }
+      D.say($('mineMsg'), 'We couldn\'t send your list. Check your internet and tap Send again. Your list is saved on this phone.', true);
+    }).then(function () { $('send').disabled = false; });
+  });
+  var lastSend = null, outKey = 'dfo.outbox.' + CODE;
+  function offline(e) { return navigator.onLine === false || /could not reach|failed to fetch|network/i.test(String(e && e.message || e)); }
+  function outbox() { return OUTSIDE ? D.store.get(outKey, null) : null; }
+  function showOutbox() {
+    var ob = outbox(); if (!ob) return;
+    D.say($('mineMsg'), 'No signal, so your list is saved on this phone. It sends by itself when you\'re back online (keep this page open, or open it again later). Tap Send to try now.', true);
+  }
+  function flushOutbox(byHand) {
+    var ob = outbox(); if (!ob) return;
+    if (navigator.onLine === false && !byHand) return;
+    $('send').disabled = true; D.say($('mineMsg'), 'Sending your saved list…');
+    D.run('submitOrder', CODE, ob.name, ob.payload, ob.sendId).then(function (r) {
+      D.store.set(outKey, null); sent(r, ob.name, ob.ids);
+    }).catch(function (e) {
+      if (offline(e)) { showOutbox(); return; }
+      D.store.set(outKey, null); D.say($('mineMsg'), 'Your saved list was not sent: ' + e.message, true);
+    }).then(function () { $('send').disabled = false; });
+  }
+  if (OUTSIDE) { addEventListener('online', function () { flushOutbox(); }); setInterval(function () { if (outbox()) flushOutbox(); }, 30000); }
+  function sent(r, name, ids) {
+      draft = draft.filter(function (l) { return ids.indexOf(l.id) < 0; });
       D.say($('mineMsg'), '');
       $('doneText').textContent = 'Sent ' + r.count + ' new item' + (r.count === 1 ? '' : 's') + ' to the order desk. Thank you, ' + callName(name) + '!';
       var t = new Date(), hh = t.getHours() % 12 || 12, mm = ('0' + t.getMinutes()).slice(-2), ap = t.getHours() < 12 ? 'AM' : 'PM';
@@ -2841,10 +2991,8 @@ var DFO = (function () {
       $('doneBox').hidden = false;
       saveDraft();
       if (isSheet() && !$('mylist').classList.contains('open')) openList();
-      loadSent();
-    }).catch(function (e) { D.say($('mineMsg'), 'We couldn\'t send your list. Check your internet and tap Send again. Your list is saved on this phone.', true); })
-      .then(function () { $('send').disabled = false; });
-  });
+      loadSent(); showInstall(true);
+  }
 
   // ---------- already sent ----------
   function loadSent() {
@@ -2854,7 +3002,7 @@ var DFO = (function () {
       $('sentBanner').hidden = !rows.length;
       var nItems = rows.length + ' item' + (rows.length === 1 ? '' : 's');
       $('sentBannerText').textContent = sentMsg ? sentMsg.replace('{n}', nItems) : ('You sent ' + nItems + ' for this order. You can add more until ' + CLOSES + '.');
-      $('sentBox').hidden = !rows.length;
+      $('sentBox').hidden = !rows.length; $('shareRow').hidden = !(OUTSIDE && rows.length);
       $('sentSum').textContent = 'Already sent · ' + rows.length;
       renderSent();
       renderDraft();
@@ -3026,5 +3174,7 @@ var DFO = (function () {
   });
 })();
 </script>
+<div id="printArea" aria-hidden="true"></div>
+<script>if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 </body>
 </html>
