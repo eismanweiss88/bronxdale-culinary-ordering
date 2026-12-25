@@ -260,6 +260,19 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
 .dialog .dbox{background:var(--card);border-radius:22px;padding:22px;max-width:440px;width:100%;display:grid;gap:14px;box-shadow:var(--shadow);margin-bottom:var(--safe)}
 .dialog h3{margin:0;font-family:var(--deco);font-weight:600;font-size:20px;letter-spacing:.02em}
 .dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dialog .dbox.item{max-height:88vh;overflow:auto;gap:12px}
+#itemAdd{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-transform:none;letter-spacing:0;font-family:inherit;font-size:16px;white-space:nowrap;padding-left:10px;padding-right:10px}#itemAdd svg{width:18px;height:18px}
+.bigph{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff;border-radius:14px;margin-bottom:12px}
+#itemBody h3{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.01em;margin:0 0 6px;line-height:1.15}
+dl.facts{margin:10px 0 0;display:grid;gap:0}
+dl.facts div{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+dl.facts dt{font-family:var(--deco);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--mute);padding-top:3px}
+dl.facts dd{margin:0;font-size:16px}
+dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
+.tapinfo{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;border-radius:10px}
+.tapinfo:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.more-i{color:var(--mute);font-weight:400}
+.price.none{font-weight:400;color:var(--mute);font-style:italic}
 .btn.plain{background:var(--soft);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -376,6 +389,10 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
 </button>
 <div class="scrim" id="scrim"></div>
 
+<div class="dialog" id="itemDlg" hidden role="dialog" aria-modal="true" aria-labelledby="itemH">
+  <div class="dbox item"><div id="itemBody"></div>
+    <div class="row"><button type="button" id="itemClose" class="btn plain">Close</button><button type="button" id="itemAdd" class="btn primary"></button></div></div>
+</div>
 <div class="dialog" id="confirmDlg" hidden role="dialog" aria-modal="true" aria-labelledby="confirmH">
   <div class="dbox"><h3 id="confirmH">Remove this from your sent order?</h3><p id="confirmText" style="margin:0;color:var(--mute)"></p>
     <div class="row"><button type="button" id="confirmNo" class="btn plain">Keep it</button><button type="button" id="confirmOk" class="btn primary">Yes</button></div></div>
@@ -2510,7 +2527,7 @@ var DFO = (function () {
     return h.big ? '<span class="amt big">' + esc(h.text) + ' a case</span>' : '';
   }
   function priceHTML(it) {
-    var c = OrderSearch.costOf(it, 1, 'case'); if (!c) return '';
+    var c = OrderSearch.costOf(it, 1, 'case'); if (!c) return '<span class="price none">No price yet</span>';
     return '<span class="price">' + esc(c.per === 'PAID' ? c.rate : c.per && c.total ? (c.about ? 'about ' : '') + OrderSearch.money(c.total) + ' a case (' + c.rate + ')' : c.rate) + '</span>';
   }
   function lineCost(it, qty, unit) {
@@ -2537,6 +2554,7 @@ var DFO = (function () {
     var u = unitFor(r, it), c = OrderSearch.costOf(it, r.qty, u);
     return 'Add ' + D.fmtQty(r.qty) + ' ' + D.unitWord(u, r.qty, it) + (c && c.total ? ' · ' + (c.about ? '≈' : '') + OrderSearch.money(c.total) : '');
   }
+  function altLabel(r, it) { var c = OrderSearch.costOf(it, r.qty, unitFor(r, it)); return 'Add' + (c && c.total ? ' · ' + (c.about ? '≈' : '') + OrderSearch.money(c.total) : ''); }
   // a second look before something big goes on the list: "2 cases is 720 eggs, about $82.80"
   function bigCheck(it, qty, unit) {
     var c = OrderSearch.costOf(it, qty, unit), h = OrderSearch.howMuch(it, qty, unit);
@@ -2556,9 +2574,9 @@ var DFO = (function () {
   }
   function matchHTML(r, m, k, sure) {
     var it = m.item, top = k === 0 && sure;
-    return '<li class="' + (top ? 'best' : '') + '">' + photoHTML(it, 'ph') + '<div class="info">' + (top ? '<span class="pill">★ Best match</span>' : '') + '<div class="nm">' + esc(it.name) + '</div>' +
-      '<div class="mt">' + badge(it.storage) + '<span>' + esc(pack(it)) + '</span>' + caseAmt(it) + priceHTML(it) + (it.brand ? '<span>' + esc(it.brand) + '</span>' : '') + diets(it) + (m.school ? (m.school.off ? '<span class="offlist">Not on this month\'s list. The order desk will confirm.</span>' : '<span class="known">✓ Your school orders this</span>') : '') + '</div></div>' +
-      '<button type="button" class="add' + (top ? '' : ' alt') + '" data-add="' + k + '" aria-label="' + esc(addLabel(r, it) + ': ' + it.name) + '">' + ICON.plus + esc(top ? addLabel(r, it) : 'Add') + '</button></li>';
+    return '<li class="' + (top ? 'best' : '') + '"><div class="tapinfo" data-detail="' + k + '" role="button" tabindex="0" aria-label="Details: ' + esc(it.name) + '">' + photoHTML(it, 'ph') + '<div class="info">' + (top ? '<span class="pill">★ Best match</span>' : '') + '<div class="nm">' + esc(it.name) + ' <span class="more-i" aria-hidden="true">›</span></div>' +
+      '<div class="mt">' + badge(it.storage) + '<span>' + esc(pack(it)) + '</span>' + caseAmt(it) + priceHTML(it) + (it.brand ? '<span>' + esc(it.brand) + '</span>' : '') + diets(it) + (m.school ? (m.school.off ? '<span class="offlist">Not on this month\'s list. The order desk will confirm.</span>' : '<span class="known">✓ Your school orders this</span>') : '') + '</div></div></div>' +
+      '<button type="button" class="add' + (top ? '' : ' alt') + '" data-add="' + k + '" aria-label="' + esc(addLabel(r, it) + ': ' + it.name) + '">' + ICON.plus + esc(top ? addLabel(r, it) : altLabel(r, it)) + '</button></li>';
   }
   function cardHTML(r) {
     if (r.added) {
@@ -2597,6 +2615,44 @@ var DFO = (function () {
     while (n < Math.min(SHOW, list.length) && (list[n].score || 0) >= floor) n++;
     return n;
   }
+  // ---------- the details sheet: everything we know about one product ----------
+  var detailFrom = null;
+  function openDetail(r, k, from) {
+    var m = r.results[k]; if (!m) return; var it = m.item; detailFrom = { r: r, k: k, el: from };
+    var cs = OrderSearch.howMuch(it, 1, 'case'), pc = it.count > 1 ? OrderSearch.howMuch(it, 1, 'piece') : null;
+    var c = OrderSearch.costOf(it, 1, 'case'), cp = it.count > 1 ? OrderSearch.costOf(it, 1, 'piece') : null;
+    var rows = [];
+    var row = function (a, b) { if (b) rows.push('<div><dt>' + esc(a) + '</dt><dd>' + b + '</dd></div>'); };
+    var whole = it.count === 1 ? 'One pack' : 'One case';
+    row(whole, esc(it.count > 1 ? it.count + ' × ' + it.size.toLowerCase() + (cs.text ? ' = ' + cs.text : '') : (cs.text || pack(it))));
+    if (pc && pc.text) row('One piece', esc(pc.text));
+    if (c && c.total) row('Price', '<b>' + esc((c.about ? 'about ' : '') + OrderSearch.money(c.total)) + '</b> ' + (it.count === 1 ? 'a pack' : 'a case') + (c.per === 'LB' ? ' <small>(' + esc(c.rate) + ', weighed)</small>' : ''));
+    else if (c) row('Price', esc(c.rate)); else row('Price', 'No price yet. The order desk will check.');
+    if (cp && cp.total) row('Each piece', esc('about ' + OrderSearch.money(cp.total)));
+    if (c && c.total && cs.lb && c.per !== 'LB') row('Per pound', esc('about ' + OrderSearch.money(c.total / cs.lb)));
+    if (c && c.total && cs.u === 'ct' && cs.n > 1) row('Each', esc('about ' + OrderSearch.money(c.total / cs.n)));
+    row('Kept', badge(it.storage));
+    if (it.brand) row('Brand', esc(it.brand));
+    row('Driscoll\'s name', esc(it.desc));
+    row('Item #', esc(String(it.sku).replace(/^0+/, '')));
+    if (it.category) row('Section', esc(it.category.charAt(0) + it.category.slice(1).toLowerCase()));
+    var dt = OrderSearch.dietTags(it); if (dt.length) row('Labels', dt.map(function (t) { return '<span class="diet">' + esc(t) + '</span>'; }).join(' '));
+    if (m.school) row('Your school', m.school.off ? 'Ordered before, but it isn\'t on this month\'s list. The order desk will confirm.' : esc('Ordered ' + (m.school.n === 1 ? 'once' : m.school.n + ' times') + (m.school.last ? ', last on ' + niceDate(m.school.last) : '')) + '.');
+    if (priceDate && c && c.total) rows.push('<p class="fine">Driscoll\'s prices from ' + esc(priceDate) + '. The bill can differ.</p>');
+    var big = it.photo && it.photo.length > 10 ? '<img class="bigph" src="https://lh3.googleusercontent.com/d/' + encodeURIComponent(it.photo) + '=w600" data-f="https://drive.google.com/thumbnail?id=' + encodeURIComponent(it.photo) + '&amp;sz=w600" alt="" onerror="phErr(this)">' : '';
+    $('itemBody').innerHTML = big + '<h3 id="itemH">' + esc(it.name) + '</h3>' + (m.school && !m.school.off ? '<span class="known">✓ Your school orders this</span>' : '') + '<dl class="facts">' + rows.join('') + '</dl>';
+    $('itemAdd').innerHTML = ICON.plus + esc(addLabel(r, it));
+    $('itemDlg').hidden = false; $('itemClose').focus();
+  }
+  function niceDate(s) { var d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); }
+  function closeDetail() { $('itemDlg').hidden = true; if (detailFrom && detailFrom.el && document.body.contains(detailFrom.el)) detailFrom.el.focus(); }
+  $('itemClose').addEventListener('click', closeDetail);
+  $('itemDlg').addEventListener('click', function (e) { if (e.target === this) closeDetail(); });
+  $('itemAdd').addEventListener('click', function () {
+    var f = detailFrom; closeDetail(); if (!f) return;
+    var card = document.querySelector('.card[data-id="' + f.r.id + '"]'), btn = card && card.querySelector('[data-add="' + f.k + '"]');
+    if (btn) btn.click();
+  });
   function lost(r) { var b = r.results[0]; return !r.added && (!b || (!b.sure && !b.vague)); }
   function render() {
     $('results').innerHTML = reqs.map(cardHTML).join('');
@@ -2620,7 +2676,10 @@ var DFO = (function () {
   function redraw(card, r) { var tmp = document.createElement('div'); tmp.innerHTML = cardHTML(r); var n = tmp.firstChild; card.replaceWith(n); return n; }
   function reqOf(el) { var c = el.closest('.card[data-id]'); return c && reqs.filter(function (x) { return x.id === c.dataset.id; })[0]; }
 
+  $('results').addEventListener('keydown', function (e) { var t = e.target.closest('[data-detail]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); } });
   $('results').addEventListener('click', function (e) {
+    var dt = e.target.closest('[data-detail]');
+    if (dt) { var rr = reqOf(dt); if (rr) openDetail(rr, +dt.dataset.detail, dt); return; }
     var b = e.target.closest('button'); if (!b) return;
     var card = b.closest('.card[data-id]'), r = reqOf(b); if (!r) return;
     function again(sel) { var n = redraw(card, r), f = n.querySelector(sel); if (f) f.focus(); syncBulk(); return n; }
@@ -2963,7 +3022,7 @@ var DFO = (function () {
   });
   addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!$('confirmDlg').hidden) $('confirmNo').click(); else if ($('mylist').classList.contains('open')) closeList();
+    if (!$('confirmDlg').hidden) $('confirmNo').click(); else if (!$('itemDlg').hidden) closeDetail(); else if ($('mylist').classList.contains('open')) closeList();
   });
 })();
 </script>
