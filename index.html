@@ -304,7 +304,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
       <section class="card redo" id="redo" hidden>
         <button type="button" class="redo-h" id="redoToggle" aria-expanded="false" aria-controls="redoBody">
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></span>
-          <span><b>Order what you got last time</b><small id="redoSub"></small></span>
+          <span><b id="redoTitle">Order what you got last time</b><small id="redoSub"></small></span>
           <svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="redo-b" id="redoBody" hidden>
@@ -991,7 +991,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     if ((u === 'ct' || u === 'ea' || u === 'pc') && count > 1) text = nice(n) + ' pieces';
     const per = lb / qty;
     if (u === 'doz') text = nice(n) + ' dozen (' + nice(n * 12) + ')';
-    if (/\//.test(String(it.size || '')) || per > 500) return { text: '', big: false, lb: 0 }; // "2/PC", "1786LB": the catalog's numbers don't add up
+    if ((/\//.test(String(it.size || '')) && !/^\s*\d+\/\d+\s*[a-z#]/i.test(String(it.size || ''))) || per > 500) return { text: '', big: false, lb: 0 }; // "2/PC", "1786LB": the catalog's numbers don't add up
     return { text, big: (u === 'lb' && per >= 30) || (u === 'gal' && n / qty >= 10) || (u === 'ct' && n / qty >= 200), lb, n, u };
   }
 
@@ -1005,7 +1005,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     const piece = /piece/i.test(unit || ''), count = it.count || 1;
     if (it.per === 'LB') {
       const a = sizeOf(it); let lb = 0;
-      if (a && !/\//.test(String(it.size || ''))) lb = a.u === 'lb' ? a.n : a.u === 'oz' ? a.n / 16 : a.u === 'kg' ? a.n * 2.2 : 0;
+      if (a && (!/\//.test(String(it.size || '')) || /^\s*\d+\/\d+\s*[a-z#]/i.test(String(it.size || '')))) lb = a.u === 'lb' ? a.n : a.u === 'oz' ? a.n / 16 : a.u === 'kg' ? a.n * 2.2 : 0;
       const lbs = lb * (piece ? 1 : count) * qty;
       return { total: lbs && lbs / qty < 500 ? p * lbs : 0, about: true, per: 'LB', rate: money(p) + ' a lb' };
     }
@@ -1359,7 +1359,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     s = s.replace(/\b(bunch(?:es)?|sprigs?|fresh|dried|dry|ground|of|some) time\b/g, '$1 thyme').replace(/^time$/, 'thyme'); // dictation: thyme
     s = s.replace(/\b(we'?re|we are|i'?m|i am) (all )?out of\b|\bran out of\b|\brunning (low|out) (on|of)\b|\blow on\b|\bout of\b/g, ' ');
     let ws = s.split(' ').filter(Boolean);
-    let qty = null, unit = null, storage = null, notes = [];
+    let qty = null, unit = null, storage = null, notes = [], trail = false;
     const keep = [];
     const real = () => keep.filter(w => !STOP.has(w) && !SOFT.has(w)).length;
     for (let i = 0; i < ws.length; i++) {
@@ -1385,14 +1385,14 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
         // a number followed by a size word like "16 oz" belongs to the item, not the quantity
         if (/^\d/.test(w) && /^(oz|ounce|ounces|lb|lbs|pound|pounds|inch|in|ct|count|gal|gallon|pct|percent)$/.test(after || '')) { keep.push(w); continue; }
         if (qty == null && real() === 0) { qty = num.n; i += num.len - 1; if (ws[i + 1] === 'of') i++; continue; }
-        if (qty == null && i >= ws.length - num.len) { qty = num.n; i += num.len - 1; continue; } // "chicken breast 3"
+        if (qty == null && i >= ws.length - num.len) { qty = num.n; trail = true; i += num.len - 1; continue; } // "chicken breast 3"
         keep.push(w); continue;
       }
       if (/^(x\d+|\d+x)$/.test(w)) { // "x6 sticks", "fry oil x2"
-        if (qty == null) { qty = parseInt(w.replace('x', ''), 10); const u2 = unitOf(ws[i + 1]); if (u2 && u2 !== 'weight') { unit = u2; i++; } }
+        if (qty == null) { qty = parseInt(w.replace('x', ''), 10); trail = true; const u2 = unitOf(ws[i + 1]); if (u2 && u2 !== 'weight') { unit = u2; i++; } }
         continue;
       }
-      if (w === 'x' || w === 'times') { const n2 = wordNum(ws, i + 1); if (n2 && qty == null) { qty = n2.n; i += n2.len; continue; } }
+      if (w === 'x' || w === 'times') { const n2 = wordNum(ws, i + 1); if (n2 && qty == null) { qty = n2.n; trail = true; i += n2.len; continue; } }
       const u = unitOf(w);
       if (u === 'case' || u === 'box' || (u === 'piece' && ws[i + 1] === 'of')) { if (!unit) unit = u; if (ws[i + 1] === 'of') i++; continue; }
       if (u === 'weight' && ws[i - 1] === 'a') { notes.push('1 ' + w); continue; } // "a dozen eggs"
@@ -1412,7 +1412,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
       q = a.length === 1 && b.length >= 2 ? a[0] + ' ' + b[b.length - 1] : a.join(' '); // "corn or peanut oil" -> corn oil
     } else if (orAt > 0) { q = q.replace(/\b(large|small|medium|big|baby|\d+) or (?:\d+ )?/g, ''); }
     const pr = splitPurpose(q);
-    return { text: String(text).trim(), query: pr.core.trim(), context: pr.ctx.trim(), repeat, qty: qty == null ? 1 : qty, qtySaid: qty != null, unit, storage, notes };
+    return { text: String(text).trim(), query: pr.core.trim(), context: pr.ctx.trim(), repeat, qty: qty == null ? 1 : qty, qtySaid: qty != null, trail: qty != null && trail, unit, storage, notes };
   }
 
   // Food words in Spanish, French, Haitian Creole, Portuguese and Italian, from the Open Food Facts ingredients taxonomy
@@ -1762,6 +1762,13 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
     const fs1 = list.findIndex(r => r.sure); if (fs1 > 0 && list[fs1].s >= list[0].s * 0.94) list.unshift(list.splice(fs1, 1)[0]);
     // a broad word ("turkey"): lead with a "which kind?" choice, not an unsure one that shows "No exact match"
     if (!list[0].sure && !list[0].vague) { const fv = list.findIndex(r => r.vague); if (fv > 0 && list[fv].s >= list[0].s * 0.9) list.unshift(list.splice(fv, 1)[0]); }
+    // near ties: the one the school orders now goes first ("mozz": the shredded mozzarella they buy, not the pearls they tried once)
+    if (ix.school && ix.school.size && !mine && !opts.size) {
+      const now = Date.parse(ix.schoolNow || '') || 0, key = r => { const c = ix.school.get(r.it.i); if (!c || c.off) return -1; const recent = now && c.last && (now - Date.parse(c.last)) / 864e5 <= 150 ? 1 : 0; return recent * 1000 + Math.min(c.n, 50) * 10 + (Date.parse(c.last) || 0) / 1e13; };
+      const L = list[0]; let bi = 0;
+      for (let k = 1; k < Math.min(list.length, 6); k++) { const r = list[k]; if (r.sure === L.sure && !!r.vague === !!L.vague && r.s >= L.s - 0.05 && key(r) > key(list[bi]) + 1) bi = k; }
+      if (bi > 0 && key(list[bi]) >= 1000 && key(L) < 1000 + 10 * Math.min((ix.school.get(list[bi].it.i) || {}).n || 0, 50)) list.unshift(list.splice(bi, 1)[0]);
+    }
     const top = list[0].s;
     const out = list.slice(0, limit).filter((r, k) => k === 0 || r.s >= top * 0.45);
     return out.map(r => ({ item: r.it, score: Math.round(r.s * 100) / 100, close: r.s >= 0.55, sure: !!r.sure && r.s >= 0.55, vague: !!r.vague, school: (ix.school && ix.school.get(r.it.i)) || null }));
@@ -1959,6 +1966,8 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
   const CATEGORY = /^(dairy|dairy stuff|dairy items|produce|produce stuff|fresh produce|veggies|vegetables|fresh vegetables|fruits?|fresh fruits?|fruit and veg(gies|etables)?|meats?|proteins?|seafood|poultry|groceries|grocery|staples|pantry|pantry (stuff|items|staples)|dry goods|baking|baking (stuff|supplies|items|things|ingredients)|condiments|spices|seasonings|snacks|supplies|paper goods|cleaning (stuff|supplies)|stuff|things|items|ingredients|food|everything|the rest|whatever|soup day stuff|soup stuff|(?:taco|salad|nacho|sundae|baked potato|potato|pasta|burrito|yogurt|oatmeal|waffle|pancake) bar)$/;
   /* A pasted email or text: drop the parts that aren't the list (headers, addresses, lead-in lines ending in ":",
      the sign-off and the signature after it), and pull out "times 3" / "x3 for each class" so the page can ask about it. */
+  const VAGUE_RE = /\b(whatever|whichever|usually|idk|dunno|don'?t know|not sure|the usual|usual|same as|last (?:year|time|month|week|order|semester)|surprise me|anything|something|everything|stuff|you know what|you guys know|what(?:ever)? (?:we|they|he|she|chef) (?:got|get|had|ordered|use|used|always))\b/;
+  const VAGUE_W = new Set(['whatever', 'idk', 'dunno', 'know', 'not', 'sure', 'usual', 'same', 'last', 'year', 'time', 'month', 'week', 'order', 'ordered', 'orders', 'semester', 'surprise', 'anything', 'something', 'everything', 'stuff', 'thing', 'things', 'chef', 'he', 'she', 'they', 'we', 'got', 'get', 'had', 'use', 'used', 'always', 'guys', 'what', 'food', 'kitchen', 'class', 'before', 'lol', 'just', 'like', 'whoever', 'probably', 'basically', 'random', 'good', 'normal', 'regular', 'ingredients', 'supplies', 'groceries', 'usually', 'normally', 'typically', 'gets', 'getting', 'buy', 'buys', 'bought', 'want', 'wants', 'like', 'likes', 'need', 'needs', 'someone', 'somebody', 'person', 'guy', 'lady', 'sub', 'substitute', 'idea', 'whichever', 'cheap', 'cheapest', 'kind', 'kinds', 'all', 'of', 'it']);
   function cleanPaste(text) {
     text = String(text || '');
     const out = { text: text, times: 0, skipped: 0 };
@@ -2037,13 +2046,42 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
       so.retail = req.unit === 'piece' && /\b(jar|jars|loaf|loaves|bottle|bottles|tub|tubs|bag|bags|jug|jugs|can|cans|frasco|bolsa)\b/.test(norm(req.text));
       // "produce for the week", "the usual dairy", "baking stuff": a whole group, not an item. A person has to pick.
       if (!req.storage && !(req.context && req.context.split(' ').some(w => CONTEXT[w] || CONTEXT[stem(w)])) && CATEGORY.test(norm(req.query).split(' ').filter(w => !STOP.has(w) && !SOFT.has(w) && !FILLER.has(w)).join(' '))) return Object.assign(req, { storageUsed: storage, results: [], widened: false, category: true });
+      // "whatever chef ordered last year", "idk the usual stuff": nothing to look up. Offer last time or a note for the desk.
+      if (VAGUE_RE.test(norm(req.text)) && !(norm(req.query) + ' ' + norm(req.context || '')).split(' ').some(w => w && !STOP.has(w) && !SOFT.has(w) && !FILLER.has(w) && !VAGUE_W.has(w) && !VAGUE_W.has(stem(w)))) {
+        const rep2 = /\b(last (year|time|month|week|order|semester)|same|usual|before|always)\b/.test(norm(req.text));
+        return Object.assign(req, { storageUsed: storage, results: [], widened: false, desk: true, repeat: req.repeat || rep2, query: rep2 ? '' : req.query });
+      }
       let results = search(ix, req.query, so);
       let widened = false;
       if (!results.length && storage !== 'Any') { results = search(ix, req.query, Object.assign({}, so, { storage: 'Any' })); widened = results.length > 0; }
       // "nut free granola bars": nothing is labeled that way. Say so, so nobody guesses about an allergy.
       if (!results.length) { const dm = norm(req.query).match(/\b((?:tree )?nut free|peanut free|gluten free|gf|dairy free|non dairy|lactose free|vegan|plant based|vegetarian|halal|kosher|egg free|soy free)\b/); if (dm) req.dietMiss = dm[1] === 'gf' ? 'gluten free' : dm[1]; }
       req.text = req.text.replace(/(\d)pct\b/g, '$1%');
+      // "a dozen lemons", "6 limes": the smallest pack that covers it, not the 95-count box
+      if (results.length > 1 && !req.unit) {
+        const lw0 = norm(req.query).split(' ').filter(Boolean).pop() || '';
+        const need = so.size && base(so.size.n, so.size.u) && base(so.size.n, so.size.u).d === 'c' ? base(so.size.n, so.size.u).n
+          : (req.qtySaid && !req.trail && req.qty > 1 && lw0.length > 3 && /s$/.test(lw0) && !/(ss|us|is)$/.test(lw0) ? req.qty : 0);
+        if (need) {
+          const L = results[0], packs = results.slice(0, 6).map((m, k) => ({ m, k, a: m.item.count === 1 ? amountOf(m.item, 'case') : null }))
+            .filter(x => x.a && x.a.d === 'c' && x.m.score >= L.score - 0.15 && !!x.m.sure === !!L.sure);
+          const fit = packs.filter(x => x.a.n >= need).sort((a, b) => a.a.n - b.a.n)[0];
+          if (fit && fit.k > 0 && L.item.count === 1 && amountOf(L.item, 'case') && amountOf(L.item, 'case').d === 'c' && amountOf(L.item, 'case').n > fit.a.n) {
+            results.splice(fit.k, 1); results.unshift(fit.m);
+            if (!so.size) { req.notes.push(need + ' ' + lw0); req.asked = need + ' ' + lw0; }
+            req.qty = 1; req.unit = 'case'; req.counted = true;
+          }
+        }
+      }
+      // "a bag of onions", "2 bags flour": bags come in 5 lb and 50 lb. Don't pick one for them.
+      if (results.length > 1 && !so.size && /\b(bags?|sacks?)\b/.test(norm(req.text))) {
+        const L = results[0], lbs = results.slice(0, 6).filter(m => m.score >= L.score - 0.15).map(m => { const a = amountOf(m.item, m.item.count > 1 ? 'piece' : 'case'); return a && a.d === 'w' ? Math.round(a.n * 10) / 10 : 0; }).filter(Boolean);
+        const lo = Math.min.apply(null, lbs), hi = Math.max.apply(null, lbs);
+        if (lbs.length > 1 && lo < 15 && hi >= 25) { req.sizeAsk = [...new Set(lbs)].sort((a, b) => a - b).map(n => n + ' lb'); results.forEach(m => { m.sure = false; }); }
+      }
       const top = results[0] && results[0].item;
+      // "SALT 2", "eggs x3": a bare number after the item counts what a cook handles (boxes, bags, cartons), not whole cases
+      if (top && results[0].sure && req.trail && req.qtySaid && !req.unit && !so.size && top.count >= 4 && req.qty < top.count) { req.unit = 'piece'; req.pieceGuess = true; }
       if (req.unit === 'box') req.unit = top && top.count > 1 ? 'piece' : 'case';
       if (req.qty < 1) { req.notes.push(req.qty === 0.5 ? 'half case' : req.qty + ' case'); req.qty = 1; req.unit = top && top.count > 1 ? 'piece' : 'case'; }
       if (top && so.size) { // "4 gallons heavy cream", "1 lb butter": a case, a piece, or enough cases
@@ -2076,7 +2114,7 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
         if ((c && c.d === 'c' && c.n >= req.qty * 2) || req.qty >= 10) { req.notes.push(req.qty + ' ' + req.query); req.asked = req.qty + ' ' + req.query; req.qty = 1; }
       }
       return Object.assign(req, { storageUsed: storage, results, widened });
-    }).filter(r => r.results.length || r.repeat || r.query.split(' ').some(w => w && !STOP.has(w)));
+    }).filter(r => r.results.length || r.repeat || r.desk || r.query.split(' ').some(w => w && !STOP.has(w)));
   }
 
   const api = { school, dietTags, buildIndex, search, find, learn, howMuch, costOf, money, cleanPack, sizeOf, splitRequests, parseRequest, splitPurpose, parsePack, niceName, norm, phon, stem };
@@ -2101,7 +2139,10 @@ var DFO = (function () {
     if (!it) return '';
     return it.count > 1 ? 'Case = ' + it.count + ' × ' + it.size.toLowerCase() : 'Case = ' + (it.size || it.pack).toLowerCase();
   }
-  function unitWord(unit, qty) { return unit === 'piece' || unit === 'Piece' ? (qty === 1 ? 'piece' : 'pieces') : (qty === 1 ? 'case' : 'cases'); }
+  function unitWord(unit, qty, it) { // a "case" of one thing (romaine 6 ct, onions 5 lb) is a pack
+    if (unit === 'piece' || unit === 'Piece') return qty === 1 ? 'piece' : 'pieces';
+    return it && (it.count || 1) === 1 ? (qty === 1 ? 'pack' : 'packs') : (qty === 1 ? 'case' : 'cases');
+  }
   function say(el, text, err) { el.textContent = text; el.classList.toggle('err', !!err); }
   function run(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -2445,7 +2486,7 @@ var DFO = (function () {
     reqs = found.map(function (r) {
       var b = r.results[0];
       return { id: D.uid(), text: r.text, query: r.query, context: r.context, qty: r.qty, qtySaid: r.qtySaid, unit: r.unit === 'piece' ? 'piece' : 'case', storage: r.storageUsed,
-        results: r.results, notes: r.notes, asked: r.asked, repeat: r.repeat, added: null, all: false, open: !b || (!b.sure && !b.vague) };
+        results: r.results, notes: r.notes, asked: r.asked, repeat: r.repeat, desk: r.desk, sizeAsk: r.sizeAsk, pieceGuess: r.pieceGuess, added: null, all: false, open: !b || (!b.sure && !b.vague) };
     });
     render();
     var check = reqs.filter(function (r) { return !r.results[0] || !r.results[0].sure; }).length;
@@ -2494,17 +2535,17 @@ var DFO = (function () {
   function unitFor(r, it) { return r.unit === 'piece' && it.count > 1 ? 'piece' : 'case'; }
   function addLabel(r, it) {
     var u = unitFor(r, it), c = OrderSearch.costOf(it, r.qty, u);
-    return 'Add ' + D.fmtQty(r.qty) + ' ' + D.unitWord(u, r.qty) + (c && c.total ? ' · ' + (c.about ? '≈' : '') + OrderSearch.money(c.total) : '');
+    return 'Add ' + D.fmtQty(r.qty) + ' ' + D.unitWord(u, r.qty, it) + (c && c.total ? ' · ' + (c.about ? '≈' : '') + OrderSearch.money(c.total) : '');
   }
   // a second look before something big goes on the list: "2 cases is 720 eggs, about $82.80"
   function bigCheck(it, qty, unit) {
     var c = OrderSearch.costOf(it, qty, unit), h = OrderSearch.howMuch(it, qty, unit);
     var cases = unit !== 'piece' ? Number(qty) : 0, cost = c && c.total ? c.total : 0;
     if (cost < 300 && cases < 10) return Promise.resolve(true);
-    return D.confirmBox(D.fmtQty(qty) + ' ' + D.unitWord(unit, qty) + (h.text ? ' is ' + h.text : '') + (cost ? (h.text ? ', ' : ' is ') + (c.about ? 'about ' : '') + OrderSearch.money(cost) : '') +
+    return D.confirmBox(D.fmtQty(qty) + ' ' + D.unitWord(unit, qty, it) + (h.text ? ' is ' + h.text : '') + (cost ? (h.text ? ', ' : ' is ') + (c.about ? 'about ' : '') + OrderSearch.money(cost) : '') +
       '. That\'s a lot. Add it?', 'Yes, add it', 'No, go back');
   }
-  function oneCase(it) { var h = OrderSearch.howMuch(it, 1, 'case'); return h.text ? ' One case is ' + h.text + '.' : ''; }
+  function oneCase(it) { var h = OrderSearch.howMuch(it, 1, 'case'); return h.text ? (it.count === 1 ? ' One pack is ' : ' One case is ') + h.text + '.' : ''; }
   // a photo is tried as .jpg, then .JPG (Driscoll's uses both), then left out
   // small product photo (about 4 KB) from the app's Drive folder; Drive's own thumbnail service if that fails; else none
   window.phErr = function (img) { var next = (img.dataset.f || '').split(' ').filter(Boolean); if (!next.length) { img.remove(); return; } img.dataset.f = next.slice(1).join(' '); img.src = next[0]; };
@@ -2530,11 +2571,15 @@ var DFO = (function () {
     var show = r.all ? r.results.length : onTopic(r.results);
     var list = r.results.slice(0, show);
     var head = '<div class="req-h"><h3 tabindex="-1"><small>You asked for</small>' + esc(r.text) + '</h3>' +
-      (r.results.length ? '<div class="opts">' + stepHTML(r.qty) + (canPiece(r) ? unitHTML(r.unit) : '<span class="unitlbl">' + (r.qty === 1 ? 'case' : 'cases') + '</span>') + '</div>' : '') + '</div>';
+      (r.results.length ? '<div class="opts">' + stepHTML(r.qty) + (canPiece(r) ? unitHTML(r.unit) : '<span class="unitlbl">' + D.unitWord('case', r.qty, best && best.item) + '</span>') + '</div>' : '') + '</div>';
     var askDesk = '<button type="button" class="askdesk" data-note="1">Ask the order desk for “' + esc(r.text) + '”</button>';
     var tell = r.notes && r.notes.length ? '<p class="tip">We\'ll tell the order desk: “' + esc(r.notes.join(', ')) + '”.' + (r.asked && best ? oneCase(best.item) : '') + '</p>' : '';
-    var body = (r.instead ? '<p class="tip">' + esc(r.instead) + '</p>' + (r.results.length ? askDesk : '') : '') + tell;
-    if (!r.results.length) body += (r.repeat ? '<p class="tip">' : '<p class="warn">') + (r.repeat ? 'No earlier order from you is saved here yet, so there\'s no \u201clast time\u201d to copy. Type what you need, or tap below and the order desk will repeat your usual order.' : r.dietMiss ? 'Nothing in the Driscoll\'s list is labeled ' + r.dietMiss + '. Ask the order desk: they can check labels and find one.' : r.category ? 'That\'s a whole group of things. Type the items you need, like: romaine, tomatoes, 2 cases onions. Or ask the order desk to choose.' : 'We can\'t find this in the Driscoll\'s list. Try other words, or ask the order desk.') + '</p>' + askDesk;
+    var hint = '';
+    if (r.sizeAsk && r.results.length) hint += '<p class="tip">These come in ' + esc(r.sizeAsk.join(' and ')) + ' bags. Pick the size you mean.</p>';
+    if (r.pieceGuess && best && r.unit === 'piece') { var hp = OrderSearch.howMuch(best.item, 1, 'piece'); hint += '<p class="tip">We read \u201c' + esc(D.fmtQty(r.qty)) + '\u201d as ' + esc(D.fmtQty(r.qty)) + ' ' + (r.qty === 1 ? 'piece' : 'pieces') + (hp.text ? ' (' + esc(hp.text) + ' each)' : '') + ', not ' + esc(D.fmtQty(r.qty)) + ' full cases. Tap Case if you meant cases.</p>'; }
+    var body = (r.instead ? '<p class="tip">' + esc(r.instead) + '</p>' + (r.results.length ? askDesk : '') : '') + tell + hint;
+    if (!r.results.length && r.desk && !r.repeat) body += '<p class="tip">That isn\'t an item we can look up. Type the items you need, or tap below and the order desk will read it as a note.</p>' + askDesk;
+    else if (!r.results.length) body += (r.repeat ? '<p class="tip">' : '<p class="warn">') + (r.repeat ? 'No earlier order from you is saved here yet, so there\'s no \u201clast time\u201d to copy. Type what you need, or tap below and the order desk will repeat your usual order.' : r.dietMiss ? 'Nothing in the Driscoll\'s list is labeled ' + r.dietMiss + '. Ask the order desk: they can check labels and find one.' : r.category ? 'That\'s a whole group of things. Type the items you need, like: romaine, tomatoes, 2 cases onions. Or ask the order desk to choose.' : 'We can\'t find this in the Driscoll\'s list. Try other words, or ask the order desk.') + '</p>' + askDesk;
     else if (weak) body += '<p class="warn">No exact match. These are only close. Read the name before you tap Add, or ask the order desk.</p>' + askDesk;
     else if (vague) body += '<p class="tip">Which kind? Pick the one you want.</p>';
     if (list.length) body += '<ol class="matches">' + list.map(function (m, k) { return matchHTML(r, m, k, sure); }).join('') + '</ol>';
@@ -2580,7 +2625,7 @@ var DFO = (function () {
     var card = b.closest('.card[data-id]'), r = reqOf(b); if (!r) return;
     function again(sel) { var n = redraw(card, r), f = n.querySelector(sel); if (f) f.focus(); syncBulk(); return n; }
     if (b.dataset.step) { r.qty = stepQty(r.qty, +b.dataset.step); again('[data-step="' + b.dataset.step + '"]'); return; }
-    if (b.dataset.unit) { r.unit = b.dataset.unit; again('[data-unit="' + r.unit + '"]'); return; }
+    if (b.dataset.unit) { r.unit = b.dataset.unit; r.pieceGuess = false; again('[data-unit="' + r.unit + '"]'); return; }
     if (b.dataset.all) { r.all = true; again('[data-add="1"]'); return; }
     if (b.dataset.open) { r.open = true; var n = redraw(card, r); var inp = n.querySelector('[data-again]'); inp.focus(); inp.select(); return; }
     if (b.dataset.search) {
@@ -2600,10 +2645,10 @@ var DFO = (function () {
       var same = draft.filter(function (d) { return d.sku === it.sku && d.unit === unit; })[0], extra = '';
       if (same && !b.dataset.merge) {
         var total = Number(same.qty) + Number(r.qty);
-        D.confirmBox(it.name + ' is already on your list: ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty) + '. Add ' + D.fmtQty(r.qty) + ' more, for ' + D.fmtQty(total) + ' in all?', 'Make it ' + D.fmtQty(total), 'Keep ' + D.fmtQty(same.qty))
+        D.confirmBox(it.name + ' is already on your list: ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty, it) + '. Add ' + D.fmtQty(r.qty) + ' more, for ' + D.fmtQty(total) + ' in all?', 'Make it ' + D.fmtQty(total), 'Keep ' + D.fmtQty(same.qty))
           .then(function (ok) {
             if (ok) { b.dataset.merge = '1'; b.click(); return; }
-            r.added = { ref: same.id, merged: 0, qty: same.qty, unitText: D.unitWord(unit, same.qty), name: it.name, extra: 'It was already on your list. Nothing changed.', kept: 1 };
+            r.added = { ref: same.id, merged: 0, qty: same.qty, unitText: D.unitWord(unit, same.qty, it), name: it.name, extra: 'It was already on your list. Nothing changed.', kept: 1 };
             again('[data-undo]');
           });
         return;
@@ -2611,13 +2656,13 @@ var DFO = (function () {
       if (same) {
         same.qty = Number(same.qty) + Number(r.qty);
         if (note && (same.note || '').indexOf(note) < 0) same.note = same.note ? same.note + '; ' + note : note;
-        extra = 'It was already on your list, so you now have ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty) + '.';
+        extra = 'It was already on your list, so you now have ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty, it) + '.';
       } else { same = { id: D.uid(), sku: it.sku, qty: r.qty, unit: unit, note: note, said: r.text }; draft.push(same); }
       var was = sentRows.filter(function (s) { return String(s.sku) === String(it.sku); })[0];
       if (was) extra += (extra ? ' ' : '') + 'You already sent ' + D.fmtQty(was.qty) + ' ' + D.unitWord(String(was.unit).toLowerCase(), was.qty) + ' of this earlier.';
       saveDraft(true);
       var hm = OrderSearch.howMuch(it, r.qty, unit);
-      r.added = { ref: same.id, merged: extra.indexOf('already on your list') >= 0 ? Number(r.qty) : 0, qty: r.qty, unitText: D.unitWord(unit, r.qty) + (hm.text ? ' (' + hm.text + ')' : ''), name: it.name, extra: extra };
+      r.added = { ref: same.id, merged: extra.indexOf('already on your list') >= 0 ? Number(r.qty) : 0, qty: r.qty, unitText: D.unitWord(unit, r.qty, it) + (hm.text ? ' (' + hm.text + ')' : ''), name: it.name, extra: extra };
       again('[data-undo]'); return;
     }
     if (b.dataset.note) { noteFor(r); saveDraft(true); again('[data-undo]'); syncBulk(); return; }
@@ -2760,11 +2805,11 @@ var DFO = (function () {
     $('sentList').innerHTML = sentRows.map(function (l) {
       var it = l.sku ? BY_SKU[l.sku] || BY_SKU[String(l.sku).replace(/^0+/, '')] : null;
       var unit = /piece/i.test(l.unit) ? 'piece' : 'case', req = !l.sku;
-      var head = l.entered && !req ? esc(D.fmtQty(l.qty)) + ' ' + esc(D.unitWord(unit, l.qty)) + ' · ' : '';
+      var head = l.entered && !req ? esc(D.fmtQty(l.qty)) + ' ' + esc(D.unitWord(unit, l.qty, it)) + ' · ' : '';
       return '<li data-id="' + esc(l.id) + '"><div class="top"><div class="info"><div class="nm">' + head + esc(it ? it.name : l.desc) + '</div>' +
         '<div class="mt">' + badge(l.storage || 'Note') + (it ? '<span>' + esc(pack(it)) + '</span>' : req ? '<span>' + esc(l.note ? 'How much: ' + l.note : 'The order desk will look for this') + '</span>' : '') + (l.entered ? '<b>Ordered</b>' : '') + '</div></div>' +
         (l.entered ? '' : '<button type="button" class="link" data-back="1">Remove</button>') + '</div>' +
-        (l.entered || req ? '' : '<div class="sentctl">' + stepHTML(l.qty) + '<span class="unitlbl">' + D.unitWord(unit, l.qty) + '</span><span class="saved" data-saved="1" role="status"></span></div>') +
+        (l.entered || req ? '' : '<div class="sentctl">' + stepHTML(l.qty) + '<span class="unitlbl">' + D.unitWord(unit, l.qty, it) + '</span><span class="saved" data-saved="1" role="status"></span></div>') +
         (it ? '<div class="acts">' + favHTML(it.sku) + '</div>' : '') + '</li>';
     }).join('');
   }
@@ -2844,7 +2889,9 @@ var DFO = (function () {
     last = null; $('redo').hidden = true; $('redoDone').hidden = true;
     if (!name) return;
     D.run('myLastOrder', CODE, name).then(function (o) {
-      if (!o || !o.lines || !o.lines.length || name !== teacherName()) return;
+      if (name !== teacherName()) return;
+      if (!o || !o.lines || !o.lines.length) { seedSchool(); return; }
+      redoMode = 'last'; $('redoTitle').textContent = 'Order what you got last time';
       last = o.lines.map(function (l, k) {
         var it = l.sku ? BY_SKU[String(l.sku).replace(/^0+/, '')] || BY_SKU[l.sku] : null;
         var unit = /piece|each|ea/i.test(l.unit || '') ? 'piece' : 'case';
@@ -2855,13 +2902,31 @@ var DFO = (function () {
       $('redoList').innerHTML = last.map(function (x) {
         var name = x.it ? x.it.name : '“' + x.custom + '” (note)';
         var amt = x.it ? OrderSearch.howMuch(x.it, x.qty, x.unit).text : '';
-        return '<li><label><input type="checkbox" checked data-k="' + x.k + '"><span><span class="q">' + esc(D.fmtQty(x.qty)) + ' ' + esc(D.unitWord(x.unit, x.qty)) + '</span> · ' + esc(name) +
+        return '<li><label><input type="checkbox" checked data-k="' + x.k + '"><span><span class="q">' + esc(D.fmtQty(x.qty)) + ' ' + esc(D.unitWord(x.unit, x.qty, x.it)) + '</span> · ' + esc(name) +
           (amt ? ' <span class="unitlbl">(' + esc(amt) + ')</span>' : '') + '</span></label></li>';
       }).join('');
       setRedoBtn(); $('redo').hidden = false;
-    }).catch(function () { /* the button is a shortcut; without it, typing still works */ });
+    }).catch(function () { if (name === teacherName()) seedSchool(); /* the button is a shortcut; without it, typing still works */ });
   }
-  function openLast() { $('redoBody').hidden = false; $('redoToggle').setAttribute('aria-expanded', true); $('redo').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('findStatus').textContent = 'Here is what you got last time. Uncheck what you don\'t need.'; }
+  /* No order from this teacher yet: start them from what the school buys most (Driscoll's order history), nothing checked */
+  var redoMode = 'last';
+  function seedSchool() {
+    if (!IX || !IX.school || !IX.school.size) return;
+    var now = Date.parse(IX.schoolNow || '') || 0;
+    var rows = []; IX.school.forEach(function (c, i) { var it = IX.items[i]; if (it && !c.off) rows.push({ it: it, c: c, recent: now && c.last && (now - Date.parse(c.last)) / 864e5 <= 150 ? 1 : 0 }); });
+    rows.sort(function (a, b) { return b.recent - a.recent || b.c.n - a.c.n || String(b.c.last).localeCompare(String(a.c.last)); });
+    last = rows.slice(0, 30).map(function (x, k) { return { k: k, it: x.it, sku: x.it.sku, custom: '', qty: 1, unit: 'case', note: '', said: 'school usual' }; });
+    if (!last.length) return;
+    redoMode = 'school';
+    $('redoTitle').textContent = 'Start from the school\'s usual items';
+    $('redoSub').textContent = 'No order from you yet. These are what the school orders most. Check what you need.';
+    $('redoList').innerHTML = last.map(function (x) {
+      var amt = OrderSearch.howMuch(x.it, 1, 'case').text;
+      return '<li><label><input type="checkbox" data-k="' + x.k + '"><span><span class="q">1 ' + esc(D.unitWord('case', 1, x.it)) + '</span> · ' + esc(x.it.name) + (amt ? ' <span class="unitlbl">(' + esc(amt) + ')</span>' : '') + '</span></label></li>';
+    }).join('');
+    setRedoBtn(); $('redoToggle').hidden = false; $('redo').hidden = false;
+  }
+  function openLast() { $('redoBody').hidden = false; $('redoToggle').setAttribute('aria-expanded', true); $('redo').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('findStatus').textContent = redoMode === 'school' ? 'There\'s no saved order from you yet, so here are the items the school orders most. Check what you need.' : 'Here is what you got last time. Uncheck what you don\'t need.'; }
   function setRedoBtn() { var n = $('redoList').querySelectorAll('input:checked').length; $('redoAdd').disabled = !n; $('redoAdd').textContent = n ? 'Add ' + n + (n === 1 ? ' item' : ' items') + ' to my list' : 'Pick at least one'; }
   $('redoList').addEventListener('change', setRedoBtn);
   $('redoToggle').addEventListener('click', function () { var open = $('redoBody').hidden; $('redoBody').hidden = !open; this.setAttribute('aria-expanded', open); });
@@ -2878,7 +2943,7 @@ var DFO = (function () {
     });
     saveDraft(true);
     $('redoBody').hidden = true; $('redoToggle').setAttribute('aria-expanded', false); $('redoToggle').hidden = true;
-    $('redoDone').textContent = '✓ Added ' + n + (n === 1 ? ' item' : ' items') + ' from last time.' + (had.length ? ' Already on your list, so not added again: ' + had.join(', ') + '.' : '') +
+    $('redoDone').textContent = '✓ Added ' + n + (n === 1 ? ' item' : ' items') + (redoMode === 'school' ? '.' : ' from last time.') + (had.length ? ' Already on your list, so not added again: ' + had.join(', ') + '.' : '') +
       (twin.length ? ' Check My list: you now have two kinds of ' + twin.map(function (x) { return x.split(' ')[0].toLowerCase(); }).join(', ') + '.' : '') + ' Change amounts in My list.'; $('redoDone').hidden = false;
   });
   $('sentList').addEventListener('click', function (e) {
