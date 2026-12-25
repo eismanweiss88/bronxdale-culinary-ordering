@@ -3,6 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bronxdale Culinary Academy · Order</title>
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +36,7 @@ svg{flex:none}
 .hero{position:relative;overflow:hidden;color:var(--ink);text-align:center;padding:26px 20px 70px;
  background:repeating-conic-gradient(from 270deg at 50% 118%,rgb(255 255 255 / .055) 0deg .6deg,transparent .6deg 7.5deg) top/100% 100% no-repeat,radial-gradient(90% 120% at 50% 120%,#1c1d20 0%,#0a0a0b 55%,#000 100%)}
 .hero::after{content:"";position:absolute;left:50%;bottom:52px;width:min(260px,60vw);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#9ba0a6 30%,#e4e6e9 50%,#9ba0a6 70%,transparent)}
-.hero .in{position:relative;z-index:1;max-width:1120px;margin:0 auto}
+.hero .in{position:relative;z-index:1;max-width:600px;margin:0 auto}
 .brand{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--deco);font-size:12px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#c9cdd2;padding-left:.32em}
 .brand::before,.brand::after{content:"";flex:0 1 44px;height:1px;background:linear-gradient(90deg,transparent,#8f949a)}
 .brand::after{background:linear-gradient(90deg,#8f949a,transparent)}
@@ -43,10 +44,10 @@ svg{flex:none}
 .due{display:inline-flex;align-items:center;gap:8px;margin:0;background:rgb(255 255 255 / .04);border:1px solid #3a3c40;border-radius:999px;padding:7px 16px 7px 12px;font-size:15px;color:#d6d9dd}
 .due svg{width:18px;height:18px}
 
-main{max-width:1120px;margin:-44px auto 0;padding:0 14px calc(120px + var(--safe));position:relative}
-@media(min-width:960px){main{padding-bottom:40px}}
+main{max-width:600px;margin:-44px auto 0;padding:0 14px calc(120px + var(--safe));position:relative}
+@media(min-width:99999px){main{padding-bottom:40px}}
 .layout{display:grid;gap:14px}
-@media(min-width:960px){.layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:22px}}
+@media(min-width:99999px){.layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:22px}}
 .col{display:grid;gap:14px}
 .card{background:linear-gradient(180deg,#161618,#121214);border-radius:var(--r);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255 / .05);padding:18px}
 
@@ -195,7 +196,7 @@ ol.matches .info{flex:1}
 #findStatus:empty{display:none}
 
 /* ---------- my list (bottom sheet on phones, sidebar on desktop) ---------- */
-.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe));z-index:20;display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 10px 8px 16px;border-radius:16px;background:#000;color:#fff;border:1px solid #4a4d52;box-shadow:0 14px 34px rgb(0 0 0 / .7);text-align:left;transform:translateY(140%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.bar{position:fixed;left:12px;right:12px;max-width:576px;margin:0 auto;bottom:calc(12px + var(--safe));z-index:20;display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 10px 8px 16px;border-radius:16px;background:#000;color:#fff;border:1px solid #4a4d52;box-shadow:0 14px 34px rgb(0 0 0 / .7);text-align:left;transform:translateY(140%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
 .bar.show{transform:none}
 body.sheet .bar{transform:translateY(140%)}
 .bar .cnt svg{width:18px;height:18px}
@@ -207,7 +208,7 @@ body.sheet .bar{transform:translateY(140%)}
 .bar .go svg{width:18px;height:18px}
 .scrim{position:fixed;inset:0;background:rgb(0 0 0 / .65);z-index:29;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.show{opacity:1;pointer-events:auto}
-#mylist{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;padding:0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);visibility:hidden}
+#mylist{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;z-index:30;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;padding:0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);visibility:hidden}
 #mylist.open{transform:none;visibility:visible}
 .sh-h{display:flex;align-items:center;gap:10px;padding:10px 18px 8px;position:relative}
 .sh-h::before{content:"";position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:var(--line)}
@@ -217,7 +218,7 @@ body.sheet .bar{transform:translateY(140%)}
 .sh-b{overflow:auto;padding:4px 18px 12px;flex:1;overscroll-behavior:contain}
 .sh-f{padding:12px 18px calc(14px + var(--safe));border-top:1px solid var(--line)}
 .sh-f .btn{width:100%}
-@media(min-width:960px){
+@media(min-width:99999px){
  .bar,.scrim,#closeList,.sh-h::before{display:none!important}
  #mylist{position:sticky;top:16px;transform:none;visibility:visible;border-radius:var(--r);max-height:calc(100vh - 32px);z-index:1;transition:none}
 }
@@ -260,6 +261,12 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
 .dialog .dbox{background:var(--card);border-radius:22px;padding:22px;max-width:440px;width:100%;display:grid;gap:14px;box-shadow:var(--shadow);margin-bottom:var(--safe)}
 .dialog h3{margin:0;font-family:var(--deco);font-weight:600;font-size:20px;letter-spacing:.02em}
 .dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* phone layout: the product gets the whole width, the Add button sits under it */
+ol.matches li{flex-wrap:wrap;gap:10px 12px}
+ol.matches li .tapinfo{flex:1 1 100%}
+ol.matches li .add{flex:1 1 100%;justify-content:center;min-height:50px;font-size:17px}
+h3[tabindex="-1"]:focus{outline:none}
+@media(max-width:440px){.brand{letter-spacing:.2em;font-size:11px;white-space:nowrap}.hero h1{font-size:40px}}
 .pastebtn{margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}.pastebtn svg{width:20px;height:20px}
 .install{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
 .install-t{display:grid;gap:2px;flex:1 1 220px}.install-t small{color:var(--mute);font-size:15px}
@@ -2934,7 +2941,7 @@ var DFO = (function () {
   function closeList() { $('mylist').classList.remove('open'); $('scrim').classList.remove('show'); document.body.classList.remove('sheet'); document.body.style.overflow = '';
     $('mylist').removeAttribute('role'); $('mylist').removeAttribute('aria-modal'); $('bar').setAttribute('aria-expanded', 'false'); var c = document.querySelector('.col'); if (c) c.inert = false;
     if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  function isSheet() { return !matchMedia('(min-width:960px)').matches; }
+  function isSheet() { return true; } // phone layout everywhere: My list is the bottom sheet
   $('bar').addEventListener('click', openList);
   $('closeList').addEventListener('click', closeList);
   $('scrim').addEventListener('click', closeList);
