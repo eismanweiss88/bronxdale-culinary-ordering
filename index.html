@@ -2270,7 +2270,7 @@ var DFO = (function () {
   var favs = [], sentTimers = {};
   var sentCount = 0, sentRows = [], sentMsg = '', CLOSES = '';
   var OTHER = '__other__';
-  var SHOW = 3; // matches shown before "Show more"
+  var SHOW = 5; // matches shown before "Show more", unless they drift off topic (see onTopic)
 
   var ICON = {
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -2466,7 +2466,7 @@ var DFO = (function () {
         '<button type="button" class="link" data-undo="1">Undo</button></article>';
     }
     var best = r.results[0], sure = !!(best && best.sure), vague = !!(best && !sure && best.vague), weak = !!(best && !sure && !vague);
-    var show = r.all ? r.results.length : sure ? 1 : 3;
+    var show = r.all ? r.results.length : onTopic(r.results);
     var list = r.results.slice(0, show);
     var head = '<div class="req-h"><h3 tabindex="-1"><small>You asked for</small>' + esc(r.text) + '</h3>' +
       (r.results.length ? '<div class="opts">' + stepHTML(r.qty) + (canPiece(r) ? unitHTML(r.unit) : '<span class="unitlbl">' + (r.qty === 1 ? 'case' : 'cases') + '</span>') + '</div>' : '') + '</div>';
@@ -2478,11 +2478,18 @@ var DFO = (function () {
     else if (vague) body += '<p class="tip">Which kind? Pick the one you want.</p>';
     if (list.length) body += '<ol class="matches">' + list.map(function (m, k) { return matchHTML(r, m, k, sure); }).join('') + '</ol>';
     var more = r.results.length ? '<div class="more">' +
-      (!r.all && r.results.length > show ? '<button type="button" class="link" data-all="1">' + (sure ? 'See ' + (r.results.length - 1) + ' other choices' : 'Show ' + (r.results.length - show) + ' more') + '</button>' : '<span></span>') +
+      (!r.all && r.results.length > show ? '<button type="button" class="link" data-all="1">' + 'Show ' + (r.results.length - show) + ' more' + '</button>' : '<span></span>') +
       (!r.open ? '<button type="button" class="link" data-open="1">Not what you need?</button>' : '') + '</div>' : '';
     var again = r.open ? '<div class="again"><div class="row"><input type="text" class="field" value="' + esc(r.query) + '" data-again="1" aria-label="Try other words" placeholder="Try other words" enterkeyhint="search">' +
       '<button type="button" class="btn sm" data-search="1">Search</button></div>' + (r.results.length && !weak ? askDesk : '') + '</div>' : '';
     return '<article class="card req" data-id="' + r.id + '">' + head + body + more + again + '</article>';
+  }
+  /* How many matches to show: up to SHOW, stopping once they score well below the best one (bavarian cream filling under heavy cream). */
+  function onTopic(list) {
+    if (!list.length) return 0;
+    var floor = Math.max(0.55, (list[0].score || 0) * 0.65), n = 1;
+    while (n < Math.min(SHOW, list.length) && (list[n].score || 0) >= floor) n++;
+    return n;
   }
   function lost(r) { var b = r.results[0]; return !r.added && (!b || (!b.sure && !b.vague)); }
   function render() {
