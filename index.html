@@ -267,7 +267,10 @@ ol.matches li .tapinfo{flex:1 1 100%}
 ol.matches li .add{flex:1 1 100%;justify-content:center;min-height:50px;font-size:17px}
 h3[tabindex="-1"]:focus{outline:none}
 @media(max-width:440px){.brand{letter-spacing:.2em;font-size:11px;white-space:nowrap}.hero h1{font-size:40px}}
-.pastebtn{margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}.pastebtn svg{width:20px;height:20px}
+.qtools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.pastebtn{display:flex;align-items:center;justify-content:center;gap:8px;padding-left:8px;padding-right:8px;font-size:16px;white-space:nowrap}.pastebtn svg{width:20px;height:20px;flex:none}
+.due.tap{cursor:pointer}.due .bell{border-left:1px solid #3a3c40;padding-left:10px;margin-left:2px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6a6e73}
+#remindDlg .btn{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}
 .install{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
 .install-t{display:grid;gap:2px;flex:1 1 220px}.install-t small{color:var(--mute);font-size:15px}
 .install-b{display:flex;align-items:center;gap:12px}
@@ -379,7 +382,11 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
         </div>
         <p class="live" id="live" aria-live="polite"></p>
         <p id="micHint" hidden></p>
-        <button type="button" id="paste" class="btn plain block pastebtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste my list</button>
+        <div class="qtools" id="qtools" hidden>
+        <button type="button" id="photo" class="btn plain pastebtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photo of a list</button>
+        <input type="file" id="photoIn" accept="image/*" hidden>
+        <button type="button" id="paste" class="btn plain pastebtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste my list</button>
+        </div>
         <button type="button" id="go" class="btn primary block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find items</button>
       </section>
 
@@ -420,6 +427,13 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
 </button>
 <div class="scrim" id="scrim"></div>
 
+<div class="dialog" id="remindDlg" hidden role="dialog" aria-modal="true" aria-labelledby="remindH">
+  <div class="dbox"><h3 id="remindH">Remind me before it closes</h3>
+    <p style="margin:0;color:var(--mute)" id="remindText"></p>
+    <a class="btn primary block" id="remindIcs" download="order-deadline.ics">Add to my phone's calendar</a>
+    <a class="btn plain block" id="remindG" target="_blank" rel="noopener">Use Google Calendar instead</a>
+    <button type="button" class="btn plain block" id="remindClose">Close</button></div>
+</div>
 <div class="dialog" id="itemDlg" hidden role="dialog" aria-modal="true" aria-labelledby="itemH">
   <div class="dbox item"><div id="itemBody"></div>
     <div class="row"><button type="button" id="itemClose" class="btn plain">Close</button><button type="button" id="itemAdd" class="btn primary"></button></div></div>
@@ -2417,7 +2431,7 @@ var DFO = (function () {
   var draftKey = 'dfo.draft.' + CODE;
   var draft = D.store.get(draftKey, []);
   var favs = [], sentTimers = {}, sentRows0 = {};
-  var sentCount = 0, sentRows = [], sentMsg = '', CLOSES = '';
+  var sentCount = 0, sentRows = [], sentMsg = '', CLOSES = '', CLOSES_AT = 0;
   var OTHER = '__other__';
   var SHOW = 5; // matches shown before "Show more", unless they drift off topic (see onTopic)
 
@@ -2502,7 +2516,9 @@ var DFO = (function () {
     loadData(b);
     $('v-open').hidden = false;
     $('dueChip').hidden = false;
-    $('winWhen').innerHTML = 'Send by <b>' + esc(b.window.closes) + '</b>';
+    $('winWhen').innerHTML = 'Send by <b>' + esc(b.window.closes) + '</b>' + (OUTSIDE && b.window.closesAt ? '<span class="bell">Remind me</span>' : '');
+    CLOSES_AT = b.window.closesAt || 0;
+    if (OUTSIDE && CLOSES_AT) { var dc = $('dueChip'); dc.classList.add('tap'); dc.setAttribute('role', 'button'); dc.tabIndex = 0; }
     CLOSES = b.window.closes;
     var saved = D.store.get('dfo.name', '');
     var opts = b.teachers.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
@@ -2711,6 +2727,7 @@ var DFO = (function () {
     D.store.set('dfo.visits', D.store.get('dfo.visits', 0) + 1);
     showInstall(); showOutbox(); flushOutbox();
     $('paste').hidden = !(navigator.clipboard && typeof navigator.clipboard.readText === 'function');
+    $('photo').hidden = false; $('qtools').hidden = false;
     if (SHARED) { $('q').value = SHARED; grow(); setTimeout(runFind, 50); SHARED = ''; }
   }
   $('paste').addEventListener('click', function () {
@@ -2739,6 +2756,98 @@ var DFO = (function () {
       '<table><thead><tr><th>Amount</th><th>Item</th><th>Item #</th><th>Note</th></tr></thead><tbody>' +
       orderLines().map(function (x) { return '<tr><td>' + esc(x.qty) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.sku) + '</td><td>' + esc(x.note) + '</td></tr>'; }).join('') + '</tbody></table>';
     window.print();
+  });
+
+  // ---------- "Remind me": the closing time in the phone's own calendar, with alerts the day before and 2 hours before ----------
+  function icsTime(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); }
+  function icsText(s) { return String(s).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); }
+  function openRemind() {
+    if (!CLOSES_AT) return;
+    var name = $('winName').textContent || 'Supply order', link = location.origin + location.pathname + '?w=' + CODE;
+    var title = 'Send my Bronxdale supply order', start = CLOSES_AT - 30 * 60000;
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bronxdale Culinary Academy//Order//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:order-' + CODE + '@bronxdale', 'DTSTAMP:' + icsTime(Date.now()), 'DTSTART:' + icsTime(start), 'DTEND:' + icsTime(CLOSES_AT),
+      'SUMMARY:' + title, 'DESCRIPTION:' + icsText(name + ' closes ' + CLOSES + '. Order here: ' + link), 'URL:' + link,
+      'BEGIN:VALARM', 'TRIGGER:-PT1410M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(name + ' closes tomorrow'), 'END:VALARM',
+      'BEGIN:VALARM', 'TRIGGER:-PT90M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(name + ' closes in 2 hours'), 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    $('remindIcs').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    $('remindG').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + icsTime(start) + '/' + icsTime(CLOSES_AT) +
+      '&details=' + encodeURIComponent(name + ' closes ' + CLOSES + '. Order here: ' + link);
+    $('remindText').textContent = name + ' closes ' + CLOSES + '. Your phone\'s calendar will remind you the day before and 2 hours before. Google Calendar uses your usual alert.';
+    $('remindDlg').hidden = false; $('remindIcs').focus();
+  }
+  $('dueChip').addEventListener('click', function () { if (OUTSIDE) openRemind(); });
+  $('dueChip').addEventListener('keydown', function (e) { if (OUTSIDE && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openRemind(); } });
+  $('remindClose').addEventListener('click', function () { $('remindDlg').hidden = true; });
+  $('remindDlg').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  $('remindIcs').addEventListener('click', function () { setTimeout(function () { $('remindDlg').hidden = true; }, 300); });
+
+  // ---------- "Photo of a list": the phone reads the words itself (Tesseract, loaded the first time); the photo never leaves the phone ----------
+  var tessP = null;
+  function loadTess() {
+    if (window.Tesseract) return Promise.resolve();
+    if (!tessP) tessP = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      sc.onload = res; sc.onerror = function () { tessP = null; rej(new Error('no reader')); }; document.head.appendChild(sc);
+    });
+    return tessP;
+  }
+  function photoCanvas(file) { // smaller, grey and evenly lit: reads better and faster
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        try {
+          // even out shadows: compare each dot with the brightest paper near it
+          var W = c.width, H = c.height, d = g.getImageData(0, 0, W, H), p = d.data, S = 24, i, x, y, v;
+          var sm = document.createElement('canvas'); sm.width = Math.ceil(W / S); sm.height = Math.ceil(H / S);
+          var sg = sm.getContext('2d'), sd = sg.createImageData(sm.width, sm.height), q = sd.data;
+          for (y = 0, i = 0; y < H; y++) for (x = 0; x < W; x++, i += 4) {
+            v = p[i] = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+            var k2 = ((y / S | 0) * sm.width + (x / S | 0)) * 4; if (v > q[k2]) q[k2] = v;
+          }
+          for (i = 0; i < q.length; i += 4) { q[i + 1] = q[i + 2] = q[i]; q[i + 3] = 255; }
+          sg.putImageData(sd, 0, 0);
+          var bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+          var bg = bc.getContext('2d'); bg.imageSmoothingEnabled = true; bg.drawImage(sm, 0, 0, sm.width * S, sm.height * S);
+          var light = bg.getImageData(0, 0, W, H).data;
+          for (i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = Math.min(255, p[i] * 255 / Math.max(50, light[i]));
+          g.putImageData(d, 0, 0);
+        } catch (e) { /* keep the color photo */ }
+        res(c);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+  function photoText(t) { // keep lines that have words in them
+    return String(t || '').split(/\r?\n/).map(function (l) {
+      return l.replace(/(\d\s*)[I|1!\[]bs?\b/g, '$1lb').replace(/€(?=[a-z])/g, 'e').replace(/[|_~^`]+/g, ' ').replace(/\s+/g, ' ').trim(); // "5 Ib" is really "5 lb"
+    }).filter(function (l) { return (l.match(/[a-z]/gi) || []).length >= 3; })
+      .filter(function (l, i) { return i || /\d/.test(l) || !/\b(order|list|supplies|ingredients)\s*:?$/i.test(l); }).join('\n'); // the list's own title
+  }
+  $('photo').addEventListener('click', function () { $('photoIn').value = ''; $('photoIn').click(); });
+  $('photoIn').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var st = $('findStatus'), btn = $('photo'); btn.disabled = true;
+    st.textContent = window.Tesseract ? 'Reading your photo…' : 'Getting the text reader ready. The first time takes a little while…';
+    var worker = null;
+    Promise.all([loadTess(), photoCanvas(f)]).then(function (r) {
+      return Tesseract.createWorker('eng', 1, { logger: function (m) {
+        if (m.status === 'recognizing text') st.textContent = 'Reading your photo… ' + Math.round((m.progress || 0) * 100) + '%';
+      } }).then(function (w) { worker = w; return w.recognize(r[1]); });
+    }).then(function (res) {
+      var t = photoText(res && res.data && res.data.text);
+      if (!t) { st.textContent = 'We couldn\'t read any words in that photo. Try again closer, with good light, straight above the page. Printed lists work best.'; return; }
+      var q = $('q'); q.value = (q.value.trim() ? q.value.trim() + '\n' : '') + t; grow();
+      runFind();
+      st.textContent = 'Read from your photo. Check each item: photos of handwriting can come out wrong. ' + st.textContent;
+    }).catch(function (e) {
+      st.textContent = e && e.message === 'no reader' ? 'The text reader didn\'t load. Check your internet and try again.' : 'That photo couldn\'t be read. Try another one.';
+    }).then(function () { btn.disabled = false; if (worker) worker.terminate(); });
   });
 
   // ---------- the details sheet: everything we know about one product ----------
@@ -3177,7 +3286,7 @@ var DFO = (function () {
   });
   addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!$('confirmDlg').hidden) $('confirmNo').click(); else if (!$('itemDlg').hidden) closeDetail(); else if ($('mylist').classList.contains('open')) closeList();
+    if (!$('confirmDlg').hidden) $('confirmNo').click(); else if (!$('itemDlg').hidden) closeDetail(); else if (!$('remindDlg').hidden) $('remindDlg').hidden = true; else if ($('mylist').classList.contains('open')) closeList();
   });
 })();
 </script>
