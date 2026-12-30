@@ -2369,6 +2369,9 @@ var DFO = (function () {
     } catch (e) { return false; }
   }
   function onIPhone() { var ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document); } // iPads say they are Macs
+  function onAndroid() { var ua = navigator.userAgent || ''; return /Android/.test(ua) || (/X11; Linux/.test(ua) && navigator.maxTouchPoints > 1); } // tablets often ask for the computer version of a page
+  /** Pages opened inside another app (Gmail, WhatsApp, Facebook) on Android: the speech service is there but doesn't work. */
+  function insideApp() { return /; wv\)|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|GSA\//.test(navigator.userAgent || ''); }
   /** On iPhones the speech service works only in a Safari tab. In the Home Screen app and in other browsers it fails (WebKit bugs 225298, 239816). */
   function safariTab() {
     var ua = navigator.userAgent || '';
@@ -2376,17 +2379,19 @@ var DFO = (function () {
     return /Version\/[\d.]+.*Safari\//.test(ua) && !/CriOS|EdgiOS|FxiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|Ddg\/|YaBrowser/.test(ua) && !navigator.brave;
   }
   var NO_MIC = ' No microphone on your keyboard? Open Settings, tap General, tap Keyboard, and turn on Dictation.';
+  var ANDROID_MIC = 'Look for it along the top of the keyboard.';
+  var ALLOW_MIC = ' To let Talk listen next time: tap the lock next to the web address, tap Permissions, and turn on Microphone. Then open this page again.';
   function keyboardTip() {
     var ua = navigator.userAgent || '';
     if (onIPhone()) return 'To talk: tap the box, then tap the microphone at the bottom of your keyboard. Say "comma" between items.' + NO_MIC;
-    if (/Android/.test(ua)) return 'To talk: tap the box, then the microphone on your keyboard. Say "comma" between items.';
+    if (onAndroid()) return 'To talk: tap the box, then tap the microphone on your keyboard. ' + ANDROID_MIC + ' Say "comma" between items.';
     if (/Windows/.test(ua)) return 'To talk: click the box, then press the Windows key and H together.';
     if (/Macintosh/.test(ua)) return 'To talk: click the box, then press the Globe (fn) key twice.';
     return '';
   }
   function Voice(button, hint, live, onText, onDone, pick) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var tip = keyboardTip(), ios = onIPhone(), wrap = button.closest('.box'), box = wrap && wrap.querySelector('textarea');
+    var tip = keyboardTip(), ios = onIPhone(), android = !ios && onAndroid(), keys = false, extra = '', wrap = button.closest('.box'), box = wrap && wrap.querySelector('textarea');
     try { localStorage.removeItem('dfo.voiceBlocked'); } catch (e) {} // older versions turned Talk off for good
     function say(text, big) { hint.textContent = text; hint.hidden = !text; hint.style.cssText = big ? 'font-size:20px;line-height:1.4;font-weight:700;color:var(--ink)' : ''; }
     function show() { // a big button with the word on it
@@ -2395,64 +2400,100 @@ var DFO = (function () {
       var word = button.querySelector('span'); word.className = ''; word.textContent = 'Talk'; word.style.cssText = 'font-size:15px;font-weight:700;line-height:1.1';
       if (box) { box.style.paddingRight = '82px'; box.style.minHeight = '130px'; }
     }
-    if (ios && box && (!SR || !micAllowed() || !safariTab())) { // Talk opens the keyboard, which has its own microphone
-      show(); button.removeAttribute('aria-pressed');
-      say('Tap Talk. Then tap the microphone at the bottom of your keyboard.');
-      button.addEventListener('click', function () {
-        if (document.activeElement === box) box.blur(); // a box that already has the cursor doesn't bring the keyboard back
-        box.focus(); // must happen inside the tap, or the iPhone keeps the keyboard closed
-        try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) {}
-        say('👇 Now tap the microphone at the bottom of your keyboard and talk. Say "comma" between items.' + NO_MIC, true);
-        setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 400); // keeps the hint above the keyboard
-      });
+    function useKeys(text, big) { // Talk opens the keyboard, which has its own microphone
+      keys = true; show(); button.classList.remove('on'); button.removeAttribute('aria-pressed'); say(text, big);
+    }
+    function openKeys() {
+      if (document.activeElement === box) box.blur(); // a box that already has the cursor doesn't bring the keyboard back
+      box.focus(); // must happen inside the tap, or the phone keeps the keyboard closed
+      try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) {}
+      say(ios ? '👇 Now tap the microphone at the bottom of your keyboard and talk. Say "comma" between items.' + NO_MIC
+        : '👇 Now tap the microphone on your keyboard and talk. ' + ANDROID_MIC + ' Say "comma" between items.' + extra, true);
+      setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 400); // keeps the hint above the keyboard
+    }
+    if (box && (ios && (!SR || !micAllowed() || !safariTab()) || android && (!SR || !micAllowed() || insideApp()))) {
+      useKeys(ios ? 'Tap Talk. Then tap the microphone at the bottom of your keyboard.' : 'Tap Talk. Then tap the microphone on your keyboard.');
+      button.addEventListener('click', openKeys);
       return;
     }
     if (!SR || !micAllowed()) { if (tip) say(tip); return; }
     show();
     var READY = 'Tap Talk and say what you need. Say "comma" between items.';
     say(READY);
-    var rec = null, on = false, pressed = false, heard = '', last = '', problem = '', idle = null, wait = null, restarts = 0;
+    var rec = null, on = false, pressed = false, heard = '', last = '', problem = '', idle = null, wait = null, restarts = 0, alive = false, quick = 0, failed = false;
     function set(v) { on = v; button.classList.toggle('on', v); button.setAttribute('aria-pressed', v); button.querySelector('span').textContent = v ? 'Stop' : 'Talk'; }
-    function quiet() { clearTimeout(idle); idle = setTimeout(stop, 9000); } // 9 seconds of nothing: stop listening
+    function quiet() { clearTimeout(idle); idle = setTimeout(stop, android && !alive ? 20000 : 9000); } // 9 seconds of nothing: stop listening (longer while Android asks to use the microphone)
     function stop() {
       if (!on || !rec) return;
       var r = rec; on = false; try { r.stop(); } catch (e) {}
       clearTimeout(wait); wait = setTimeout(r.finish, 2000); // some phones never say they stopped
     }
     function begin() {
-      var r = rec = new SR(), pending = '', over = false;
+      var r = rec = new SR(), pending = '', over = false, took = {}, guessAt = -1, settle = null, began = Date.now();
       r.lang = /^(es|fr)/i.test(navigator.language || '') ? navigator.language : 'en-US';
       r.interimResults = true; r.maxAlternatives = 3;
       r.continuous = !ios; // iPhones stall in continuous mode: one phrase for each tap
       function add(t) { last = t; heard += (heard ? ' ' : '') + t; onText(t); }
+      function grows(t) { return !!last && t.toLowerCase().indexOf(last.toLowerCase() + ' ') === 0; }
+      function grow(t) { // the last phrase came again with more words: add only the new ones, to the same item
+        var more = t.slice(last.length).trim(), v = box ? box.value : '';
+        if (!box || v.slice(-last.length).toLowerCase() !== last.toLowerCase()) { add(more); last = t; return; }
+        box.value = v + ' ' + more; last = t; heard += ' ' + more;
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      function take(t) { if (!t || t.toLowerCase() === last.toLowerCase()) return; if (grows(t)) grow(t); else add(t); }
       r.onresult = function (ev) {
         if (over) return;
+        if (!alive) alive = true;
+        clearTimeout(settle); guessAt = -1;
         var interim = '';
         for (var i = ev.resultIndex; i < ev.results.length; i++) {
           var res = ev.results[i];
+          if (took[i] != null && took[i] === res[0].transcript) { interim = ''; continue; } // Android sends old phrases again
           if (!res.isFinal) { interim += res[0].transcript; continue; }
           // Android marks some guesses final with confidence 0, and repeats a phrase: wait for the real one
-          if (res[0].confidence === 0 && res.length === 1 && /Android/.test(navigator.userAgent)) { interim = res[0].transcript; continue; }
+          if (res[0].confidence === 0 && res.length === 1 && android) { interim = res[0].transcript; guessAt = i; continue; }
           var alts = []; for (var k = 0; k < res.length; k++) alts.push(res[k].transcript.trim());
           var t = (pick ? pick(alts) : alts[0]) || alts[0];
-          if (t && t !== last) add(t);
+          took[i] = res[0].transcript; guessAt = -1;
+          if (android) take(alts.filter(grows)[0] || t); else if (t && t !== last) add(t);
           interim = '';
         }
+        if (guessAt >= 0) settle = setTimeout(function () { // some phones never send the real one: after a pause, keep the guess
+          if (over || guessAt < 0) return;
+          took[guessAt] = ev.results[guessAt][0].transcript; guessAt = -1; pending = ''; live.textContent = ''; take(interim.trim());
+        }, 1500);
         pending = interim; live.textContent = interim; quiet();
       };
       r.onerror = function (ev) {
         if (over) return;
+        if (android && box) { // Talk stays, and opens the keyboard instead for the rest of this visit
+          if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+          on = false;
+          if (ev.error === 'network' && navigator.onLine === false) { problem = 'Talking needs the internet. Try again, or use the microphone on your keyboard.'; return; }
+          failed = true; if (ev.error === 'not-allowed') extra = ALLOW_MIC;
+          return;
+        }
         if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { // for this visit only: next time Talk is back
           on = false; button.hidden = true; problem = tip || 'Talking is blocked on this page. Please type instead.';
         } else if (ev.error === 'network') { on = false; problem = 'Talking needs the internet. Try again, or use the microphone on your keyboard.'; }
         else if (ev.error !== 'no-speech' && ev.error !== 'aborted') problem = 'That did not work. Tap Talk to try again.';
       };
+      if (android) r.onstart = function () { if (!over && !alive) { alive = true; quiet(); } };
       r.finish = r.onend = function () {
-        if (over) return; over = true; clearTimeout(wait);
-        var p = pending.trim(), low = p.toLowerCase(), had = last.toLowerCase(); // words still on their way when it stopped count too
-        if (had && low.indexOf(had + ' ') === 0) p = p.slice(last.length).trim(); else if (low === had) p = '';
-        if (p) add(p);
-        if (on && !ios && restarts < 20 && (!heard || restarts < 3)) { restarts++; try { begin(); return; } catch (e) {} } // keep listening until they press Stop. Never on iPhones: they need a tap
+        if (over) return; over = true; clearTimeout(wait); clearTimeout(settle);
+        take(pending.trim()); // words still on their way when it stopped count too
+        if (android && box) { // Android stops at every pause: start again until Stop or 9 quiet seconds
+          quick = Date.now() - began < 400 ? quick + 1 : 0;
+          if (on && quick < 5) { try { begin(); return; } catch (e) { failed = true; } }
+          if (on || (!alive && !pressed)) failed = true; // it stops at once every time, or never started
+          if (failed) {
+            clearTimeout(idle); set(false); live.textContent = '';
+            useKeys((extra ? 'The microphone is turned off for this page.' : 'Talk can\'t listen on this phone right now.') + ' Tap Talk, then tap the microphone on your keyboard.' + extra, true);
+            return;
+          }
+        }
+        if (on && !ios && !android && restarts < 20 && (!heard || restarts < 3)) { restarts++; try { begin(); return; } catch (e) {} } // keep listening until they press Stop. Never on iPhones: they need a tap
         clearTimeout(idle); set(false); live.textContent = '';
         if (problem) say(problem, true);
         else if (ios && !pressed) { say(heard ? 'Tap Talk to add more. When you are done, tap Find items.' : 'I didn\'t hear anything. Tap Talk and try again.', true); return; }
@@ -2462,11 +2503,12 @@ var DFO = (function () {
       r.start();
     }
     button.addEventListener('click', function () {
+      if (keys) { openKeys(); return; }
       if (on && rec) { pressed = true; stop(); return; }
       if (rec && rec.finish) rec.finish(); // the last one is still stopping
-      heard = ''; last = ''; problem = ''; restarts = 0; pressed = false;
+      heard = ''; last = ''; problem = ''; restarts = 0; pressed = false; alive = false; quick = 0; failed = false;
       try { set(true); say('Listening. Say what you need, then tap Stop.', true); begin(); quiet(); }
-      catch (err) { rec = null; clearTimeout(idle); set(false); say('Talking did not start. Use the microphone on your keyboard, or type.', true); }
+      catch (err) { rec = null; clearTimeout(idle); set(false); if (android && box) { useKeys('Talk can\'t listen on this phone right now. Tap Talk, then tap the microphone on your keyboard.', true); return; } say('Talking did not start. Use the microphone on your keyboard, or type.', true); }
     });
   }
 
