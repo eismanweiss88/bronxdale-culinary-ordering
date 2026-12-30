@@ -1,7 +1,7 @@
 // The offline helper for the Order Now app. Built from sw.template.js by build.js.
 // Keeps a copy of the page, icons and fonts on the phone, so it opens fast and works with no signal.
 // Orders and the catalog go to Google directly (POST); the page saves its own copy of the catalog.
-const V = 'dfo-app-39ab7d0ce6';
+const V = 'dfo-app-0311f8acb4';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
