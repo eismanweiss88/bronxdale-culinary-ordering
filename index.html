@@ -195,6 +195,12 @@ ol.matches .info{flex:1}
 #findStatus{margin:0 4px;color:var(--mute);font-size:15px}
 #findStatus:empty{display:none}
 
+/* ---------- find items / order a recipe ---------- */
+.viewtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.viewtabs button{min-height:48px;padding:4px 10px;border-radius:999px;color:var(--mute);font-weight:700;font-size:16px;line-height:1.15}
+.viewtabs button[aria-pressed=true]{background:var(--silver);color:var(--onacc)}
+.viewtabs small{font-size:14px;font-weight:400}
+
 /* ---------- my list (bottom sheet on phones, sidebar on desktop) ---------- */
 .bar{position:fixed;left:12px;right:12px;max-width:576px;margin:0 auto;bottom:calc(12px + var(--safe));z-index:20;display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 10px 8px 16px;border-radius:16px;background:#000;color:#fff;border:1px solid #4a4d52;box-shadow:0 14px 34px rgb(0 0 0 / .7);text-align:left;transform:translateY(140%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
 .bar.show{transform:none}
@@ -345,6 +351,13 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
         <p id="sentBannerText"></p>
       </section>
 
+      <div class="viewtabs" role="group" aria-label="How to order">
+        <button type="button" data-view="find" aria-pressed="true">Find items</button>
+        <button type="button" data-view="recipes" aria-pressed="false">Order a recipe <small id="rtotal"></small></button>
+      </div>
+      <div id="paneRecipes" hidden></div>
+
+      <div class="col" id="paneFind">
       <section class="card redo" id="redo" hidden>
         <button type="button" class="redo-h" id="redoToggle" aria-expanded="false" aria-controls="redoBody">
           <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></span>
@@ -394,6 +407,7 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
       <p id="findStatus" role="status"></p>
       <section class="card bulk" id="bulk" hidden><p id="bulkText"></p><button type="button" class="btn sm" id="bulkGo">Send them as requests</button></section>
       <div id="results"></div>
+      </div>
     </div>
 
     <aside id="mylist" class="card" aria-labelledby="listH">
@@ -2417,6 +2431,492 @@ var DFO = (function () {
 })();
 </script>
 
+<style>
+/* Recipe library. Colors are variables so they can follow the page's own look. */
+.rk{--rk-bg:#09090a;--rk-panel:#161618;--rk-line:#26272b;--rk-line2:#45484d;--rk-ink:#eeeff1;--rk-soft:#d6d9dd;--rk-mute:#b6babf;--rk-accent:#d5d8dc;--rk-accentink:#0a0a0b;--rk-kicker:#c9cdd2;--rk-err:#f08b7b;
+ color:var(--rk-ink);display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
+:where(.rk) button,:where(.rk) input,:where(.rk) select,:where(.rk) textarea{font:inherit;color:inherit}
+.rk-h{font-size:20px;font-weight:700}
+.rk-filters{display:flex;flex-direction:column;gap:12px}
+.rk-search{display:flex;gap:8px}
+.rk-search input,.rk-field input,.rk-field textarea{flex:1;min-width:0;min-height:48px;box-sizing:border-box;border-radius:12px;border:1px solid var(--rk-line2);background:var(--rk-panel);color:var(--rk-ink);padding:0 14px;font-size:17px;width:100%}
+.rk-field textarea{padding:12px 14px;resize:vertical}
+.rk-go{width:48px;height:48px;flex:none;border-radius:12px;border:0;background:var(--rk-accent);color:var(--rk-accentink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rk-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.rk-wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rk-chip{flex:none;min-height:42px;border-radius:999px;border:1px solid var(--rk-line2);background:transparent;padding:0 14px;cursor:pointer;color:var(--rk-ink)}
+.rk-chip.on{background:var(--rk-accent);border-color:var(--rk-accent);color:var(--rk-accentink);font-weight:700}
+.rk-select{min-height:42px;border-radius:999px;border:1px solid var(--rk-line2);background:var(--rk-panel);color:var(--rk-ink);padding:0 12px;width:auto}
+.rk-link{background:none;border:0;text-decoration:underline;min-height:42px;cursor:pointer;color:var(--rk-ink)}
+.rk-mute{color:var(--rk-mute);margin:0}.rk .sm{font-size:14px}
+.rk-list{display:flex;flex-direction:column;gap:14px}
+.rk-card{border:1px solid var(--rk-line);border-radius:18px;background:var(--rk-panel);padding:16px;display:flex;flex-direction:column;gap:10px}
+.rk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rk-kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-kicker);font-weight:700}
+.rk-card h3{margin:0;font-size:22px;line-height:1.2}
+.rk-sub{margin:2px 0 0;color:var(--rk-mute);font-size:15px}
+.rk-badges{display:flex;gap:6px;flex-wrap:wrap}.rk-badges:empty{display:none}
+.rk-badge{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
+.rk-badge.halal{background:#132a3d;color:#a9d4f7}.rk-badge.veg,.rk-badge.done{background:#123322;color:#7fe0a8}.rk-badge.ahead,.rk-badge.wait{background:#33261a;color:#f3c48a}
+.rk-badge.plain,.rk-badge.no{border:1px solid var(--rk-line2);color:var(--rk-soft);font-weight:400}
+.rk-about{margin:0;color:var(--rk-soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rk-btns{display:flex;flex-direction:column;gap:8px}
+.rk-btn{width:100%;min-height:52px;border-radius:12px;border:0;background:var(--rk-accent);color:var(--rk-accentink);font-weight:700;font-size:17px;cursor:pointer}
+.rk-btn[disabled]{opacity:.5;cursor:default}
+.rk-btn2{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--rk-line2);background:transparent;font-weight:700;cursor:pointer;color:var(--rk-ink)}
+.rk-btn3{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--rk-accent);background:transparent;color:var(--rk-kicker);font-weight:700;cursor:pointer}
+.rk-added{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;background:#123322;padding:10px 12px}
+.rk-added span{color:#7fe0a8;font-weight:700}
+.rk-added button{min-height:40px;border-radius:10px;border:1px solid #2f6b4a;background:transparent;color:#d8f5e4;padding:0 12px;font-weight:700;cursor:pointer}
+.rk-askbox{border:1px dashed #4a525b;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.rk-askbox h2{margin:0;font-size:20px}.rk-askbox p{margin:0;color:var(--rk-soft);font-size:15px}
+.rk-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;background:none;border:0;font-weight:700;cursor:pointer;color:var(--rk-ink);padding:0}
+.rk-one{display:flex;flex-direction:column;gap:14px}
+.rk-one h2{margin:0;font-size:30px;line-height:1.1}.rk-one h3{margin:8px 0 0;font-size:21px}.rk-one p{margin:0}
+.rk-ahead{border-radius:12px;background:#33261a;color:#f6dcb8;padding:12px 14px}
+.rk-tip{border-radius:12px;background:var(--rk-panel);padding:12px 14px}
+.rk-batch{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px;background:var(--rk-panel);padding:12px 14px}
+.rk-qtyrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rk-qtyrow button{width:44px;height:44px;border-radius:10px;border:1px solid var(--rk-line2);background:transparent;font-size:22px;cursor:pointer;color:var(--rk-ink)}
+.rk-qtyrow input{width:64px;height:44px;text-align:center;border-radius:10px;border:1px solid var(--rk-line2);background:var(--rk-bg);color:var(--rk-ink);font-size:18px;font-weight:700;padding:0}
+.rk-qtyrow select{height:44px;border-radius:10px;border:1px solid var(--rk-line2);background:var(--rk-bg);color:var(--rk-ink);padding:0 10px}
+.rk-ings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rk-ing{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--rk-line);border-radius:14px;background:var(--rk-panel);padding:12px}
+.rk-ing.note{border-style:dashed;background:transparent}.rk-ing.off{opacity:.65}
+.rk-ing>input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--rk-accent);flex:none}
+.rk-ingb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rk-warnsm{font-size:14px;color:#f3c48a}
+.rk-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.rk-sticky{position:sticky;bottom:0;padding:12px 0 14px;background:var(--rk-bg);border-top:1px solid var(--rk-line)}
+.rk-form{display:flex;flex-direction:column;gap:16px}.rk-form h2{margin:0;font-size:28px;line-height:1.15}
+.rk-field{display:flex;flex-direction:column;gap:6px}.rk-field label{font-weight:700}
+.rk-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rk-needs{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.rk-needs legend{font-weight:700;margin-bottom:6px}
+.rk-needs label{display:flex;align-items:center;gap:10px;min-height:44px}.rk-needs input{width:24px;height:24px;accent-color:var(--rk-accent)}
+.rk-msg{margin:0;font-weight:700;color:#7fe0a8}.rk-msg.err,.rk-warn{color:var(--rk-err,#f08b7b);font-weight:700}
+.rk-h,.rk-card h3,.rk-one h2,.rk-one h3,.rk-form h2,.rk-askbox h2,.rk-mine h3{font-family:var(--display,inherit);font-weight:400;letter-spacing:.02em}
+.rk-h{font-size:28px}.rk-card h3{font-size:25px}
+.rk-cost b{color:var(--rk-ink)}
+body:has(.bar.show) .rk-sticky{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.rk-mine{display:flex;flex-direction:column;gap:10px;margin-top:6px}.rk-mine h3{margin:0;font-size:20px}
+.rk-req{border:1px solid var(--rk-line);border-radius:14px;background:var(--rk-panel);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rk-req .rk-badge{flex:none}
+@media(prefers-reduced-motion:reduce){.rk *{scroll-behavior:auto!important}}
+</style>
+<script>
+/* Recipe library for the Order Now page: browse recipes, then add every ingredient to "My list" in one tap.
+   Data comes from the server (RecipeIndex.js + RecipeData*.js). Each ingredient has a catalog item # picked
+   when the library was built; if a new month's catalog drops that item, the page looks for a close match by
+   the ingredient's search words, and if nothing is close the ingredient goes to the order desk as a note. */
+var DFORecipes = (function () {
+  var D = DFO, esc = D.esc;
+  // recipe array positions
+  var ID = 0, TITLE = 1, CUISINE = 2, COURSE = 3, ABOUT = 4, SERVES = 5, MIN = 6, AHEAD = 7, LEVEL = 8, INGS = 9, STEPS = 10, TIP = 11, SRC = 12, URL = 13, FLAGS = 14;
+  // ingredient array positions
+  var I_NAME = 0, I_DIET = 1, I_SKU = 2, I_Q = 3, I_STAPLE = 4, I_NOTE = 5;
+  var STUDENT_CUISINES = ['Dominican', 'Puerto Rican', 'Black American', 'Yemeni', 'Guyanese', 'Pakistani', 'Bangladeshi', 'Albanian'];
+  var COURSES = ['Breakfast', 'Main', 'Side', 'Soup', 'Salad', 'Snack', 'Dessert', 'Drink', 'Bread'];
+  var PAGE = 24;
+
+  function normText(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+  // ---------- amounts ----------
+  var W = { oz: 1, lb: 16, g: 0.03527, kg: 35.27 };              // weight in ounces
+  var V = { tsp: 1 / 6, tbsp: 0.5, cup: 8, 'fl oz': 1, pt: 16, qt: 32, gal: 128, ml: 0.0338, l: 33.8 }; // volume in fluid ounces
+  var C = { each: 1, piece: 1, slice: 1, dozen: 12, can: 1, bunch: 1, sprig: 1, stalk: 1 };
+  // rough weight of one "each" for produce bought by weight
+  var EACH_OZ = { onion: 8, 'onion-red': 8, 'onion-white': 8, potato: 8, 'potato-red': 6, 'sweet-potato': 10, yam: 16, yuca: 16, 'yuca-frozen': 16,
+    tomato: 6, 'tomato-plum': 3, 'pepper-green': 6, 'pepper-red': 6, 'pepper-yellow': 6, carrot: 3, 'plantain-green': 10, 'plantain-ripe': 10,
+    'plantain-frozen': 10, 'green-banana': 5, banana: 5, eggplant: 16, zucchini: 7, 'squash-yellow': 7, eddo: 6, cucumber: 10, jalapeno: 0.7,
+    'scotch-bonnet': 0.4, 'green-chili': 0.2, 'chili-long-hot': 1, 'aji-dulce': 0.5, chayote: 9, poblano: 4, tomatillo: 1.5, 'tomato-green': 6,
+    leek: 9, mango: 12, lime: 2, lemon: 3, garlic: 0.18 };
+  // produce sold by the bunch or head: how many of what the recipe counts come in one
+  var PER_BUNCH = { stalk: 8, sprig: 12 }, EACH_PER_BUNCH = { scallion: 7, leek: 3, radish: 9 };
+  var CAN_OZ = 15; // an ordinary can
+  function amountText(amt, unit) {
+    if (amt == null) return 'to taste';
+    var n = Math.round(amt * 100) / 100;
+    var frac = { 0.25: '¼', 0.5: '½', 0.75: '¾', 0.33: '⅓', 0.67: '⅔' };
+    var whole = Math.floor(n), part = Math.round((n - whole) * 100) / 100;
+    var t = frac[part] ? (whole ? whole + ' ' : '') + frac[part] : String(n);
+    return t + (unit && unit !== 'each' ? ' ' + unit : '');
+  }
+  function sizeOf(sizeText) { // "5 LB", "32 OZ", "1 GAL", "1/2 GAL", "#10", "DOZ", "12 CT", "BNCH"
+    var s = String(sizeText || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    if (/^#\s*10\b/.test(s)) return { w: 106, v: 104 };
+    var m = s.match(/^(\d*\.?\d+\s*[\/-]\s*\d*\.?\d+|\d*\.?\d+)?\s*(LBS?|#|OZ|GAL|GL|QT|PINTS?|PT|LT|LTR|L|ML|KG|KILO|G|GM|GR|DOZ|DZ|CT|CNT|COUNT|EA|EACH|BNCH|BUNCH|HEAD|PCS?)(?![A-Z])/);
+    if (!m) return null;
+    var n = 1;
+    if (m[1]) { // "1/2 GAL" is a half; "5-6 CT" and "40/48 CT" are ranges
+      var p = m[1].split(/\s*[\/-]\s*/).map(Number);
+      n = p.length < 2 ? p[0] : m[1].indexOf('/') > 0 && p[0] < p[1] && [2, 3, 4, 8].indexOf(p[1]) >= 0 ? p[0] / p[1] : (p[0] + p[1]) / 2;
+    }
+    var u = m[2];
+    if (u === 'LB' || u === 'LBS' || u === '#') return { w: n * 16 };
+    if (u === 'OZ') return { w: n, v: n };
+    if (u === 'KG' || u === 'KILO') return { w: n * 35.27 };
+    if (u === 'G' || u === 'GM' || u === 'GR') return { w: n * 0.03527 };
+    if (u === 'GAL' || u === 'GL') return { v: n * 128 };
+    if (u === 'QT') return { v: n * 32 };
+    if (u === 'PT' || u === 'PINT' || u === 'PINTS') return { v: n * 16 };
+    if (u === 'BNCH' || u === 'BUNCH' || u === 'HEAD') return { c: n, bunch: true };
+    if (u === 'LT' || u === 'LTR' || u === 'L') return { v: n * 33.8 };
+    if (u === 'ML') return { v: n * 0.0338 };
+    if (u === 'DOZ' || u === 'DZ') return { c: n * 12 };
+    return { c: n };
+  }
+  function need(key, amt, unit) { // returns {w|v|c: amount}
+    if (amt == null) return null;
+    if (W[unit]) return { w: amt * W[unit] };
+    if (V[unit]) return { v: amt * V[unit] };
+    if (unit === 'clove') return { w: amt * 0.18, c: amt };
+    if (C[unit] != null) { var o = { c: amt * C[unit] }; if (EACH_OZ[key] && unit !== 'dozen') o.w = amt * EACH_OZ[key]; return o; }
+    return null;
+  }
+  // how much of the item's own measure (w, v or c) is needed: {want, per, exact}; null when they can't be compared
+  function compare(key, amt, unit, sz) {
+    var n = need(key, amt, unit); if (!n) return null;
+    if (sz.bunch) { var k = PER_BUNCH[unit] || (unit === 'each' && EACH_PER_BUNCH[key]); if (k) return { want: amt / k, per: sz.c, exact: true }; }
+    if (unit === 'can' && sz.w) return sz.w <= 36 ? { want: amt, per: 1, exact: true } : { want: amt * CAN_OZ, per: sz.w, exact: false };
+    var hit = ['w', 'v', 'c'].filter(function (m) { return n[m] != null && sz[m]; })[0];
+    if (hit) return { want: n[hit], per: sz[hit], exact: true };
+    if (n.v != null && sz.w) return { want: n.v * 0.9, per: sz.w, exact: false }; // cups of something sold by weight: a little generous
+    return null;
+  }
+  /** How much of a catalog item to order for `amt unit` of an ingredient. Returns {qty, unit:'case'|'piece', exact} */
+  function orderAmount(key, amt, unit, it) {
+    var canPiece = it.count > 1;
+    var dflt = { qty: 1, unit: canPiece ? 'piece' : 'case', exact: false };
+    var sz = sizeOf(it.size || it.pack), m = sz && compare(key, amt, unit, sz);
+    if (!m) return dflt;
+    var want = m.want, per = m.per;
+    var pieces = Math.max(1, Math.ceil(want / per - 0.05));
+    if (canPiece && pieces < it.count) return { qty: pieces, unit: 'piece', exact: m.exact };
+    var perCase = per * (canPiece ? it.count : 1);
+    return { qty: Math.max(1, Math.ceil(want / perCase - 0.05)), unit: 'case', exact: m.exact };
+  }
+
+  /** A stand-in for an item that left the list, only when the search is sure and the item really is that kind of thing
+      (never butter for "salt bulk", or a patty that isn't halal). Otherwise the ingredient goes to the desk as a note. */
+  function goodStandIn(d, m) {
+    if (!m || !m.sure || m.score < 0.9) return false;
+    if (d[I_DIET] === 'halal' && !/\bhalal\b/i.test(m.item.desc)) return false;
+    var kind = OrderSearch.stem(normText(m.item.kindKey || m.item.name).split(' ')[0]);
+    return normText(d[I_Q]).split(' ').some(function (w) { return OrderSearch.stem(w) === kind; });
+  }
+  function costText(lines) { // what the ticked lines come to, from the list's own prices
+    var sum = 0, about = false, missing = 0;
+    lines.forEach(function (l) {
+      if (!l.on || l.skip) return;
+      var c = l.item && OrderSearch.costOf(l.item, l.qty, l.unit);
+      if (c && c.total) { sum += c.total; if (c.about) about = true; } else missing++;
+    });
+    return sum ? (about || missing ? 'About ' : '') + '<b>' + esc(OrderSearch.money(sum)) + '</b>' + (missing ? ', plus ' + missing + (missing === 1 ? ' item' : ' items') + ' without a price' : '') : '';
+  }
+
+  // ---------- the browser ----------
+  function splitTitle(t) { var m = String(t).match(/^(.*?)\s*\((.+)\)\s*$/); return m ? { name: m[1], english: m[2].charAt(0).toUpperCase() + m[2].slice(1) } : { name: t, english: '' }; }
+  var ICON_SEARCH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  var ICON_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+
+  function Browser(opts) {
+    // opts: { mount, ix(), bySku(), onAdd(lines, label) -> undo token, onUndo(token), count(n), code(), teacher() }
+    var R = [], ING = {}, ready = false, resolved = {};
+    var state = { view: 'list', q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, shown: PAGE, open: null, batches: 1, more: false };
+    var added = {}; // recipe id -> {token, text}
+    var reqs = null, reqMsg = '', reqErr = false, draftReq = {};
+    var mount = opts.mount;
+
+    var loading = null;
+    function load() { return loading || (loading = fetchAll().then(function () { loading = null; })); }
+    function fetchAll() {
+      R = []; mount.innerHTML = '<p class="rk-mute" style="font-size:18px">Loading recipes…</p>';
+      return D.run('recipeBoot').then(function (b) {
+        ING = b.ingredients;
+        var jobs = []; for (var n = 1; n <= b.parts; n++) jobs.push(D.run('recipePart', n));
+        return Promise.all(jobs);
+      }).then(function (parts) {
+        parts.forEach(function (p) { R = R.concat(p); });
+        R.forEach(function (r) {
+          r.search = normText([r[TITLE], r[CUISINE], r[COURSE], r[INGS].map(function (g) { return ING[g[0]] ? ING[g[0]][I_NAME] : g[0]; }).join(' ')].join(' '));
+          r.titleN = normText(r[TITLE]); r.mix = hash(r[ID]); r.t = splitTitle(r[TITLE]);
+        });
+        ready = true; if (opts.count) opts.count(R.length); render();
+      }).catch(function (e) { mount.innerHTML = '<p class="rk-warn">Recipes did not load: ' + esc(e.message) + ' Please reload the page.</p>'; });
+    }
+
+    /** catalog item for an ingredient key in this month's catalog, or null */
+    function itemFor(key) {
+      if (key in resolved) return resolved[key];
+      var d = ING[key], by = opts.bySku(), it = null, re = false;
+      if (d && d[I_SKU] && by[d[I_SKU]]) it = by[d[I_SKU]];
+      else if (d && d[I_STAPLE] !== 2 && opts.ix()) {
+        var res = OrderSearch.search(opts.ix(), d[I_Q], { limit: 1 });
+        if (d[I_SKU] && goodStandIn(d, res[0])) { it = res[0].item; re = true; } // item # gone this month: closest match
+      }
+      resolved[key] = it ? { item: it, rematched: re } : null;
+      return resolved[key];
+    }
+    function stock(r) { // "4 of 5 ingredients from Driscoll's"
+      if (r.stock) return r.stock;
+      var all = 0, have = 0;
+      r[INGS].forEach(function (g) { var d = ING[g[0]]; if (!d || d[I_STAPLE]) return; all++; if (itemFor(g[0])) have++; });
+      var miss = all - have;
+      r.stock = have + ' of ' + all + ' ingredients from Driscoll\'s' + (miss ? ', ' + miss + (miss === 1 ? ' goes' : ' go') + ' to the order desk as ' + (miss === 1 ? 'a note' : 'notes') : '');
+      return r.stock;
+    }
+
+    function plan(r, batches) {
+      return r[INGS].map(function (g, k) {
+        var key = g[0], d = ING[key] || [key, 'plant', '', key, 0, ''];
+        var amt = g[1] == null ? null : g[1] * batches, unit = g[2];
+        var line = { k: k, key: key, name: d[I_NAME], amtText: amountText(amt, unit), prep: g[3] || '', staple: d[I_STAPLE], note: d[I_NOTE] };
+        if (d[I_STAPLE] === 2) { line.skip = true; return line; }
+        var m = itemFor(key);
+        if (m) { var o = orderAmount(key, amt, unit, m.item); line.item = m.item; line.rematched = m.rematched; line.qty = o.qty; line.unit = o.unit; line.exact = o.exact; }
+        else { line.qty = 1; line.unit = 'piece'; }
+        line.on = !d[I_STAPLE];
+        return line;
+      });
+    }
+    function toOrderLines(r, lines, batches) {
+      var label = r[TITLE] + (batches > 1 ? ' ×' + batches : '');
+      return lines.filter(function (l) { return l.on && !l.skip; }).map(function (l) {
+        var said = 'Recipe: ' + label + ' (' + l.name + ', ' + l.amtText + ')';
+        if (l.item) return { sku: l.item.sku, qty: l.qty, unit: l.unit, recipe: r[TITLE], said: said };
+        return { sku: '', custom: l.name, qty: 1, unit: 'piece', recipe: r[TITLE], said: said, needText: l.amtText };
+      });
+    }
+
+    function filtered() {
+      var qs = normText(state.q).split(' ').filter(Boolean);
+      var list = R.filter(function (r) {
+        if (state.cuisine && r[CUISINE] !== state.cuisine) return false;
+        if (state.course && r[COURSE] !== state.course) return false;
+        if (state.halal && !(r[FLAGS] & 1)) return false;
+        if (state.veg && !(r[FLAGS] & 2)) return false;
+        if (state.quick && r[MIN] > 30) return false;
+        for (var i = 0; i < qs.length; i++) if (!new RegExp('\\b' + qs[i]).test(r.search)) return false;
+        return true;
+      });
+      if (qs.length) {
+        list.forEach(function (r) { r.rank = qs.filter(function (q) { return new RegExp('\\b' + q).test(r.titleN); }).length; });
+        list.sort(function (a, b) { return b.rank - a.rank || a.titleN.localeCompare(b.titleN); });
+      } else list.sort(function (a, b) { return a.mix - b.mix; });
+      return list;
+    }
+    function countText(n) {
+      var bits = [];
+      if (state.halal) bits.push('halal'); if (state.veg) bits.push('vegetarian');
+      if (state.cuisine) bits.push(state.cuisine);
+      var noun = state.course ? state.course.toLowerCase() + ' recipe' : 'recipe';
+      return n.toLocaleString() + ' ' + (bits.length ? bits.join(' ') + ' ' : '') + noun + (n === 1 ? '' : 's') + (state.quick ? ' in 30 minutes or less' : '') + (state.q ? ' for "' + state.q + '"' : '');
+    }
+    function chip(label, attr, on) { return '<button type="button" class="rk-chip' + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + !!on + '">' + esc(label) + '</button>'; }
+    function badges(r) {
+      return (r[FLAGS] & 1 ? '<span class="rk-badge halal">Halal</span>' : '') + (r[FLAGS] & 2 ? '<span class="rk-badge veg">Vegetarian</span>' : '') +
+        (r[AHEAD] ? '<span class="rk-badge ahead">Prep before class</span>' : '');
+    }
+
+    function render() {
+      if (!ready) return;
+      if (state.view === 'one') return renderOne();
+      if (state.view === 'request') return renderRequest();
+      var list = filtered();
+      var counts = {}; R.forEach(function (r) { counts[r[CUISINE]] = (counts[r[CUISINE]] || 0) + 1; });
+      var others = Object.keys(counts).filter(function (c) { return STUDENT_CUISINES.indexOf(c) < 0; }).sort();
+      var otherOn = state.cuisine && STUDENT_CUISINES.indexOf(state.cuisine) < 0;
+      var head = '<div class="rk-filters">' +
+        '<label class="rk-h" for="rq">What do you want to cook?</label>' +
+        '<div class="rk-search"><input id="rq" type="search" value="' + esc(state.q) + '" placeholder="pastelillos, curry, lentils" aria-label="Search recipes">' +
+        '<button type="button" id="rgo" class="rk-go" aria-label="Search">' + ICON_SEARCH + '</button></div>' +
+        '<div class="rk-scroll" role="group" aria-label="Cuisine">' + chip('All', 'data-cuisine=""', !state.cuisine) +
+        STUDENT_CUISINES.filter(function (c) { return counts[c]; }).map(function (c) { return chip(c, 'data-cuisine="' + esc(c) + '"', state.cuisine === c); }).join('') +
+        chip(otherOn ? state.cuisine : 'More', 'data-more="1"', otherOn || state.more) + '</div>' +
+        (state.more ? '<div class="rk-wrap">' + others.map(function (c) { return chip(c + ' (' + counts[c] + ')', 'data-cuisine="' + esc(c) + '"', state.cuisine === c); }).join('') + '</div>' : '') +
+        '<div class="rk-wrap">' + chip('Halal', 'data-flag="halal"', state.halal) + chip('Vegetarian', 'data-flag="veg"', state.veg) +
+        chip('30 min or less', 'data-flag="quick"', state.quick) +
+        '<select id="rcourse" class="rk-select" aria-label="Kind of dish"><option value="">Any dish</option>' +
+        COURSES.map(function (c) { return '<option' + (state.course === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' +
+        (state.q || state.cuisine || state.course || state.halal || state.veg || state.quick ? '<button type="button" class="rk-link" id="rclear">Clear</button>' : '') + '</div>' +
+        '<p class="rk-mute" id="rcount">' + (list.length ? esc(countText(list.length)) : 'No recipes match. Try fewer words, clear the filters, or request a kit below.') + '</p></div>';
+      var shown = list.slice(0, state.shown);
+      mount.innerHTML = '<div class="rk">' + head + '<div class="rk-list">' + shown.map(cardHTML).join('') +
+        (list.length > shown.length ? '<button type="button" id="rmore" class="rk-btn2">Show more recipes</button>' : '') +
+        '<section class="rk-askbox"><h2>Don\'t see the dish you want?</h2><p>Ask for a new recipe kit. The order desk sees every request, and the recipe can be added to the library for everyone.</p>' +
+        '<button type="button" class="rk-btn3" data-request="1">Request a recipe kit</button></section></div></div>';
+    }
+    function cardHTML(r) {
+      var a = added[r[ID]];
+      return '<article class="rk-card" data-id="' + r[ID] + '">' +
+        '<div class="rk-top"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + '</span><span class="rk-mute">' + r[MIN] + ' min · serves ' + r[SERVES] + '</span></div>' +
+        '<div><h3>' + esc(r.t.name) + '</h3>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
+        '<div class="rk-badges">' + badges(r) + '</div>' +
+        '<p class="rk-about">' + esc(r[ABOUT]) + '</p><p class="rk-mute">' + esc(stock(r)) + '</p>' + (r.cost || (r.cost = costText(plan(r, 1))) ? '<p class="rk-mute rk-cost">' + r.cost + ' to order</p>' : '') +
+        (a ? '<div class="rk-added"><span>' + esc(a.text) + '</span><button type="button" data-undo="1">Undo</button></div>' :
+          '<div class="rk-btns"><button type="button" class="rk-btn" data-quick="1">Add all ingredients</button><button type="button" class="rk-btn2" data-open="1">See recipe and amounts</button></div>') +
+        '</article>';
+    }
+    function byId(id) { for (var i = 0; i < R.length; i++) if (R[i][ID] === id) return R[i]; return null; }
+
+    function addRecipe(r, lines, batches) {
+      var ol = toOrderLines(r, lines, batches);
+      if (!ol.length) return null;
+      var token = opts.onAdd(ol, r[TITLE]);
+      var text = 'Added ' + ol.length + ' item' + (ol.length === 1 ? '' : 's') + ' to My list';
+      added[r[ID]] = { token: token, text: text };
+      return text;
+    }
+
+    // ---------- one recipe ----------
+    var cur = null; // {r, batches, lines}
+    function renderOne() {
+      var r = byId(state.open); if (!r) { state.view = 'list'; return render(); }
+      if (!cur || cur.r !== r || cur.batches !== state.batches) cur = { r: r, batches: state.batches, lines: plan(r, state.batches) };
+      var lines = cur.lines, a = added[r[ID]];
+      var onCount = lines.filter(function (l) { return l.on && !l.skip; }).length;
+      var skips = lines.filter(function (l) { return l.skip; }).map(function (l) { return l.name; });
+      var ingHTML = lines.filter(function (l) { return !l.skip; }).map(function (l) {
+        var it = l.item, canPiece = it && it.count > 1;
+        var cls = 'rk-ing' + (!it ? ' note' : '') + (l.on ? '' : ' off');
+        var where = it ? '<div class="rk-mute sm">' + esc(it.storage) + ' · ' + esc(it.name) + ' · ' + esc(D.packText(it)) + ' · #' + esc(it.sku) + '</div>' :
+          '<div class="rk-mute sm">Not in the Driscoll\'s list. Goes to the order desk as a note.</div>';
+        var warn = [];
+        if (it && l.note) warn.push(l.note); if (l.rematched) warn.push('Closest item in this month\'s catalog');
+        if (it && !l.exact) warn.push('Check the amount');
+        if (l.staple) warn.push('Most kitchens have this. Tick it to order it.');
+        return '<li class="' + cls + '" data-k="' + l.k + '"><input type="checkbox" data-on="1"' + (l.on ? ' checked' : '') + ' aria-label="Order ' + esc(l.name) + '">' +
+          '<div class="rk-ingb"><div><b>' + esc(l.name) + '</b> <span class="rk-mute">' + esc(l.amtText) + (l.prep ? ', ' + esc(l.prep) : '') + '</span></div>' + where +
+          (warn.length ? '<div class="rk-warnsm">' + esc(warn.join(' · ')) + '</div>' : '') +
+          (it ? '<div class="rk-qtyrow"><button type="button" data-step="-1" aria-label="One less">−</button>' +
+            '<input type="number" min="0.5" step="0.5" inputmode="decimal" value="' + esc(D.fmtQty(l.qty)) + '" data-qty="1" aria-label="How many">' +
+            '<button type="button" data-step="1" aria-label="One more">+</button>' +
+            '<select data-unit="1" aria-label="Case or piece"><option value="case"' + (l.unit !== 'piece' ? ' selected' : '') + '>Case</option>' +
+            (canPiece ? '<option value="piece"' + (l.unit === 'piece' ? ' selected' : '') + '>Piece</option>' : '') + '</select></div>' : '') +
+          '</div></li>';
+      }).join('');
+      mount.innerHTML = '<div class="rk"><button type="button" class="rk-back" id="rback">' + ICON_BACK + 'All recipes</button>' +
+        '<article class="rk-one"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + ' · ' + esc(r[LEVEL]) + '</span>' +
+        '<div><h2>' + esc(r.t.name) + '</h2>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
+        '<div class="rk-badges">' + badges(r) + '<span class="rk-badge plain">' + r[MIN] + ' min in class</span></div>' +
+        '<p>' + esc(r[ABOUT]) + '</p>' +
+        (r[AHEAD] ? '<p class="rk-ahead"><b>Before class:</b> ' + esc(r[AHEAD]) + '</p>' : '') +
+        '<div class="rk-batch"><div><b>How many batches?</b><div class="rk-mute sm">Each batch serves ' + r[SERVES] + '</div></div><div class="rk-qtyrow">' +
+        '<button type="button" data-batch="-1" aria-label="One less batch">−</button><input type="number" min="1" max="20" step="1" value="' + state.batches + '" id="rbatches" aria-label="Batches">' +
+        '<button type="button" data-batch="1" aria-label="One more batch">+</button></div></div>' +
+        '<h3>What to order</h3><p class="rk-mute sm">Amounts are worked out from the case sizes. Untick anything you already have.</p>' +
+        '<ul class="rk-ings">' + ingHTML + '</ul>' + (skips.length ? '<p class="rk-mute sm">' + esc(skips.join(', ')) + ': no need to order.</p>' : '') +
+        '<h3>Steps</h3><ol class="rk-steps">' + r[STEPS].map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+        (r[TIP] ? '<p class="rk-tip"><b>Tip:</b> ' + esc(r[TIP]) + '</p>' : '') +
+        '<p class="rk-mute sm">' + (r[URL] ? 'Written for this class, adapted from a recipe by <a href="' + esc(r[URL]) + '" target="_blank" rel="noopener">' + esc(r[SRC]) + '</a>.' : 'A traditional recipe, written for this class.') + '</p>' +
+        '</article><div class="rk-sticky"><p class="rk-mute rk-cost" id="rcost" style="margin:0 0 8px;text-align:center">' + costText(lines) + '</p>' +
+        (a ? '<div class="rk-added"><span>' + esc(a.text) + '</span><button type="button" data-undo1="1">Undo</button></div>' :
+          '<button type="button" class="rk-btn" id="raddall"' + (onCount ? '' : ' disabled') + '>Add ' + onCount + ' item' + (onCount === 1 ? '' : 's') + ' to My list</button>') +
+        '</div></div>';
+    }
+    function reCost() { var p = mount.querySelector('#rcost'); if (p && cur) p.innerHTML = costText(cur.lines); }
+    function lineOf(el) { var li = el.closest('li[data-k]'); return li && cur ? cur.lines[+li.dataset.k] : null; }
+
+    // ---------- request a kit ----------
+    function loadRequests() {
+      var t = opts.teacher ? opts.teacher() : '';
+      if (!t) { reqs = []; return; }
+      D.run('myRecipeRequests', opts.code(), t).then(function (rows) { reqs = rows; if (state.view === 'request') renderRequest(); }).catch(function () { /* not important */ });
+    }
+    function renderRequest() {
+      var q = draftReq;
+      function field(id, label, opt, attrs) {
+        return '<div class="rk-field"><label for="' + id + '">' + label + (opt ? ' <span class="rk-mute">(optional)</span>' : '') + '</label><input id="' + id + '" ' + (attrs || '') + ' value="' + esc(q[id.slice(3)] || '') + '"></div>';
+      }
+      var mine = reqs && reqs.length ? '<section class="rk-mine"><h3>Your requests</h3>' + reqs.map(function (x) {
+        var st = x.status === 'In the library' || x.status === 'Kit ordered' ? 'done' : x.status === 'Not possible' ? 'no' : 'wait';
+        return '<div class="rk-req"><div><b>' + esc(x.dish) + '</b><div class="rk-mute sm">Sent ' + esc(x.at) + (x.needBy ? ' · needed by ' + esc(x.needBy) : '') + '</div></div><span class="rk-badge ' + st + '">' + esc(x.status) + '</span></div>';
+      }).join('') + '</section>' : '';
+      mount.innerHTML = '<div class="rk"><button type="button" class="rk-back" id="rback">' + ICON_BACK + 'All recipes</button>' +
+        '<form class="rk-form" id="rkform" novalidate><div><h2>Request a recipe kit</h2><p class="rk-mute">Tell the order desk what you\'d like to cook. Only the dish is needed; the rest helps.</p></div>' +
+        field('rq_dish', 'Dish', false, 'maxlength="120" autocomplete="off"') +
+        field('rq_from', 'Whose cooking is it from?', true, 'maxlength="120" placeholder="A culture, a family, a student"') +
+        field('rq_link', 'A link to a recipe', true, 'type="url" maxlength="400" placeholder="Paste a web address"') +
+        '<div class="rk-two">' + field('rq_needBy', 'Needed by', true, 'type="date"') + field('rq_students', 'Students', true, 'inputmode="numeric" maxlength="3"') + '</div>' +
+        '<fieldset class="rk-needs"><legend>It needs to be</legend>' +
+        ['halal:Halal', 'vegetarian:Vegetarian', 'nutfree:Nut-free'].map(function (p) {
+          var k = p.split(':'); return '<label><input type="checkbox" data-need="' + k[0] + '"' + (q[k[0]] ? ' checked' : '') + '> ' + k[1] + '</label>';
+        }).join('') + '</fieldset>' +
+        '<div class="rk-field"><label for="rq_notes">Anything else <span class="rk-mute">(optional)</span></label><textarea id="rq_notes" rows="3" maxlength="500">' + esc(q.notes || '') + '</textarea></div>' +
+        '<button type="submit" class="rk-btn" id="rqsend">Send the request</button>' +
+        (reqMsg ? '<p class="rk-msg' + (reqErr ? ' err' : '') + '" role="status">' + esc(reqMsg) + '</p>' : '') +
+        '</form>' + mine + '</div>';
+    }
+    function readForm() {
+      var f = mount.querySelector('#rkform'); if (!f) return;
+      ['dish', 'from', 'link', 'needBy', 'students', 'notes'].forEach(function (k) { var el = f.querySelector('#rq_' + k); if (el) draftReq[k] = el.value; });
+      f.querySelectorAll('[data-need]').forEach(function (c) { draftReq[c.dataset.need] = c.checked; });
+    }
+    function sendRequest() {
+      readForm();
+      var t = opts.teacher ? opts.teacher() : '';
+      if (!String(draftReq.dish || '').trim()) { reqMsg = 'Please write the dish you would like.'; reqErr = true; renderRequest(); mount.querySelector('#rq_dish').focus(); return; }
+      if (!t) { reqMsg = 'Please pick your name first, at the top of the page.'; reqErr = true; renderRequest(); return; }
+      var b = mount.querySelector('#rqsend'); b.disabled = true; b.textContent = 'Sending…';
+      D.run('recipeRequest', opts.code(), t, draftReq).then(function (rows) {
+        reqs = rows; reqMsg = 'Sent. The order desk will see "' + draftReq.dish + '".'; reqErr = false; draftReq = {}; renderRequest();
+      }).catch(function (e) { reqMsg = e.message; reqErr = true; renderRequest(); });
+    }
+
+    // ---------- events ----------
+    function go(view) { state.view = view; render(); mount.scrollIntoView({ block: 'start' }); }
+    mount.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'rgo') { state.q = mount.querySelector('#rq').value; state.shown = PAGE; render(); return; }
+      if (b.id === 'rclear') { state = Object.assign(state, { q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, shown: PAGE, more: false }); render(); return; }
+      if (b.id === 'rmore') { state.shown += PAGE; render(); return; }
+      if (b.dataset.cuisine != null) { state.cuisine = b.dataset.cuisine; state.shown = PAGE; if (STUDENT_CUISINES.indexOf(state.cuisine) >= 0 || !state.cuisine) state.more = false; render(); return; }
+      if (b.dataset.more) { state.more = !state.more; render(); return; }
+      if (b.dataset.flag) { state[b.dataset.flag] = !state[b.dataset.flag]; state.shown = PAGE; render(); return; }
+      if (b.dataset.request) { reqMsg = ''; loadRequests(); go('request'); return; }
+      if (b.id === 'rback') { if (state.view === 'request') readForm(); state.view = 'list'; cur = null; render(); var c = mount.querySelector('#rcount'); if (c) c.scrollIntoView({ block: 'start' }); return; }
+      var card = b.closest('.rk-card');
+      if (card) {
+        var r = byId(card.dataset.id);
+        if (b.dataset.open) { state.open = r[ID]; state.batches = 1; cur = null; go('one'); return; }
+        if (b.dataset.quick) { addRecipe(r, plan(r, 1), 1); card.outerHTML = cardHTML(r); return; }
+        if (b.dataset.undo) { opts.onUndo(added[r[ID]].token); delete added[r[ID]]; card.outerHTML = cardHTML(r); return; }
+      }
+      if (state.view !== 'one' || !cur) return;
+      if (b.dataset.batch) { state.batches = Math.max(1, Math.min(20, state.batches + (+b.dataset.batch))); render(); return; }
+      if (b.id === 'raddall') { addRecipe(cur.r, cur.lines, cur.batches); render(); return; }
+      if (b.dataset.undo1) { opts.onUndo(added[cur.r[ID]].token); delete added[cur.r[ID]]; render(); return; }
+      var l = lineOf(b);
+      if (l && b.dataset.step) {
+        l.qty = Math.max(0.5, (parseFloat(l.qty) || 0) + parseFloat(b.dataset.step)); if (l.qty > 1 && l.qty % 1) l.qty = Math.round(l.qty);
+        b.closest('li').querySelector('[data-qty]').value = D.fmtQty(l.qty); reCost();
+      }
+    });
+    mount.addEventListener('submit', function (e) { if (e.target.id === 'rkform') { e.preventDefault(); sendRequest(); } });
+    mount.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'rcourse') { state.course = t.value; state.shown = PAGE; render(); return; }
+      if (t.id === 'rbatches') { var v = parseInt(t.value, 10); if (v > 0) { state.batches = Math.min(20, v); render(); } return; }
+      var l = lineOf(t); if (!l) return;
+      if (t.dataset.on) { l.on = t.checked; render(); return; }
+      if (t.dataset.unit) { l.unit = t.value; reCost(); }
+    });
+    mount.addEventListener('input', function (e) {
+      var l = lineOf(e.target); if (!l || !e.target.dataset.qty) return;
+      var v = parseFloat(e.target.value); if (v > 0) { l.qty = v; reCost(); }
+    });
+    mount.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.id === 'rq') { e.preventDefault(); state.q = e.target.value; state.shown = PAGE; render(); }
+    });
+
+    return { load: load, isReady: function () { return ready; }, resetMatches: function () { resolved = {}; R.forEach(function (r) { delete r.stock; delete r.cost; }); if (ready && state.view === 'list' && document.activeElement !== mount.querySelector('#rq')) render(); }, openRequests: function () { loadRequests(); go('request'); } };
+  }
+
+  return { Browser: Browser, orderAmount: orderAmount, sizeOf: sizeOf, amountText: amountText, goodStandIn: goodStandIn };
+})();
+</script>
+
 <script>
 (function () {
   var CODE = (new URLSearchParams(location.search).get('w') || '').replace(/[^A-Za-z0-9]/g, '');
@@ -2502,6 +3002,7 @@ var DFO = (function () {
     IX.items.forEach(function (it) { BY_SKU[it.sku] = it; });
     try { OrderSearch.learn(IX, b.history || []); } catch (e) { /* search still works without history */ }
     try { OrderSearch.school(IX, b.school || []); } catch (e) { /* optional */ }
+    if (recipes.isReady()) recipes.resetMatches(); else recipes.load();
   }
   function start(b) {
     $('loading').hidden = true;
@@ -2972,6 +3473,48 @@ var DFO = (function () {
   });
   $('results').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.matches('[data-again]')) { e.preventDefault(); e.target.closest('.card').querySelector('[data-search]').click(); }
+  });
+
+  // ---------- order a recipe: one tap adds every ingredient; the same item twice adds to the amount ----------
+  var recipes = DFORecipes.Browser({
+    mount: $('paneRecipes'), ix: function () { return IX; }, bySku: function () { return BY_SKU; },
+    code: function () { return CODE; }, teacher: teacherName,
+    count: function (n) { $('rtotal').textContent = '(' + n.toLocaleString() + ')'; },
+    onAdd: function (lines, title) { // returns what was added, so Undo takes back only this recipe
+      var did = lines.map(function (l) {
+        var forText = ('For ' + title + (l.sku ? '' : ': ' + l.needText)).slice(0, 200);
+        var same = draft.filter(function (x) {
+          return l.sku ? (x.sku === l.sku && x.unit === l.unit) : (!x.sku && String(x.custom || '').toLowerCase() === l.custom.toLowerCase());
+        })[0];
+        if (!same) {
+          same = { id: D.uid(), sku: l.sku, custom: l.custom || '', qty: l.qty, unit: l.unit, note: forText, said: l.said.slice(0, 300), recipe: 1 };
+          draft.push(same);
+          return { id: same.id, qty: l.sku ? l.qty : 0, note: forText };
+        }
+        var had = (same.note || '').indexOf(forText) >= 0;
+        if (l.sku) same.qty = Math.round((Number(same.qty) + l.qty) * 100) / 100;
+        if (!had) same.note = ((same.note ? same.note + '; ' : '') + forText).slice(0, 300);
+        same.said = ((same.said ? same.said + ' | ' : '') + l.said).slice(0, 300);
+        return { id: same.id, qty: l.sku ? l.qty : 0, note: had ? '' : forText };
+      });
+      saveDraft(true);
+      return did;
+    },
+    onUndo: function (did) {
+      did.forEach(function (a) {
+        var l = draft.filter(function (x) { return x.id === a.id; })[0]; if (!l) return; // removed or already sent
+        if (a.note) l.note = String(l.note || '').split(a.note).join('').replace(/^(; )+|(; )+$/g, '').replace(/(; ){2,}/g, '; ');
+        if (l.sku) l.qty = Math.round((Number(l.qty) - a.qty) * 100) / 100;
+        if (l.sku ? l.qty <= 0 : l.recipe && !l.note) draft = draft.filter(function (x) { return x !== l; });
+      });
+      saveDraft();
+    }
+  });
+  document.querySelector('.viewtabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-view]'); if (!b) return;
+    var rec = b.dataset.view === 'recipes';
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    $('paneRecipes').hidden = !rec; $('paneFind').hidden = rec;
   });
 
   // ---------- my list ----------
