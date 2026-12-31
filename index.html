@@ -2969,9 +2969,10 @@ var DFORecipes = (function () {
   $('whoChange').addEventListener('click', function () { $('whoPick').hidden = false; $('whoShow').hidden = true; $('who').focus(); });
 
   // ---------- ask ----------
-  // computers have their own way to talk (iPads say they are Macs, but they have touch)
+  // computers have their own way to talk; iPhones and iPads may need Dictation turned on (iPads say they are Macs, but they have touch)
   if (/Windows/.test(navigator.userAgent)) $('talkTip').textContent = 'To talk: click the box, then press the Windows key and H together.';
-  else if (/Macintosh/.test(navigator.userAgent) && !('ontouchend' in document)) $('talkTip').textContent = 'To talk: click the box, then press the Globe (fn) key twice.';
+  else if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document)) $('talkTip').textContent += ' No microphone on your keyboard? Open Settings, tap General, tap Keyboard, and turn on Dictation.';
+  else if (/Macintosh/.test(navigator.userAgent)) $('talkTip').textContent = 'To talk: click the box, then press the Globe (fn) key twice.';
   function grow() { var q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(240, Math.max(104, q.scrollHeight + 4)) + 'px'; $('clearq').hidden = !q.value; }
   $('q').addEventListener('input', grow);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(grow);
