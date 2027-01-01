@@ -17,6 +17,7 @@
  --silver:linear-gradient(180deg,#f3f4f5 0%,#d5d8dc 45%,#b4b9be 100%);
  --chrome:linear-gradient(180deg,#ffffff 0%,#d6d9dd 45%,#8f949a 55%,#e4e6e9 100%);
  --display:"Poiret One","Josefin Sans",system-ui,sans-serif;--deco:"Josefin Sans",system-ui,sans-serif;
+ --hair:#8f949a;--top:#18181b;--bigc:#f1dca6;--bigb:#2c2416;--cardbg:linear-gradient(180deg,#161618,#121214);
  --dry:#dcc79c;--dryb:#24201a;
  --ref:#aac6de;--refb:#151c24;
  --fro:#a6dbe1;--frob:#122123;
@@ -33,23 +34,25 @@ button{cursor:pointer;border:0;background:none;padding:0}
 svg{flex:none}
 
 /* ---------- hero ---------- */
-.hero{position:relative;overflow:hidden;color:var(--ink);text-align:center;padding:26px 20px 70px;
+.hero{position:relative;overflow:hidden;color:var(--ink);text-align:center;padding:12px 16px 14px;
  background:repeating-conic-gradient(from 270deg at 50% 118%,rgb(255 255 255 / .055) 0deg .6deg,transparent .6deg 7.5deg) top/100% 100% no-repeat,radial-gradient(90% 120% at 50% 120%,#1c1d20 0%,#0a0a0b 55%,#000 100%)}
-.hero::after{content:"";position:absolute;left:50%;bottom:52px;width:min(260px,60vw);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#9ba0a6 30%,#e4e6e9 50%,#9ba0a6 70%,transparent)}
+.hero::after{content:"";position:absolute;left:50%;bottom:0;width:min(260px,60vw);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#9ba0a6 30%,#e4e6e9 50%,#9ba0a6 70%,transparent)}
 .hero .in{position:relative;z-index:1;max-width:600px;margin:0 auto}
 .brand{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--deco);font-size:12px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#c9cdd2;padding-left:.32em}
-.brand::before,.brand::after{content:"";flex:0 1 44px;height:1px;background:linear-gradient(90deg,transparent,#8f949a)}
+.brand::before,.brand::after{content:"";flex:0 1 26px;height:1px;background:linear-gradient(90deg,transparent,#8f949a)}
 .brand::after{background:linear-gradient(90deg,#8f949a,transparent)}
-.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(36px,9.5vw,58px);line-height:1.05;margin:14px 0 14px;letter-spacing:.03em;background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
-.due{display:inline-flex;align-items:center;gap:8px;margin:0;background:rgb(255 255 255 / .04);border:1px solid #3a3c40;border-radius:999px;padding:7px 16px 7px 12px;font-size:15px;color:#d6d9dd}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,8vw,44px);line-height:1.1;margin:4px 0 6px;letter-spacing:.03em;background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+.due{display:inline-flex;align-items:center;gap:8px;margin:0;background:rgb(255 255 255 / .04);border:1px solid #3a3c40;border-radius:999px;min-height:44px;padding:4px 16px 4px 12px;font-size:15px;color:#d6d9dd}
+.themebtn{position:absolute;right:-6px;top:-8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#c9cdd2}
+.themebtn svg{width:20px;height:20px}
 .due svg{width:18px;height:18px}
 
-main{max-width:600px;margin:-44px auto 0;padding:0 14px calc(120px + var(--safe));position:relative}
+main{max-width:600px;margin:12px auto 0;padding:0 14px calc(120px + var(--safe));position:relative}
 @media(min-width:99999px){main{padding-bottom:40px}}
 .layout{display:grid;gap:14px}
 @media(min-width:99999px){.layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start;gap:22px}}
 .col{display:grid;gap:14px}
-.card{background:linear-gradient(180deg,#161618,#121214);border-radius:var(--r);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255 / .05);padding:18px}
+.card{background:var(--cardbg);border-radius:var(--r);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255 / .05);padding:18px}
 
 /* ---------- loading / closed ---------- */
 .loading{display:grid;place-items:center;gap:14px;padding:48px 18px;text-align:center;color:var(--mute)}
@@ -63,27 +66,36 @@ main{max-width:600px;margin:-44px auto 0;padding:0 14px calc(120px + var(--safe)
 
 /* ---------- name ---------- */
 .who{display:flex;align-items:center;gap:12px}
-.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--silver);color:#0a0a0b;font-family:var(--deco);font-weight:700;font-size:19px;padding-top:3px}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--silver);color:var(--onacc);font-family:var(--deco);font-weight:700;font-size:19px;padding-top:3px}
 .who .t{flex:1}
 .who .t small{display:block;color:var(--mute);font-family:var(--deco);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
 .who .t b{font-size:19px}
+.card.mini{background:none;box-shadow:none;padding:0;margin:-4px 0}
+.mini .who{justify-content:center;gap:10px;min-height:28px}.mini .avatar{display:none}.mini .who .t{flex:0 1 auto;font-size:16px;color:var(--mute)}.mini .who .t small{display:inline;font:inherit;letter-spacing:0;text-transform:none}.mini .who .t b{font-size:16px;color:var(--ink)}
 .pick label{display:block;font-family:var(--deco);font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
 .field{width:100%;font-size:17px;border:2px solid var(--edge);border-radius:14px;background:var(--card);padding:13px 14px}
 .field:focus{border-color:var(--accent);outline:0}
 select.field{appearance:none;-webkit-appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239da1a7' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:20px}
 .pick .field+.field{margin-top:10px}
-.link{color:var(--accent);text-decoration:underline;text-decoration-color:#55585d;text-underline-offset:4px;font-weight:700;font-size:15px;padding:8px 4px;min-height:40px}
+.link{color:var(--accent);text-decoration:underline;text-decoration-color:#55585d;text-underline-offset:4px;font-weight:700;font-size:15px;padding:8px 4px;min-height:44px}
 
 /* ---------- ask ---------- */
-.ask h2{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:.02em;margin:0 0 14px;line-height:1.1}
+.ask h2{font-family:var(--display);font-weight:400;font-size:27px;letter-spacing:.02em;margin:0 0 10px;line-height:1.1}
 .box{position:relative}
-.box textarea{display:block;width:100%;min-height:104px;max-height:240px;resize:none;font-size:18px;line-height:1.4;border:2px solid var(--edge);border-radius:16px;background:var(--soft);padding:14px 60px 14px 14px;transition:border-color .15s,background .15s}
+.box textarea{display:block;width:100%;min-height:80px;max-height:240px;resize:none;font-size:18px;line-height:1.4;border:2px solid var(--edge);border-radius:16px;background:var(--soft);padding:14px 60px 14px 14px;transition:border-color .15s,background .15s}
 .box textarea:focus{outline:0;border-color:var(--accent);background:var(--card)}
 .box textarea::placeholder{color:var(--mute);opacity:.85}
 .round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 .round svg{width:22px;height:22px}
 #clearq{position:absolute;right:6px;top:6px;width:44px;height:44px;color:var(--mute)}
-#talkTip{font-size:14px;color:var(--mute);margin:8px 2px 0}
+#talkTip{font-size:14px;color:var(--mute);margin:6px 2px 0}
+#sugg{display:grid;margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+#sugg button{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;text-align:left;border-top:1px solid var(--line);line-height:1.25}
+#sugg button:first-child{border-top:0}#sugg button:active{background:var(--soft)}
+#sugg span{flex:1}#sugg small{display:block;color:var(--mute);font-size:14px}#sugg svg{width:18px;height:18px;color:var(--mute)}
+.switch{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;cursor:pointer;font-size:16px}
+.switch input{width:24px;height:24px;margin:0;accent-color:var(--accent)}
+.best-bar{scroll-margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px}.best-bar p{margin:0;flex:1 1 150px;line-height:1.3}.best-bar small{display:block;color:var(--mute);font-size:14px}
 #clearq svg{width:18px;height:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;padding:0 20px;font-weight:700;font-size:17px;transition:transform .08s,background .15s}
 .btn:active{transform:scale(.98)}
@@ -106,7 +118,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:44px;backgrou
 .step{display:inline-flex;align-items:center;background:var(--soft);border-radius:999px;padding:3px}
 .step button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;color:var(--ink)}
 .step button:active{background:var(--line)}
-.step input{width:42px;border:0;background:transparent;text-align:center;font-weight:700;font-size:17px;padding:0;-moz-appearance:textfield}
+.step input{width:44px;height:44px;border:0;background:transparent;text-align:center;font-weight:700;font-size:17px;padding:0;-moz-appearance:textfield}
 .step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .step input:focus{outline:0}
 .step input:focus-visible{outline:3px solid var(--accent);border-radius:8px}
@@ -115,24 +127,19 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:44px;backgrou
 .tog button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgb(0 0 0 / .12)}
 .unitlbl{font-size:15px;color:var(--mute)}
 .amt{font-weight:700;color:var(--ink)}
-.amt.big{color:#f1dca6;background:#2c2416;padding:1px 7px;border-radius:7px}
+.amt.big{color:var(--bigc);background:var(--bigb);padding:1px 7px;border-radius:7px}
 .price{font-weight:700;color:var(--ink)}
 .listtot{margin:0 0 10px;font-size:15px;color:var(--mute);text-align:center}
 .listtot b{color:var(--ink);font-size:17px}
 .lines .ctl .amt{font-size:14px}
-.redo{padding:0;overflow:hidden}
-.redo-h{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;text-align:left;font:inherit;color:var(--ink)}
-.redo-h .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
-.redo-h .ic svg{width:20px;height:20px}
-.redo-h b{display:block;font-size:17px}
-.redo-h small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
-.redo-h .chev{margin-left:auto;transition:transform .2s;color:var(--mute)}
-.redo-h[aria-expanded=true] .chev{transform:rotate(180deg)}
-.redo-b{padding:0 18px 18px}
-.redo-b ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:2px}
-.redo-b label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35;cursor:pointer}
-.redo-b input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent)}
-.redo-b .q{font-weight:700;white-space:nowrap}
+.redo{padding:14px 16px}
+.redo h2{margin:0;font-size:18px;line-height:1.25}.redo>p{margin:2px 0 6px;color:var(--mute);font-size:14px}
+.quick{list-style:none;margin:0;padding:0}
+.quick li{display:flex;align-items:center;gap:12px;min-height:56px;padding:5px 0;border-top:1px solid var(--line)}
+.quick .info{flex:1;line-height:1.3}.quick small{display:block;color:var(--mute);font-size:14px}
+.qadd{flex:none;min-width:92px;min-height:44px;padding:0 12px;border-radius:999px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:inset 0 0 0 1px var(--hair)}
+.qadd svg{width:15px;height:15px}.qadd[aria-pressed=true]{color:var(--ok);background:var(--okb);box-shadow:none}
+.quick-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;border-top:1px solid var(--line);padding-top:8px}
 .ph{flex:none;width:64px;height:64px;border-radius:12px;object-fit:contain;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .ph.sm{width:48px;height:48px;border-radius:10px}
 ol.matches li{align-items:center}
@@ -152,19 +159,19 @@ ol.matches li{align-items:center}
 .sentctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sentctl .step{background:var(--card)}
 .sentctl .saved{font-size:15px;color:var(--ink);font-weight:700}
-.redo-done{margin:0;padding:0 18px 16px;color:var(--ok);font-weight:700}
+.redo-done{margin:8px 0 0;color:var(--ok);font-weight:700}
 .tip{font-size:15px;color:var(--mute);margin:0 0 10px}
 .warn{font-size:15px;color:var(--err);font-weight:700;margin:0 0 10px}
 ol.matches{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 ol.matches li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--soft);border:2px solid transparent}
-ol.matches li.best{border-color:#8f949a;background:#18181b}
-.pill{display:inline-flex;align-items:center;font-family:var(--deco);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#0a0a0b;background:var(--silver);border-radius:999px;padding:4px 10px 2px;margin-bottom:6px}
+ol.matches li.best{border-color:var(--hair);background:var(--top)}
+.pill{display:inline-flex;align-items:center;font-family:var(--deco);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--onacc);background:var(--silver);border-radius:999px;padding:4px 10px 2px;margin-bottom:6px}
 ol.matches .info{flex:1}
 .nm{font-weight:700;font-size:17px;line-height:1.25}
 .mt{font-size:15px;color:var(--mute);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .badge{display:inline-flex;align-items:center;font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.02em}
 .b-Dry{background:var(--dryb);color:var(--dry)}.b-Refrigerated{background:var(--refb);color:var(--ref)}.b-Frozen{background:var(--frob);color:var(--fro)}.b-Note{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
-.add.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #8f949a}
+.add.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
 .add{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:var(--silver);color:var(--onacc);font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .7)}
 .add svg{width:18px;height:18px}
 .add:active{transform:scale(.96)}
@@ -173,7 +180,7 @@ ol.matches .info{flex:1}
 .again .row{display:flex;gap:8px}
 .again .field{padding:10px 12px;border-radius:12px}
 .btn.sm{min-height:46px;padding:0 16px;border-radius:12px;background:var(--silver);color:var(--onacc)}
-.askdesk{display:block;width:100%;min-height:48px;margin:0 0 12px;border-radius:12px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #8f949a;font-weight:700;font-size:16px;padding:10px 14px;text-align:left}
+.askdesk{display:block;width:100%;min-height:48px;margin:0 0 12px;border-radius:12px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair);font-weight:700;font-size:16px;padding:10px 14px;text-align:left}
 .ghost{min-height:46px;border-radius:12px;border:2px dashed var(--line);color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;text-align:left}
 .added{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--okb);box-shadow:none;animation:rise .25s ease-out both}
 .added .chk{width:36px;height:36px;border-radius:50%;background:var(--ok);color:var(--card);display:grid;place-items:center;flex:none;animation:pop .35s cubic-bezier(.3,1.6,.6,1) both}
@@ -213,7 +220,7 @@ body.sheet .bar{transform:translateY(140%)}
 .bar.bump .cnt{animation:pop .4s cubic-bezier(.3,1.6,.6,1)}
 .bar .lbl{flex:1;font-weight:700;line-height:1.2}
 .bar .lbl small{display:block;font-weight:400;opacity:.75;font-size:14px}
-.bar .go{background:var(--silver);color:#0a0a0b;border-radius:14px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.bar .go{background:var(--silver);color:var(--onacc);border-radius:14px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
 .bar .go svg{width:18px;height:18px}
 .scrim{position:fixed;inset:0;background:rgb(0 0 0 / .65);z-index:29;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.show{opacity:1;pointer-events:auto}
@@ -232,6 +239,15 @@ body.sheet .bar{transform:translateY(140%)}
  #mylist{position:sticky;top:16px;transform:none;visibility:visible;border-radius:var(--r);max-height:calc(100vh - 32px);z-index:1;transition:none}
 }
 .lines{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#draft{gap:0}#draft li{background:none;border-radius:0;padding:0;gap:8px;border-top:1px solid var(--line)}
+#draft li.grp{border:0;padding:16px 0 6px;font-weight:700;font-size:15px;color:var(--mute);line-height:1.25}#draft li.grp:first-child{padding-top:4px}
+.lrow{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 0;text-align:left;line-height:1.25}
+.lrow .info{flex:1}.lrow b{display:block;font-size:16px}.lrow small{color:var(--mute);font-size:14px}.lrow .price{white-space:nowrap;font-size:15px}
+.lrow svg{width:18px;height:18px;color:var(--mute);transition:transform .2s}.lrow[aria-expanded=true] svg{transform:rotate(180deg)}
+.lmore{display:grid;gap:10px;padding:0 0 14px}.lmore .mt{margin:0}.lmore .acts{margin:0}
+.rmnote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;padding:4px 12px;border-radius:12px;background:var(--soft);font-size:15px}
+.receipt{list-style:none;margin:16px 0 0;padding:0;text-align:left}.receipt li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.3}.receipt li span{flex:none;color:var(--mute)}
+.next{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft);text-align:left}.next b{color:var(--ink)}.next p+p{margin-top:8px}
 .lines li{background:var(--soft);border-radius:16px;padding:12px;display:grid;gap:10px}
 .lines .top{display:flex;gap:8px;align-items:flex-start}
 .lines .top .info{flex:1}
@@ -262,7 +278,7 @@ details.sent summary svg{width:20px;height:20px;transition:transform .2s}
 details.sent[open] summary svg{transform:rotate(180deg)}
 details.sent .lines li{background:transparent;border:1px solid var(--line);padding:10px 12px}
 .sent .mt b{color:var(--ok)}
-.sent .link{color:var(--mute);font-size:14px;padding:4px;min-height:36px}
+.sent .link{color:var(--mute);font-size:14px;padding:4px;min-height:44px}
 
 /* ---------- toast / dialog ---------- */
 .dialog{position:fixed;inset:0;background:rgb(0 0 0 / .65);display:grid;place-items:end center;padding:12px;z-index:50}
@@ -274,9 +290,12 @@ details.sent .lines li{background:transparent;border:1px solid var(--line);paddi
 ol.matches li{flex-wrap:wrap;gap:10px 12px}
 ol.matches li .tapinfo{flex:1 1 100%}
 ol.matches li .add{flex:1 1 100%;justify-content:center;min-height:50px;font-size:17px}
+ol.matches li:not(.best){flex-wrap:nowrap;padding:8px 10px}ol.matches li:not(.best) .tapinfo{flex:1 1 auto;gap:10px}
+ol.matches li:not(.best) .add{flex:none;min-height:44px;padding:0 12px;font-size:15px;gap:4px}ol.matches li:not(.best) .add svg{width:14px;height:14px}
+ol.matches li:not(.best) .ph{width:44px;height:44px;border-radius:8px}ol.matches li:not(.best) .nm{font-size:16px}ol.matches li:not(.best) .mt{font-size:14px;gap:2px 7px}
 h3[tabindex="-1"]:focus{outline:none}
-@media(max-width:440px){.brand{letter-spacing:.2em;font-size:11px;white-space:nowrap}.hero h1{font-size:40px}}
-.qtools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-bottom:10px}
+@media(max-width:440px){.brand{letter-spacing:.2em;font-size:11px;white-space:nowrap}.hero h1{font-size:32px}}
+.qtools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-top:6px}
 .pastebtn{display:flex;align-items:center;justify-content:center;gap:8px;padding-left:8px;padding-right:8px;font-size:16px;white-space:nowrap}.pastebtn svg{width:20px;height:20px;flex:none}
 .due.tap{cursor:pointer}.due .bell{border-left:1px solid #3a3c40;padding-left:10px;margin-left:2px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6a6e73}
 #remindDlg .btn{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}
@@ -292,7 +311,7 @@ h3[tabindex="-1"]:focus{outline:none}
 .dialog .dbox.item{max-height:88vh;overflow:auto;gap:12px}
 #itemAdd{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-transform:none;letter-spacing:0;font-family:inherit;font-size:16px;white-space:nowrap;padding-left:10px;padding-right:10px}#itemAdd svg{width:18px;height:18px}
 .bigph{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff;border-radius:14px;margin-bottom:12px}
-#itemBody h3{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.01em;margin:0 0 6px;line-height:1.15}
+#itemBody h3{font-family:inherit;font-weight:700;font-size:22px;letter-spacing:0;margin:0 0 6px;line-height:1.15}
 dl.facts{margin:10px 0 0;display:grid;gap:0}
 dl.facts div{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 dl.facts dt{font-family:var(--deco);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--mute);padding-top:3px}
@@ -303,8 +322,16 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
 .more-i{color:var(--mute);font-weight:400}
 .price.none{font-weight:400;color:var(--mute);font-style:italic}
 .btn.plain{background:var(--soft);color:var(--ink)}
+/* ---------- light screen ---------- */
+.light{color-scheme:light;--bg:#f4f4f2;--card:#fff;--ink:#17181a;--mute:#55595f;--line:#dcdde0;--edge:#8b9097;--onacc:#fff;--soft:#eeeff0;--accent:#2b2d31;--accent2:#17181a;--err:#a8281a;--ok:#1b6a3c;--okb:#e2f1e7;
+ --silver:linear-gradient(180deg,#45484e,#17181a);--chrome:linear-gradient(180deg,#45484e,#17181a);--dry:#6b4e12;--dryb:#f5ead2;--ref:#1d4f7c;--refb:#e1edf8;--fro:#0d5a66;--frob:#dcf2f5;
+ --hair:#6f747b;--top:#fff;--bigc:#6b4700;--bigb:#fdebc4;--cardbg:#fff;--shadow:0 0 0 1px #dcdde0,0 4px 14px rgb(0 0 0 / .06)}
+.light .hero{background:repeating-conic-gradient(from 270deg at 50% 118%,rgb(0 0 0 / .04) 0deg .6deg,transparent .6deg 7.5deg) top/100% 100% no-repeat,#fff}
+.light .brand,.light .themebtn{color:#45484e}.light .due{color:#2b2d31;background:#fff;border-color:#8b9097}.light .due .bell{border-color:#c4c7cb}
+.light .bar .go,.light .bar .cnt{background:#fff;color:#0a0a0b}.light .done .big,.light .chk{color:#fff!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
+<script>try { if (localStorage.getItem('dfo.theme') === '"light"') document.documentElement.classList.add('light'); } catch (e) {}</script>
 <script>window.DFO_API = "https://script.google.com/macros/s/AKfycbwYzKmplhyZzcylbWRo6-sCxBUhv7qhV7rQkSzpD7naPNWF6QdiV9jIyRpekJrV4C_d7A/exec";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -316,6 +343,7 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
 </head>
 <body>
 <header class="hero"><div class="in">
+  <button type="button" class="themebtn" id="themeBtn"></button>
   <div class="brand">Bronxdale Culinary Academy</div>
   <h1 id="winName">Order Now</h1>
   <p class="due" id="dueChip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="winWhen"></span></p>
@@ -344,7 +372,7 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
         </div>
         <div class="who" id="whoShow" hidden>
           <div class="avatar" id="whoInit" aria-hidden="true"></div>
-          <div class="t"><small>Ordering as</small><b id="whoName"></b></div>
+          <div class="t"><small>Ordering as </small><b id="whoName"></b></div>
           <button type="button" class="link" id="whoChange">Change</button>
         </div>
       </section>
@@ -364,51 +392,30 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
       <div id="paneRecipes" hidden></div>
 
       <div class="col" id="paneFind">
-      <section class="card redo" id="redo" hidden>
-        <button type="button" class="redo-h" id="redoToggle" aria-expanded="false" aria-controls="redoBody">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></span>
-          <span><b id="redoTitle">Order what you got last time</b><small id="redoSub"></small></span>
-          <svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="redo-b" id="redoBody" hidden>
-          <ul id="redoList"></ul>
-          <button type="button" class="btn primary block" id="redoAdd">Add to my list</button>
-        </div>
-        <p class="redo-done" id="redoDone" hidden></p>
-      </section>
-
-      <section class="card redo" id="usual" hidden>
-        <button type="button" class="redo-h" id="usualToggle" aria-expanded="false" aria-controls="usualBody">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg></span>
-          <span><b>My usual items</b><small id="usualSub"></small></span>
-          <svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="redo-b" id="usualBody" hidden>
-          <ul id="usualList"></ul>
-          <button type="button" class="btn primary block" id="usualAdd" disabled>Pick at least one</button>
-        </div>
-        <p class="redo-done" id="usualDone" hidden></p>
-      </section>
-
       <section class="card ask">
         <h2><label for="q">What do you need?</label></h2>
         <div class="box">
-          <textarea id="q" rows="3" enterkeyhint="search" placeholder="For example: 2 cases shredded mozzarella, heavy cream, blueberry muffins"></textarea>
+          <textarea id="q" rows="2" enterkeyhint="search" autocomplete="off" aria-describedby="talkTip" placeholder="2 cases shredded mozzarella, heavy cream"></textarea>
           <button type="button" id="clearq" class="round" aria-label="Clear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
+        <div id="sugg" role="group" aria-label="Suggestions" hidden></div>
         <p id="talkTip">To talk instead of typing, tap the box, then tap the microphone on your keyboard. Say "comma" between items.</p>
+        <button type="button" id="go" class="btn primary block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find items</button>
+        <label class="switch"><input type="checkbox" id="halalFirst" checked> Show halal meat first</label>
         <div class="qtools" id="qtools" hidden>
         <button type="button" id="photo" class="btn plain pastebtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photo of a list</button>
         <input type="file" id="photoIn" accept="image/*" hidden>
         <button type="button" id="paste" class="btn plain pastebtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste my list</button>
         </div>
-        <button type="button" id="go" class="btn primary block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find items</button>
       </section>
 
       <p class="offnote" id="offNote" hidden>No signal right now. You can still find items and build your list; it sends when you're back online.</p>
       <p id="findStatus" role="status"></p>
       <section class="card bulk" id="bulk" hidden><p id="bulkText"></p><button type="button" class="btn sm" id="bulkGo">Send them as requests</button></section>
+      <section class="card best-bar" id="bestBar" hidden><p id="bestText" role="status"></p><button type="button" class="btn sm" id="bestGo"></button></section>
       <div id="results"></div>
+      <section class="card redo" id="redo" hidden aria-labelledby="redoTitle"><h2 id="redoTitle"></h2><p id="redoSub"></p><ul class="quick" id="redoList"></ul><div class="quick-f" id="redoFoot"></div><p class="redo-done" id="redoDone" role="status" hidden></p></section>
+      <section class="card redo" id="usual" hidden aria-labelledby="usualTitle"><h2 id="usualTitle">My usual items</h2><p>The ones you saved with a star.</p><ul class="quick" id="usualList"></ul><div class="quick-f" id="usualFoot"></div></section>
       </div>
     </div>
 
@@ -421,11 +428,15 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
         <div class="done" id="doneBox" hidden>
           <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
           <h3>Sent!</h3><p id="doneText" role="status"></p>
+          <ul class="receipt" id="doneList"></ul>
+          <div class="next" id="doneNext"></div>
+          <button type="button" class="btn primary block" id="doneOk">Done</button>
         </div>
+        <p class="rmnote" id="rmNote" role="status" hidden></p>
         <ul class="lines" id="draft"></ul>
         <div class="empty" id="draftEmpty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg><span id="draftEmptyText">Your list is empty. Find items above, then tap Add.</span></div>
         <details class="sent" id="sentBox" hidden><summary><span id="sentSum">Already sent</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="lines" id="sentList"></ul></details>
-        <div class="sharerow" id="shareRow" hidden><button type="button" class="btn sm" id="shareOrder">Share a copy</button><button type="button" class="btn sm plain" id="printOrder">Print</button></div>
+        <div class="sharerow" id="shareRow" hidden><button type="button" class="btn sm plain" id="shareOrder">Share a copy</button><button type="button" class="btn sm plain" id="printOrder">Print</button></div>
       </div>
       <div class="sh-f" id="sendFoot">
         <p class="listtot" id="listTot" hidden></p>
@@ -1126,6 +1137,99 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
     }
     let s = out.join(' ').replace(/\s*\*+\s*/g, ' ').replace(/\s+/g, ' ').trim();
     return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  /* ---------- the name a person would say: "CHEESE MOZZARELLA SHREDDED WM FTHR" -> "Shredded mozzarella cheese whole milk feather cut" ----------
+     Only shorthand we are sure of is spelled out, and only words right after the product are moved in front of it.
+     The order desk keeps Driscoll's own word order (niceName), so it is easy to match with their site. */
+  const wset = s => new Set(s.split(' '));
+  const CUTS_ = 'shredded sliced diced grated crumbled cubed chopped crushed ground minced peeled julienne ';
+  const FRONT_ = { // product -> [cuts and grades, kinds]
+    cheese: [wset('shredded sliced diced grated crumbled cubed shaved'), wset('mozzarella cheddar parmesan american swiss provolone feta ricotta cottage gouda muenster colby goat asiago romano havarti gruyere brie fontina mascarpone cream pepper monterey jack blue bleu')],
+    oil: [wset('extra virgin pure light'), wset('olive canola vegetable soybean corn sesame peanut sunflower avocado coconut fryer salad')],
+    milk: [wset('whole skim lowfat evaporated condensed'), wset('almond oat soy coconut chocolate')],
+    butter: [wset('unsalted salted whipped'), wset('peanut')],
+    sugar: [wset('granulated powdered light dark'), wset('brown cane confectioners')],
+    flour: [wset('bleached unbleached'), wset('all purpose bread cake pastry wheat almond rice corn high gluten')],
+    rice: [wset('long grain parboiled'), wset('basmati jasmine brown white wild arborio sushi')],
+    beans: [wset('dried'), wset('black kidney pinto navy cannellini garbanzo lima green refried white red')],
+    onion: [wset(CUTS_ + 'spanish sweet'), wset('red yellow white green')],
+    pepper: [wset(CUTS_ + 'whole cracked'), wset('black white red green yellow bell cayenne')],
+    tomato: [wset(CUTS_ + 'whole stewed'), wset('plum cherry grape beefsteak roma')],
+    potato: [wset(CUTS_), wset('red sweet russet idaho yukon gold white')],
+    carrot: [wset(CUTS_ + 'baby'), wset('')], lettuce: [wset(CUTS_), wset('romaine iceberg green red leaf boston bibb')],
+    cabbage: [wset(CUTS_), wset('green red napa')], squash: [wset(CUTS_), wset('butternut yellow acorn')],
+    juice: [wset(''), wset('apple orange cranberry grape pineapple lemon lime tomato grapefruit')],
+    vinegar: [wset('distilled'), wset('white cider apple balsamic red wine rice')],
+    sauce: [wset(''), wset('soy tomato pizza hot barbecue marinara pasta worcestershire alfredo enchilada hoisin oyster teriyaki tartar cranberry')],
+    dressing: [wset('creamy'), wset('ranch italian caesar french russian balsamic')], syrup: [wset(''), wset('pancake maple chocolate corn')],
+    mustard: [wset('whole grain'), wset('dijon yellow brown honey')], salt: [wset('coarse fine'), wset('kosher sea table iodized')],
+    beef: [wset('ground'), wset('')], turkey: [wset('ground'), wset('')], lamb: [wset('ground'), wset('')], pork: [wset('ground'), wset('')],
+    pasta: [wset(''), wset('penne spaghetti rigatoni linguine fettuccine orzo ziti fusilli angel hair elbow lasagna')], yogurt: [wset('plain'), wset('greek vanilla strawberry')],
+    egg: [wset('fresh'), wset('large medium')]
+  };
+  const SAY = { frz: 'frozen', frzn: 'frozen', iqf: 'frozen loose', uht: 'shelf stable', gf: 'gluten free', bbq: 'barbecue', 'p&d': 'peeled and deveined', wog: 'without giblets', austalian: 'australian', blk: 'black', ylw: 'yellow', fthr: 'feather cut',
+    unb: 'unbaked', cvp: 'vacuum packed', alum: 'aluminum' };
+  const COLOR = /^(red|white|green|black|yellow|dark|light)$/;
+  const PACKETS = /^(jelly|dressing|sauce|syrup|creamer|ketchup|mustard|mayonnaise|mayo|honey|pepper|salt|sugar|butter|margarine|relish|cheese|vinegar|peanut)$/; // here PC means single-serving packs
+  const CHEESE_SAY = { wm: 'whole milk', ps: 'part skim', ftr: 'feather cut', fthr: 'feather cut' };
+  function plainName(it) {
+    if (it.plain) return it.plain;
+    const raw = String(it.desc || '').toLowerCase().replace(/\*+/g, ' ').trim().split(/\s+/);
+    while (raw.length > 1 && isCode(raw[0])) raw.shift();
+    const cheese = /^(cheese|chs)$/.test(raw[0]);
+    let w = [];
+    raw.forEach((t, k) => {
+      const ex = (cheese && CHEESE_SAY[t]) || (t === 'pc' && PACKETS.test(raw[0]) ? 'single-serving packs' : '') || (/\d/.test(t) ? '' : (SAY[t] || (ABBR[t] && !/^(piece portion|each|count|ounce|pound|gallon|quart|pack|dozen|packet)$/.test(ABBR[t]) ? ABBR[t] : '')));
+      if (ex && ex.includes(' ') && k) w.push(ex); else if (ex) w.push(...ex.split(' ')); else w.push(t);
+    });
+    w = w.filter((x, k) => !(k === w.length - 1 && k > 1 && /^(k|j)$/.test(x))); // kosher mark at the end
+    if (w[0] === 'spice' && w.length > 1) { w.shift(); const g = w.indexOf('ground'); if (g === 1 || g === 2) { w.splice(g, 1); w.unshift('ground'); } if (w.includes('pie')) w.push('spice'); }
+    else {
+      const f = FRONT_[w[0]] || FRONT_[w[0].replace(/ies$/, 'y').replace(/(oes)$/, 'o').replace(/s$/, '')];
+      if (f) { let k = 1; const a = [], b = []; while (k < w.length && (f[0].has(w[k]) || f[1].has(w[k])) && !(w[k] === 'all' && w[k + 1] !== 'purpose')) { (f[0].has(w[k]) ? a : b).push(w[k]); k++; }
+        b.sort((x, y) => COLOR.test(y) - COLOR.test(x));
+        if (a.length + b.length) w = a.concat(b, w[0], w.slice(k)); }
+    }
+    const s = w.join(' ').replace(/\s+/g, ' ').trim();
+    return it.plain = s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  const isMeat = it => /^(bf|beef|chkn|chicken|chk|ckn|turkey|tky|trky|lamb|veal|goat|duck|sausage|frank|franks|hot dog|hotdog|meatball|meatballs|burger|bacon|ground beef|ground turkey|patty beef)\b/i.test(it.desc);
+
+  const animal = it => { const d = ' ' + it.desc.toLowerCase() + ' '; return / (pork|ham|prosciutto|chorizo|salami) /.test(d) ? 'pork' : / (chkn|chicken|chk|ckn) /.test(d) ? 'chicken' : / (turkey|tky|trky) /.test(d) ? 'turkey' : / lamb /.test(d) ? 'lamb' : / veal /.test(d) ? 'veal' : / duck /.test(d) ? 'duck' : / (bf|beef|burger) /.test(d) ? 'beef' : ''; };
+  /** "Halal first": puts the same cut, labeled halal, ahead of the rest. state: 'first' when it did, 'none' when the list has no halal match, '' when it doesn't apply. */
+  function halalFirst(ix, query, results, opts) {
+    const same = { results, state: '' };
+    if (!results.length || /\b(halal|pork|ham|vegan|vegetarian|plant|meatless|impossible|beyond|broth|stock|base|soup|gravy|bouillon|seasoning|seasoned salt|fat)\b/i.test(query)) return same;
+    const top = results[0].item, named = animal({ desc: query }), kind = !named && /burger|patt(y|ies)/i.test(query) ? 'beef' : animal(top);
+    const ground = it => / ground /i.test(' ' + it.desc + ' ');
+    if (!isMeat(top) || !kind || kind === 'pork') return same;
+    const hal = search(ix, 'halal ' + query, Object.assign({}, opts, { limit: 5 }))
+      .filter(m => / halal\b/i.test(m.item.desc) && isMeat(m.item) && animal(m.item) === kind && ground(m.item) === ground(top) && (m.sure || m.score >= 0.8)).slice(0, 3);
+    if (!hal.length) return { results, state: 'none' };
+    const sure = results[0].sure || hal[0].sure; // as certain as the match it replaces
+    hal[0] = Object.assign({}, hal[0], { sure, vague: !sure && results[0].vague });
+    return { results: hal.concat(results.filter(m => !hal.some(h => h.item.i === m.item.i))), state: 'first' };
+  }
+
+  /** As-you-type: items whose words start with every word typed so far. What the school buys comes first. */
+  function suggest(ix, text, opts) {
+    opts = opts || {};
+    const ws = String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%\/]+/g, ' ').trim().split(' ').filter(w => w && !/^(of|the|a|some|and|with)$/.test(w));
+    if (!ws.length || ws.join('').length < 2) return [];
+    const out = [];
+    for (const it of ix.items) {
+      if (!it.hay) it.hay = ' ' + (plainName(it) + ' ' + it.name + ' ' + it.desc).toLowerCase();
+      let ok = true, first = 0;
+      for (const w of ws) { if (it.hay.indexOf(' ' + w) < 0 && !(w.length > 3 && /s$/.test(w) && it.hay.indexOf(' ' + w.slice(0, -1)) >= 0)) { ok = false; break; } }
+      if (!ok) continue;
+      const p = ' ' + plainName(it).toLowerCase(), q = ' ' + it.name.toLowerCase(), at = p.indexOf(' ' + ws[0]), at2 = q.indexOf(' ' + ws[0]); first = Math.min(at < 0 ? 40 : at, at2 < 0 ? 40 : at2);
+      const sc = ix.school && ix.school.get && ix.school.get(it.i), known = sc && !sc.off ? Math.min(30, 12 + sc.n) : 0;
+      out.push({ item: it, known: !!known, s: known + (opts.halal && / halal\b/i.test(it.desc) ? 25 : 0) - first * 0.6 - p.length * 0.15 });
+    }
+    out.sort((a, b) => b.s - a.s);
+    const seen = new Set();
+    return out.filter(o => { const k = plainName(o.item); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, opts.limit || 5);
   }
 
   // ---------- index ----------
@@ -2195,7 +2299,7 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
     }).filter(r => r.results.length || r.repeat || r.desk || r.query.split(' ').some(w => w && !STOP.has(w)));
   }
 
-  const api = { school, dietTags, buildIndex, search, find, learn, howMuch, costOf, money, cleanPack, sizeOf, splitRequests, parseRequest, splitPurpose, parsePack, niceName, norm, phon, stem };
+  const api = { school, dietTags, plainName, suggest, halalFirst, buildIndex, search, find, learn, howMuch, costOf, money, cleanPack, sizeOf, splitRequests, parseRequest, splitPurpose, parsePack, niceName, norm, phon, stem };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OrderSearch = api;
 })(typeof self !== 'undefined' ? self : this);
 </script>
@@ -2445,7 +2549,7 @@ var DFO = (function () {
    * How much to order for one ingredient.
    * parts: [[amount|null, unit], ...] for this ingredient in the recipe, already scaled to the servings wanted.
    * item: catalog item {pack}; conv: the ingredient's conversions; piecesOK: Driscoll's sells single pieces.
-   * Returns {qty, unit: 'piece'|'case', exact, need (text), pack (text), big (true when the smallest order is much more than needed)}
+   * Returns {qty, unit: 'piece'|'case', x (qty before rounding up), exact, need (text), pack (text), big (true when the smallest order is much more than needed)}
    */
   function orderFor(parts, item, conv, piecesOK) {
     conv = conv || {};
@@ -2466,12 +2570,16 @@ var DFO = (function () {
     res.need = p.u === 'ct' ? null : measureText(total, p.u);
     if (piecesOK && p.per > 1) { res.qty = Math.max(1, Math.ceil(pieces - 0.03)); res.unit = 'piece'; }
     else { res.qty = Math.max(1, Math.ceil(pieces / p.per - 0.03)); res.unit = 'case'; }
+    res.x = res.unit === 'case' ? pieces / p.per : pieces; // what the recipe really uses, before rounding up, so recipes can share a case
     var got = res.qty * (res.unit === 'case' ? p.per : 1) * p.n;
     res.ratio = got / total;
     res.big = res.ratio >= 4 && (p.u === 'ct' ? got >= 6 : got >= (p.u === 'oz' ? 48 : 64));
     res.pieceSize = pieceText(p); res.per = p.per;
     return res;
   }
+
+  /** Whole packs for a total of x packs; a hair over doesn't open a new one. */
+  function packsFor(x) { return Math.max(1, Math.ceil(x - 0.03)); }
 
   function amountText(amt, unit) {
     if (amt == null) return 'to taste';
@@ -2509,7 +2617,7 @@ var DFO = (function () {
     if (unit === 'tsp' || unit === 'tbsp' || unit === 'cup') return Math.round(x * 8) / 8 || 0.125;
     return Math.round(x * 100) / 100;
   }
-  return { parsePack: parsePack, packFor: packFor, canon: canon, toUnit: toUnit, orderFor: orderFor, amountText: amountText, kitchenText: kitchenText, scale: scale, measureText: measureText };
+  return { parsePack: parsePack, packFor: packFor, canon: canon, toUnit: toUnit, orderFor: orderFor, packsFor: packsFor, amountText: amountText, kitchenText: kitchenText, scale: scale, measureText: measureText };
 });
 </script>
 
@@ -2519,23 +2627,37 @@ var DFO = (function () {
  color:var(--rk-ink);display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
 :where(.rk) button,:where(.rk) input,:where(.rk) select,:where(.rk) textarea{font:inherit;color:inherit}
 .rk-h{font-size:20px;font-weight:700}
-.rk-filters{display:flex;flex-direction:column;gap:12px}
+.rk-filters{display:flex;flex-direction:column;gap:10px}
 .rk-search{display:flex;gap:8px}
 .rk-search input,.rk-field input,.rk-field textarea{flex:1;min-width:0;min-height:48px;box-sizing:border-box;border-radius:12px;border:1px solid var(--rk-line2);background:var(--rk-panel);color:var(--rk-ink);padding:0 14px;font-size:17px;width:100%}
 .rk-field textarea{padding:12px 14px;resize:vertical}
 .rk-go{width:48px;height:48px;flex:none;border-radius:12px;border:0;background:var(--rk-accent);color:var(--rk-accentink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .rk-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .rk-wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.rk-chip{flex:none;min-height:42px;border-radius:999px;border:1px solid var(--rk-line2);background:transparent;padding:0 14px;cursor:pointer;color:var(--rk-ink)}
+.rk-chip{flex:none;min-height:44px;border-radius:999px;border:1px solid var(--rk-line2);background:transparent;padding:0 14px;cursor:pointer;color:var(--rk-ink)}
 .rk-chip.on{background:var(--rk-accent);border-color:var(--rk-accent);color:var(--rk-accentink);font-weight:700}
-.rk-select{min-height:42px;border-radius:999px;border:1px solid var(--rk-line2);background:var(--rk-panel);color:var(--rk-ink);padding:0 12px;width:auto}
-.rk-link{background:none;border:0;text-decoration:underline;min-height:42px;cursor:pointer;color:var(--rk-ink)}
+.rk-select{flex:none;min-height:44px;border-radius:999px;border:1px solid var(--rk-line2);background:var(--rk-panel);color:var(--rk-ink);padding:0 12px;width:auto}
+.rk-link{flex:none;background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer;color:var(--rk-ink)}
 .rk-mute{color:var(--rk-mute);margin:0}.rk .sm{font-size:14px}
 .rk-list{display:flex;flex-direction:column;gap:14px}
-.rk-card{border:1px solid var(--rk-line);border-radius:18px;background:var(--rk-panel);padding:16px;display:flex;flex-direction:column;gap:10px}
+.rk-card{border:1px solid var(--rk-line);border-radius:18px;background:var(--rk-panel);padding:8px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.rk-top .rk-kicker{flex:1}
+.rk-card h3 button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.rk-card h3 button::after{content:"›";color:var(--rk-mute);font-weight:400;font-size:24px}
+.rk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rk-foot .rk-btn{width:auto;min-height:46px;padding:0 20px;flex:none}
+.rk-heart{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;cursor:pointer;color:var(--rk-mute);margin-right:-8px}
+.rk-heart[aria-pressed=true]{color:var(--rk-heart,#ff9d94)}.rk-heart[aria-pressed=true] svg{fill:currentColor}
+.rk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;border:1px solid var(--rk-line2)}
+.rk-tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--rk-mute);font-weight:700;cursor:pointer}
+.rk-tabs button[aria-selected=true]{background:var(--rk-accent);color:var(--rk-accentink)}
+.rk-pane{display:flex;flex-direction:column;gap:14px}.rk-pane[hidden]{display:none}
+.rk-tick{width:44px;min-height:44px;margin:-8px -4px -8px -10px;display:grid;place-items:center;flex:none;cursor:pointer}.rk-tick input{width:26px;height:26px;margin:0;accent-color:var(--rk-accent);cursor:pointer}
+.rk-ing.slim{align-items:center;padding:6px 12px}.rk-ing.slim .rk-tick{margin-top:0;margin-bottom:0}
+.rk-onlist{color:var(--rk-good,#7fe0a8);font-weight:700;font-size:15px}
 .rk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .rk-kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-kicker);font-weight:700}
-.rk-card h3{margin:0;font-size:22px;line-height:1.2}
+.rk-card h3{margin:0;line-height:1.2}
 .rk-sub{margin:2px 0 0;color:var(--rk-mute);font-size:15px}
 .rk-badges{display:flex;gap:6px;flex-wrap:wrap}.rk-badges:empty{display:none}
 .rk-badge{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px}
@@ -2544,17 +2666,17 @@ var DFO = (function () {
 .rk-about{margin:0;color:var(--rk-soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rk-btns{display:flex;flex-direction:column;gap:8px}
 .rk-btn{width:100%;min-height:52px;border-radius:12px;border:0;background:var(--rk-accent);color:var(--rk-accentink);font-weight:700;font-size:17px;cursor:pointer}
-.rk-btn[disabled]{opacity:.5;cursor:default}
+.rk-btn[disabled]{opacity:.55;cursor:default}
 .rk-btn2{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--rk-line2);background:transparent;font-weight:700;cursor:pointer;color:var(--rk-ink)}
 .rk-btn3{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--rk-accent);background:transparent;color:var(--rk-kicker);font-weight:700;cursor:pointer}
-.rk-added{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;background:#123322;padding:10px 12px}
-.rk-added span{color:#7fe0a8;font-weight:700}
-.rk-added button{min-height:40px;border-radius:10px;border:1px solid #2f6b4a;background:transparent;color:#d8f5e4;padding:0 12px;font-weight:700;cursor:pointer}
+.rk-added{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;background:#123322;padding:10px 12px}
+.rk-added span{color:#7fe0a8;font-weight:700;flex:1 1 180px}.rk-added small{display:block;color:#d8f5e4;font-weight:400;font-size:15px}
+.rk-added button{min-height:44px;border-radius:10px;border:1px solid #2f6b4a;background:transparent;color:#d8f5e4;padding:0 12px;font-weight:700;cursor:pointer}
 .rk-askbox{border:1px dashed #4a525b;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .rk-askbox h2{margin:0;font-size:20px}.rk-askbox p{margin:0;color:var(--rk-soft);font-size:15px}
 .rk-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;background:none;border:0;font-weight:700;cursor:pointer;color:var(--rk-ink);padding:0}
 .rk-one{display:flex;flex-direction:column;gap:14px}
-.rk-one h2{margin:0;font-size:30px;line-height:1.1}.rk-one h3{margin:8px 0 0;font-size:21px}.rk-one p{margin:0}
+.rk-one h2{margin:0;font-size:27px;line-height:1.15}.rk-one h3{margin:8px 0 0;font-size:21px}.rk-one p{margin:0}
 .rk-ahead{border-radius:12px;background:#33261a;color:#f6dcb8;padding:12px 14px}
 .rk-badge.pork{background:#4a1f22;color:#ffc9c4}.rk-badge.allergy{background:#3b3413;color:#f3df8e}
 .rk-changed{border-radius:12px;border:1px solid var(--rk-line2);padding:12px 14px}
@@ -2566,10 +2688,10 @@ var DFO = (function () {
 .rk-qtyrow select{height:44px;border-radius:10px;border:1px solid var(--rk-line2);background:var(--rk-bg);color:var(--rk-ink);padding:0 10px}
 .rk-ings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .rk-ing{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--rk-line);border-radius:14px;background:var(--rk-panel);padding:12px}
-.rk-ing.note{border-style:dashed;background:transparent}.rk-ing.off{opacity:.65}
-.rk-ing>input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--rk-accent);flex:none}
+.rk-ing.note{border-style:dashed;background:transparent}
 .rk-ingb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rk-warnsm{font-size:14px;color:#f3c48a}
+#ringlist{gap:4px;line-height:1.35}
 .rk-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
 .rk-sticky{position:sticky;bottom:0;padding:12px 0 14px;background:var(--rk-bg);border-top:1px solid var(--rk-line)}
 .rk-form{display:flex;flex-direction:column;gap:16px}.rk-form h2{margin:0;font-size:28px;line-height:1.15}
@@ -2578,14 +2700,18 @@ var DFO = (function () {
 .rk-needs{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.rk-needs legend{font-weight:700;margin-bottom:6px}
 .rk-needs label{display:flex;align-items:center;gap:10px;min-height:44px}.rk-needs input{width:24px;height:24px;accent-color:var(--rk-accent)}
 .rk-msg{margin:0;font-weight:700;color:#7fe0a8}.rk-msg.err,.rk-warn{color:var(--rk-err,#f08b7b);font-weight:700}
-.rk-h,.rk-card h3,.rk-one h2,.rk-one h3,.rk-form h2,.rk-askbox h2,.rk-mine h3{font-family:var(--display,inherit);font-weight:400;letter-spacing:.02em}
-.rk-h{font-size:28px}.rk-card h3{font-size:25px}
+.rk-h,.rk-form h2,.rk-askbox h2,.rk-mine h3{font-family:var(--display,inherit);font-weight:400;letter-spacing:.02em}
+.rk-h{font-size:26px}.rk-card h3{font-size:20px}
 .rk-cost b{color:var(--rk-ink)}
 .rk-batch .rk-qtyrow{flex:none;flex-wrap:nowrap}.rk-batch .rk-qtyrow input{width:64px}.rk-batch{flex-wrap:nowrap}
 body:has(.bar.show) .rk-sticky{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .rk-mine{display:flex;flex-direction:column;gap:10px;margin-top:6px}.rk-mine h3{margin:0;font-size:20px}
 .rk-req{border:1px solid var(--rk-line);border-radius:14px;background:var(--rk-panel);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rk-req .rk-badge{flex:none}
+.light .rk{--rk-bg:#f4f4f2;--rk-panel:#fff;--rk-line:#dcdde0;--rk-line2:#8b9097;--rk-ink:#17181a;--rk-soft:#34373c;--rk-mute:#55595f;--rk-accent:#2b2d31;--rk-accentink:#fff;--rk-kicker:#45484e;--rk-err:#a8281a;--rk-good:#1b6a3c;--rk-heart:#b3261e}
+.light .rk-badge.halal{background:#dcebf9;color:#174a76}.light .rk-badge.veg,.light .rk-badge.done,.light .rk-added{background:#dff1e5;color:#1b6a3c}.light .rk-badge.ahead,.light .rk-badge.wait,.light .rk-ahead{background:#fbead3;color:#6b4208}
+.light .rk-badge.pork{background:#fbdfdc;color:#8c1d18}.light .rk-badge.allergy{background:#f7edb9;color:#5a4a00}
+.light .rk-added span,.light .rk-msg{color:#1b6a3c}.light .rk-added small{color:#2b2d31}.light .rk-added button{color:#17462a;border-color:#4f8a66}.light .rk-warnsm{color:#7a4a08}.light .rk-msg.err{color:#a8281a}
 @media(prefers-reduced-motion:reduce){.rk *{scroll-behavior:auto!important}}
 </style>
 <script>
@@ -2642,8 +2768,9 @@ var DFORecipes = (function () {
   function Browser(opts) {
     // opts: { mount, ix(), bySku(), onAdd(lines, label) -> undo token, onUndo(token), count(n), code(), teacher() }
     var R = [], ING = {}, ready = false, resolved = {};
-    var state = { view: 'list', q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, nonuts: false, shown: PAGE, open: null, more: false, servings: savedServings(), oneServ: 0 };
-    var added = {}; // recipe id -> {token, text}
+    var state = { view: 'list', q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, nonuts: false, shown: PAGE, open: null, tab: 'cook', saved: false, more: false, servings: savedServings(), oneServ: 0 };
+    var added = {}; // recipe id -> {tokens, items, notes, left (pantry items left off), keys (ingredient rows on the list), sv}
+    function isSaved(r) { return !!(opts.saved && opts.saved()[r[ID]]); }
     var reqs = null, reqMsg = '', reqErr = false, draftReq = {};
     var mount = opts.mount;
     function savedServings() { try { var v = localStorage.getItem(SERVE_KEY); return v == null ? USUAL : parseInt(v, 10) || 0; } catch (e) { return USUAL; } }
@@ -2680,13 +2807,11 @@ var DFORecipes = (function () {
       resolved[key] = it ? { item: it, rematched: re } : null;
       return resolved[key];
     }
-    function about(r) { // {stock: "All 5 main ingredients from Driscoll's · 3 pantry items go on the order as notes", cost}, for the servings chosen
+    function about(r) { // {cost, miss: what Driscoll's doesn't sell}, for the servings chosen
       var sv = servingsFor(r); if (r.info && r.info.sv === sv) return r.info;
       var lines = plan(r, sv).filter(function (l) { return !l.skip && l.dup == null; });
-      var main = lines.filter(function (l) { return !l.pantry; }), miss = main.filter(function (l) { return !l.item; }).length;
-      var notes = lines.filter(function (l) { return l.pantry && l.asNote; }).length;
-      r.info = { sv: sv, cost: costText(lines), stock: (miss ? (main.length - miss) + ' of ' + main.length + ' main ingredients from Driscoll\'s; ' + miss + (miss === 1 ? ' goes to the order desk as a note' : ' go to the order desk as notes') : 'All ' + main.length + ' main ingredients from Driscoll\'s') +
-        (notes ? ' · ' + notes + (notes === 1 ? ' pantry item goes' : ' pantry items go') + ' on the order as ' + (notes === 1 ? 'a note' : 'notes') : '') };
+      var miss = lines.filter(function (l) { return !l.pantry && !l.item; }).length;
+      r.info = { sv: sv, cost: costText(lines), miss: miss ? miss + (miss === 1 ? ' ingredient isn\'t' : ' ingredients aren\'t') + ' on the Driscoll\'s list, so ' + (miss === 1 ? 'it goes' : 'they go') + ' to the order desk as ' + (miss === 1 ? 'a note.' : 'notes.') : '' };
       return r.info;
     }
 
@@ -2694,10 +2819,10 @@ var DFORecipes = (function () {
     function plan(r, servings) {
       var f = servings / (r[SERVES] || 4), parts = {}, first = {};
       r[INGS].forEach(function (g) { (parts[g[0]] = parts[g[0]] || []).push([g[1] == null ? null : g[1] * f, g[2]]); });
-      return r[INGS].map(function (g, k) {
+      var out = r[INGS].map(function (g, k) {
         var key = g[0], d = ING[key] || [key, 'plant', '', key, 0, '', {}];
         var amt = A.scale(g[1], g[2], f), unit = g[2];
-        var line = { k: k, key: key, name: d[I_NAME], amtText: f === 1 ? A.amountText(amt, unit) : A.kitchenText(g[1] == null ? null : g[1] * f, unit), prep: g[3] || '', pantry: d[I_STAPLE], note: d[I_NOTE], on: true };
+        var line = { k: k, key: key, name: d[I_NAME], amtText: f === 1 ? A.amountText(amt, unit) : A.kitchenText(g[1] == null ? null : g[1] * f, unit), prep: g[3] || '', pantry: d[I_STAPLE], note: d[I_NOTE], on: !d[I_STAPLE] };
         if (d[I_STAPLE] === 2) { line.skip = true; return line; }
         if (first[key] != null) { line.dup = first[key]; return line; }
         first[key] = k;
@@ -2705,17 +2830,20 @@ var DFORecipes = (function () {
         var m = itemFor(key);
         if (!m) { line.asNote = true; return line; }
         var o = A.orderFor(parts[key], m.item, d[I_CONV], m.item.count > 1), pk = A.packFor(m.item, d[I_CONV]);
-        line.item = m.item; line.rematched = m.rematched; line.qty = o.qty; line.unit = o.unit; line.exact = o.exact;
+        line.item = m.item; line.rematched = m.rematched; line.qty = line.qty0 = o.qty; line.unit = line.unit0 = o.unit; line.exact = o.exact; line.x = o.exact ? o.x : null;
+        if (line.pantry && o.exact && o.x >= 1) { line.lots = true; line.on = true; } // a whole pack or more: a kitchen shelf won't cover it
         line.need = o.need; line.big = o.big; line.canPiece = m.item.count > 1 && !(pk && pk.per <= 1); line.packSize = o.pieceSize || '';
         if (d[I_STAPLE] && o.exact && o.ratio >= SHELF_RATIO) { line.shelf = true; line.asNote = true; }
         return line;
       });
+      if (!out.some(function (l) { return l.on && !l.skip && l.dup == null; })) out.forEach(function (l) { l.on = true; }); // nothing but pantry items: then they are the order
+      return out;
     }
     function toOrderLines(r, lines, servings) {
       var label = r[TITLE] + ' (' + servings + ' servings)';
-      return lines.filter(function (l) { return l.on && !l.skip && l.dup == null; }).map(function (l) {
+      return lines.filter(function (l) { return l.on && !l.done && !l.skip && l.dup == null; }).map(function (l) {
         var said = 'Recipe: ' + label + ' (' + l.name + ', ' + l.needText + ')';
-        if (l.item && !l.asNote) return { sku: l.item.sku, qty: l.qty, unit: l.unit, recipe: r[TITLE], said: said };
+        if (l.item && !l.asNote) return { sku: l.item.sku, qty: l.qty, unit: l.unit, x: l.x != null && l.qty === l.qty0 && l.unit === l.unit0 ? l.x : null, name: l.name, recipe: r[TITLE], said: said };
         return { kind: 'note', sku: '', custom: l.name, qty: 1, unit: 'piece', needText: l.needText, recipe: r[TITLE],
           said: said + (l.shelf ? '. Pantry item: Driscoll\'s sells it only as #' + l.item.sku + ' ' + D.packText(l.item) : (l.pantry ? '. Pantry item: not' : '. Not') + ' on the Driscoll\'s list') };
       });
@@ -2724,6 +2852,7 @@ var DFORecipes = (function () {
     function filtered() {
       var qs = normText(state.q).split(' ').filter(Boolean);
       var list = R.filter(function (r) {
+        if (state.saved && !isSaved(r)) return false;
         if (state.cuisine && r[CUISINE] !== state.cuisine) return false;
         if (state.course && r[COURSE] !== state.course) return false;
         if (state.halal && !(r[FLAGS] & 1)) return false;
@@ -2741,7 +2870,7 @@ var DFORecipes = (function () {
     }
     function countText(n) {
       var bits = [];
-      if (state.halal) bits.push('halal-ingredient'); if (state.veg) bits.push('vegetarian'); if (state.nonuts) bits.push('no-nut');
+      if (state.saved) bits.push('saved'); if (state.halal) bits.push('halal-ingredient'); if (state.veg) bits.push('vegetarian'); if (state.nonuts) bits.push('no-nut');
       if (state.cuisine) bits.push(state.cuisine);
       var noun = state.course ? state.course.toLowerCase() + ' recipe' : 'recipe';
       return n.toLocaleString() + ' ' + (bits.length ? bits.join(' ') + ' ' : '') + noun + (n === 1 ? '' : 's') + (state.quick ? ' in 30 minutes or less' : '') + (state.q ? ' for "' + state.q + '"' : '');
@@ -2792,17 +2921,17 @@ var DFORecipes = (function () {
         STUDENT_CUISINES.filter(function (c) { return counts[c]; }).map(function (c) { return chip(c, 'data-cuisine="' + esc(c) + '"', state.cuisine === c); }).join('') +
         chip(otherOn ? state.cuisine : 'More', 'data-more="1"', otherOn || state.more) + '</div>' +
         (state.more ? '<div class="rk-wrap">' + others.map(function (c) { return chip(c + ' (' + counts[c] + ')', 'data-cuisine="' + esc(c) + '"', state.cuisine === c); }).join('') + '</div>' : '') +
-        '<div class="rk-wrap">' + chip('Halal ingredients', 'data-flag="halal"', state.halal) + chip('Vegetarian', 'data-flag="veg"', state.veg) +
+        '<div class="rk-scroll" role="group" aria-label="Filters">' + chip('♥ Saved', 'data-flag="saved"', state.saved) + chip('Halal ingredients', 'data-flag="halal"', state.halal) + chip('Vegetarian', 'data-flag="veg"', state.veg) +
         chip('30 min or less', 'data-flag="quick"', state.quick) + chip('No nuts', 'data-flag="nonuts"', state.nonuts) +
         '<select id="rcourse" class="rk-select" aria-label="Kind of dish"><option value="">Any dish</option>' +
         COURSES.map(function (c) { return '<option' + (state.course === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' +
-        (state.q || state.cuisine || state.course || state.halal || state.veg || state.quick || state.nonuts ? '<button type="button" class="rk-link" id="rclear">Clear</button>' : '') + '</div>' +
+        (state.q || state.cuisine || state.course || state.saved || state.halal || state.veg || state.quick || state.nonuts ? '<button type="button" class="rk-link" id="rclear">Clear</button>' : '') + '</div>' +
         '<div class="rk-wrap"><label for="rserv"><b>Order for</b></label><select id="rserv" class="rk-select" aria-label="Servings to order for">' +
         '<option value="0"' + (state.servings ? '' : ' selected') + '>Each recipe\'s own size</option>' +
         SERVE_OPTS.concat(state.servings && SERVE_OPTS.indexOf(state.servings) < 0 ? [state.servings] : []).sort(function (a, b) { return a - b; }).map(function (n) {
           return '<option value="' + n + '"' + (state.servings === n ? ' selected' : '') + '>' + n + ' servings</option>'; }).join('') + '</select></div>' +
         (state.nonuts ? '<p class="rk-mute sm">These recipes don\'t call for peanuts or tree nuts. Check every package label too.</p>' : '') +
-        '<p class="rk-mute" id="rcount">' + (list.length ? esc(countText(list.length)) : 'No recipes match. Try fewer words, clear the filters, or request a kit below.') + '</p></div>';
+        '<p class="rk-mute" id="rcount">' + (list.length ? esc(countText(list.length)) : state.saved && !Object.keys(opts.saved ? opts.saved() : {}).some(function (k) { return opts.saved()[k]; }) ? 'No saved recipes yet. Tap the heart on a recipe to keep it here.' : 'No recipes match. Try fewer words, clear the filters, or request a kit below.') + '</p></div>';
       var shown = list.slice(0, state.shown);
       mount.innerHTML = '<div class="rk">' + head + '<div class="rk-list">' + shown.map(cardHTML).join('') +
         (list.length > shown.length ? '<button type="button" id="rmore" class="rk-btn2">Show more recipes</button>' : '') +
@@ -2810,15 +2939,25 @@ var DFORecipes = (function () {
         '<button type="button" class="rk-btn3" data-request="1">Request a recipe kit</button></section></div></div>';
     }
     function cardHTML(r) {
-      var a = added[r[ID]];
+      var i = about(r);
       return '<article class="rk-card" data-id="' + r[ID] + '">' +
-        '<div class="rk-top"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + '</span><span class="rk-mute">' + r[MIN] + ' min · written for ' + r[SERVES] + '</span></div>' +
-        '<div><h3>' + esc(r.t.name) + '</h3>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
-        '<div class="rk-badges">' + badges(r) + '</div>' +
-        '<p class="rk-about">' + esc(r[ABOUT]) + '</p><p class="rk-mute">' + esc(about(r).stock) + '</p>' + (about(r).cost ? '<p class="rk-mute rk-cost">' + about(r).cost + ' to order</p>' : '') +
-        (a ? '<div class="rk-added"><span>' + esc(a.text) + '</span><button type="button" data-undo="1">Undo</button></div>' :
-          '<div class="rk-btns"><button type="button" class="rk-btn" data-quick="1">Add all for ' + servingsFor(r) + ' servings</button><button type="button" class="rk-btn2" data-open="1">See recipe and amounts</button></div>') +
+        '<div><div class="rk-top"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + ' · ' + r[MIN] + ' min</span>' + heart(r) + '</div>' +
+        '<h3><button type="button" data-open="1">' + esc(r.t.name) + '</button></h3>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
+        '<div class="rk-badges">' + badges(r) + '</div>' + (i.miss ? '<p class="rk-mute sm">' + esc(i.miss) + '</p>' : '') +
+        (added[r[ID]] ? addedHTML(r) : '<div class="rk-foot"><span class="rk-mute rk-cost">' + (i.cost || '') + '</span><button type="button" class="rk-btn" data-quick="1" aria-label="Add ' + esc(r.t.name) + ' for ' + servingsFor(r) + ' servings">Add for ' + servingsFor(r) + '</button></div>') +
         '</article>';
+    }
+    function heart(r) {
+      if (!opts.saved) return ''; var on = isSaved(r);
+      return '<button type="button" class="rk-heart" data-heart="1" aria-pressed="' + on + '" aria-label="' + (on ? 'Saved. Tap to remove ' : 'Save ') + esc(r.t.name) + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.3 13a5 5 0 0 1 7-7.1l.7.7.7-.7a5 5 0 0 1 7 7.1z"/></svg></button>';
+    }
+    function many(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+    function addedHTML(r, inside) {
+      var a = added[r[ID]];
+      return '<div class="rk-added"><span>Added ' + many(a.items, 'item') + (a.notes ? ' and ' + many(a.notes, 'note') : '') + ' for ' + a.sv + ' servings' +
+        (a.shared.length ? '<small>Shares a pack you already had: ' + esc(a.shared.join(', ')) + '.</small>' : '') +
+        (a.left ? '<small>' + many(a.left, 'pantry item') + ' left off.</small>' : '') + '</span>' +
+        (a.left && !inside ? '<button type="button" data-pantry="1">Check pantry</button>' : '') + '<button type="button" data-undo' + (inside ? '1' : '') + '="1">Undo</button></div>';
     }
     function byId(id) { for (var i = 0; i < R.length; i++) if (R[i][ID] === id) return R[i]; return null; }
 
@@ -2826,18 +2965,23 @@ var DFORecipes = (function () {
       var ol = toOrderLines(r, lines, servings);
       if (!ol.length) return null;
       var token = opts.onAdd(ol, r.t.name + ' (' + servings + ' servings)');
-      var notes = ol.filter(function (x) { return x.kind === 'note'; }).length, items = ol.length - notes;
-      var text = 'Added ' + items + ' item' + (items === 1 ? '' : 's') + (notes ? ' and ' + notes + ' note' + (notes === 1 ? '' : 's') : '') + ' for ' + servings + ' servings';
-      added[r[ID]] = { token: token, text: text };
-      return text;
+      var notes = ol.filter(function (x) { return x.kind === 'note'; }).length;
+      var a = added[r[ID]] || (added[r[ID]] = { tokens: [], items: 0, notes: 0, shared: [], keys: {}, sv: servings });
+      a.tokens.push(token); a.items += ol.length - notes; a.notes += notes; a.shared = a.shared.concat(token.shared || []);
+      lines.forEach(function (l) { if (l.on) { a.keys[l.k] = 1; l.done = true; } });
+      a.left = lines.filter(function (l) { return l.pantry && !l.on && !l.skip && l.dup == null; }).length;
+      return a;
     }
+    function undoRecipe(r) { var a = added[r[ID]]; if (a) a.tokens.reverse().forEach(opts.onUndo); delete added[r[ID]]; if (cur && cur.r === r) cur = null; }
 
     // ---------- one recipe ----------
     var cur = null; // {r, servings, lines}
     function rowHTML(l) {
       if (l.dup != null) return '<li class="rk-ing note" data-k="' + l.k + '"><div class="rk-ingb"><div><b>' + esc(l.name) + '</b> <span class="rk-mute">' + esc(l.amtText) + (l.prep ? ', ' + esc(l.prep) : '') + '</span></div><div class="rk-mute sm">Included with the ' + esc(l.name.toLowerCase()) + ' above.</div></div></li>';
-      var it = l.item, cls = 'rk-ing' + (l.asNote ? ' note' : '') + (l.on ? '' : ' off');
+      var it = l.item, slim = l.done || (l.pantry && !l.on), cls = 'rk-ing' + (l.asNote ? ' note' : '') + (l.on ? '' : ' off') + (slim ? ' slim' : '');
+      var tick = l.done ? '' : '<label class="rk-tick"><input type="checkbox" data-on="1"' + (l.on ? ' checked' : '') + ' aria-label="' + (l.pantry && !l.lots ? 'Out of ' : l.asNote ? 'Add a note for ' : 'Order ') + esc(l.name) + '"></label>';
       var head = '<div><b>' + esc(l.name) + '</b> <span class="rk-mute">' + esc(l.amtText) + (l.prep ? ', ' + esc(l.prep) : '') + '</span></div>';
+      if (slim) return '<li class="' + cls + '" data-k="' + l.k + '">' + tick + '<div class="rk-ingb">' + head + (l.done ? '<span class="rk-onlist">✓ On your list</span>' : '') + '</div></li>';
       var body = '', warn = [];
       if (l.asNote) {
         var one = l.shelf ? (l.canPiece && it.size ? String(it.size).toLowerCase() + ' pack' : String(D.packText(it)).replace(/^Case = /i, '') + ' case') : '';
@@ -2845,18 +2989,18 @@ var DFORecipes = (function () {
           (l.pantry ? 'Pantry item, not' : 'Not') + ' on the Driscoll\'s list. It goes on the order as a note: ') + '<b>' + esc(l.needText) + '</b>.</div>' +
           (l.shelf ? '<button type="button" class="rk-link sm" data-full="1">Order one ' + esc(one) + ' instead</button>' : '');
       } else {
-        body = '<div class="rk-mute sm">' + esc(it.storage) + ' · ' + esc(it.name) + ' · ' + esc(D.packText(it)) + ' · #' + esc(it.sku) + '</div>';
+        body = '<div class="rk-mute sm">' + esc(it.storage) + ' · ' + esc(OrderSearch.plainName(it)) + ' · ' + esc(D.packText(it)) + ' · #' + esc(it.sku) + '</div>';
         if (l.need) body += '<div class="rk-mute sm">You need about ' + esc(l.need) + (l.big ? '. The smallest order is ' + (l.unit === 'case' ? 'a case (' + esc(D.packText(it)) + ')' : 'one ' + esc(l.packSize)) : '') + '.</div>';
         if (l.note) warn.push(l.note); if (l.rematched) warn.push('Closest item in this month\'s catalog');
         if (!l.exact) warn.push('Check the amount');
-        if (l.pantry) warn.push('Pantry item. Untick it if the kitchen has it.');
+        if (l.lots) warn.push('This recipe uses a lot of it, so it\'s on the order. Untick it if the kitchen has enough.');
         body += '<div class="rk-qtyrow"><button type="button" data-step="-1" aria-label="One less">−</button>' +
           '<input type="number" min="0.5" step="0.5" inputmode="decimal" value="' + esc(D.fmtQty(l.qty)) + '" data-qty="1" aria-label="How many">' +
           '<button type="button" data-step="1" aria-label="One more">+</button>' +
           '<select data-unit="1" aria-label="Case or piece"><option value="case"' + (l.unit !== 'piece' ? ' selected' : '') + '>Case</option>' +
           (l.canPiece ? '<option value="piece"' + (l.unit === 'piece' ? ' selected' : '') + '>Piece</option>' : '') + '</select></div>';
       }
-      return '<li class="' + cls + '" data-k="' + l.k + '"><input type="checkbox" data-on="1"' + (l.on ? ' checked' : '') + ' aria-label="' + (l.asNote ? 'Add a note for ' : 'Order ') + esc(l.name) + '">' +
+      return '<li class="' + cls + '" data-k="' + l.k + '">' + tick +
         '<div class="rk-ingb">' + head + body + (warn.length ? '<div class="rk-warnsm">' + esc(warn.join(' · ')) + '</div>' : '') + '</div></li>';
     }
     function renderOne() {
@@ -2864,28 +3008,33 @@ var DFORecipes = (function () {
       var sv = state.oneServ || servingsFor(r);
       if (!cur || cur.r !== r || cur.servings !== sv) cur = { r: r, servings: sv, lines: plan(r, sv) };
       var lines = cur.lines, a = added[r[ID]];
-      var live = lines.filter(function (l) { return l.on && !l.skip && l.dup == null; });
+      if (a && a.sv === sv) lines.forEach(function (l) { if (a.keys[l.k]) l.on = l.done = true; });
+      var live = lines.filter(function (l) { return l.on && !l.done && !l.skip && l.dup == null; });
       var nNotes = live.filter(function (l) { return l.asNote; }).length, nItems = live.length - nNotes;
       var skips = lines.filter(function (l) { return l.skip; }).map(function (l) { return l.name; });
-      var pantryNote = function (l) { var x = l.dup != null ? lines[l.dup] : l; return x.asNote && x.pantry; };
-      var orderRows = lines.filter(function (l) { return !l.skip && !pantryNote(l); }).map(rowHTML).join('');
-      var noteRows = lines.filter(function (l) { return !l.skip && pantryNote(l); }).map(rowHTML).join('');
+      var shelf = function (l) { var x = l.dup != null ? lines[l.dup] : l; return x.pantry && !x.lots; };
+      var orderRows = lines.filter(function (l) { return !l.skip && !shelf(l); }).map(rowHTML).join('');
+      var pantryRows = lines.filter(function (l) { return !l.skip && shelf(l) && l.dup == null; }).map(rowHTML).join('');
       var tm = teams(r, sv);
-      var scaled = sv !== r[SERVES] ? 'The recipe was written for ' + r[SERVES] + ' servings. Amounts below are for ' + sv + '; the steps keep the recipe\'s own amounts.' : 'Amounts are the recipe\'s own.';
+      var scaled = sv !== r[SERVES] ? 'The recipe was written for ' + r[SERVES] + ' servings. The Order tab is set for ' + sv + '; the steps keep the recipe\'s own amounts.' : 'The recipe\'s own size.';
       mount.innerHTML = '<div class="rk"><button type="button" class="rk-back" id="rback">' + ICON_BACK + 'All recipes</button>' +
         '<article class="rk-one"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + ' · ' + esc(r[LEVEL]) + '</span>' +
-        '<div><h2>' + esc(r.t.name) + '</h2>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
+        '<div><div class="rk-top"><h2 style="flex:1">' + esc(r.t.name) + '</h2>' + heart(r) + '</div>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
         '<div class="rk-badges">' + badges(r) + '<span class="rk-badge plain">' + r[MIN] + ' min in class</span></div>' +
-        '<p>' + esc(r[ABOUT]) + '</p>' +
-        (r[AHEAD] ? '<p class="rk-ahead"><b>Before class:</b> ' + esc(r[AHEAD]) + '</p>' : '') +
         '<div class="rk-batch"><div><b>How many servings?</b><div class="rk-mute sm">' + esc(scaled) + '</div></div><div class="rk-qtyrow">' +
         '<button type="button" data-serv="-1" aria-label="One less serving">−</button><input type="number" min="1" max="300" step="1" inputmode="numeric" value="' + sv + '" id="rservings" aria-label="Servings">' +
         '<button type="button" data-serv="1" aria-label="One more serving">+</button></div></div>' +
+        '<div class="rk-tabs" role="tablist" aria-label="Recipe"><button type="button" role="tab" id="rtcook" aria-controls="rcook" data-tab="cook" aria-selected="' + (state.tab !== 'order') + '">Cook</button><button type="button" role="tab" id="rtorder" aria-controls="rorder" data-tab="order" aria-selected="' + (state.tab === 'order') + '">Order</button></div>' +
+        '<div class="rk-pane" id="rorder" role="tabpanel" aria-labelledby="rtorder"' + (state.tab === 'order' ? '' : ' hidden') + '>' +
+        (orderRows ? '<h3>What to order</h3><p class="rk-mute sm">Pieces where Driscoll\'s sells single pieces, cases where it doesn\'t. Untick anything you already have.</p>' +
+        '<ul class="rk-ings">' + orderRows + '</ul>' : '') +
+        (pantryRows ? '<h3 id="rpantry">Pantry check</h3><p class="rk-mute sm">Most kitchens have these. Tick only what you\'re out of.</p><ul class="rk-ings" id="rpantrylist">' + pantryRows + '</ul>' : '') +
+        (skips.length ? '<p class="rk-mute sm">' + esc(skips.join(', ')) + ': no need to order.</p>' : '') + '</div>' +
+        '<div class="rk-pane" id="rcook" role="tabpanel" aria-labelledby="rtcook"' + (state.tab === 'order' ? ' hidden' : '') + '>' +
+        '<p>' + esc(r[ABOUT]) + '</p>' +
+        (r[AHEAD] ? '<p class="rk-ahead"><b>Before class:</b> ' + esc(r[AHEAD]) + '</p>' : '') +
         (tm ? '<p class="rk-tip" id="rteams"><b>Cooking for ' + sv + ':</b> split the class into ' + tm.n + ' teams. ' + tm.say + ' The cooking times fit a team\'s batch, not one giant pot.</p>' : '') +
-        '<h3>What to order</h3><p class="rk-mute sm">Pieces where Driscoll\'s sells single pieces, cases where it doesn\'t. Untick anything you already have.</p>' +
-        '<ul class="rk-ings">' + orderRows + '</ul>' +
-        (noteRows ? '<h3>Pantry notes</h3><p class="rk-mute sm">Spices and other pantry items go on the order as notes with the amount, for the order desk.</p><ul class="rk-ings">' + noteRows + '</ul>' : '') +
-        (skips.length ? '<p class="rk-mute sm">' + esc(skips.join(', ')) + ': no need to order.</p>' : '') +
+        '<h3>Ingredients</h3><ul class="rk-steps" id="ringlist">' + lines.map(function (l) { return '<li><b>' + esc(l.name) + '</b> ' + esc(l.amtText) + (l.prep ? ', ' + esc(l.prep) : '') + '</li>'; }).join('') + '</ul>' + (sv !== r[SERVES] ? '<p class="rk-mute sm">These amounts are for ' + sv + ' servings.</p>' : '') +
         '<h3>Steps</h3><ol class="rk-steps">' + r[STEPS].map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
         '<p class="rk-mute" id="rtime">' + (r[MIN] <= CLASS - 10 ? 'Food is ready by about minute ' + r[MIN] + ', which leaves ' + (CLASS - r[MIN]) + ' minutes to clean up.' : 'This takes about ' + r[MIN] + ' of the ' + CLASS + ' minutes in class. Do as much as you can before class, and wash up as you go.') + '</p>' +
         (r[JOBS] && r[JOBS].length ? '<h3>Student jobs</h3><ul class="rk-steps" id="rjobs">' + r[JOBS].map(function (j) { var c = j.indexOf(': '); return '<li><b>' + esc(j.slice(0, c)) + ':</b> ' + esc(j.slice(c + 2)) + '</li>'; }).join('') + '</ul>' : '') +
@@ -2896,9 +3045,10 @@ var DFORecipes = (function () {
         (r[FLAGS] & F_HALAL && hasMeat(r) ? '<p class="rk-changed" id="rhalal"><b>Halal:</b> the meat on this list is sold as halal. Check the box for the halal mark when it comes in, and keep it away from pork, including pans and knives.</p>' : '') +
         (cookTo(r) || ['Drink', 'Dessert', 'Bread'].indexOf(r[COURSE]) < 0 || /cook|boil|simmer|roast/i.test(r[AHEAD]) ? '<p class="rk-changed" id="rsafe"><b>Food safety:</b> keep hot food at 140°F or hotter and cold food at 41°F or colder. To save cooked food, or to cook ahead, spread it in shallow pans and cool it from 140°F to 70°F within 2 hours, then to 41°F within 4 more. Reheat to 165°F.' + (cookTo(r) ? ' <b>Cook to:</b> ' + cookTo(r) + '.' : '') + '</p>' : '') +
         '<p class="rk-mute sm" id="rsource">' + sourceLine(r) + '</p>' +
-        '</article><div class="rk-sticky"><p class="rk-mute rk-cost" id="rcost" style="margin:0 0 8px;text-align:center">' + costText(lines) + '</p>' +
-        (a ? '<div class="rk-added"><span>' + esc(a.text) + '</span><button type="button" data-undo1="1">Undo</button></div>' :
-          '<button type="button" class="rk-btn" id="raddall"' + (live.length ? '' : ' disabled') + '>Add ' + nItems + ' item' + (nItems === 1 ? '' : 's') + (nNotes ? ' and ' + nNotes + ' note' + (nNotes === 1 ? '' : 's') : '') + ' to My list</button>') +
+        '</div></article><div class="rk-sticky"><p class="rk-mute rk-cost" id="rcost" style="margin:0 0 8px;text-align:center">' + costText(lines) + '</p>' +
+        (a ? addedHTML(r, true) + (a.sv !== sv ? '<p class="rk-mute sm" style="margin:8px 0 0;text-align:center">To change the servings on your list, tap Undo and add it again.</p>' : '') : '') +
+        (a && (a.sv !== sv || !live.length) ? '' :
+          '<button type="button" class="rk-btn" id="raddall"' + (a ? ' style="margin-top:8px"' : '') + (live.length ? '' : ' disabled') + '>Add ' + (nItems || !nNotes ? many(nItems, 'item') + (nNotes ? ' and ' : '') : '') + (nNotes ? many(nNotes, 'note') : '') + (a ? ' more' : '') + ' to My list</button>') +
         '</div></div>';
     }
     function reCost() { var p = mount.querySelector('#rcost'); if (p && cur) p.innerHTML = costText(cur.lines); }
@@ -2959,24 +3109,33 @@ var DFORecipes = (function () {
     mount.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.id === 'rgo') { state.q = mount.querySelector('#rq').value; state.shown = PAGE; render(); return; }
-      if (b.id === 'rclear') { state = Object.assign(state, { q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, nonuts: false, shown: PAGE, more: false }); render(); return; }
+      if (b.id === 'rclear') { state = Object.assign(state, { q: '', cuisine: '', course: '', saved: false, halal: false, veg: false, quick: false, nonuts: false, shown: PAGE, more: false }); render(); return; }
       if (b.id === 'rmore') { state.shown += PAGE; render(); return; }
       if (b.dataset.cuisine != null) { state.cuisine = b.dataset.cuisine; state.shown = PAGE; if (STUDENT_CUISINES.indexOf(state.cuisine) >= 0 || !state.cuisine) state.more = false; render(); return; }
       if (b.dataset.more) { state.more = !state.more; render(); return; }
       if (b.dataset.flag) { state[b.dataset.flag] = !state[b.dataset.flag]; state.shown = PAGE; render(); return; }
       if (b.dataset.request) { reqMsg = ''; loadRequests(); go('request'); return; }
       if (b.id === 'rback') { if (state.view === 'request') readForm(); state.view = 'list'; cur = null; render(); var c = mount.querySelector('#rcount'); if (c) c.scrollIntoView({ block: 'start' }); return; }
+      if (b.dataset.heart) {
+        var hr = b.closest('.rk-card') ? byId(b.closest('.rk-card').dataset.id) : cur.r, on = !isSaved(hr);
+        opts.onSave(hr[ID], on); var tmp = document.createElement('div'); tmp.innerHTML = heart(hr); b.replaceWith(tmp.firstChild); return;
+      }
+      if (b.dataset.tab) { state.tab = b.dataset.tab; render(); mount.querySelector('#rt' + state.tab).focus(); return; }
       var card = b.closest('.rk-card');
       if (card) {
         var r = byId(card.dataset.id);
-        if (b.dataset.open) { state.open = r[ID]; state.oneServ = 0; cur = null; go('one'); return; }
+        if (b.dataset.open || b.dataset.pantry) {
+          state.open = r[ID]; state.oneServ = b.dataset.pantry ? added[r[ID]].sv : 0; state.tab = b.dataset.pantry ? 'order' : 'cook'; cur = null; go('one');
+          if (b.dataset.pantry) { var ph = mount.querySelector('#rpantry'); if (ph) ph.scrollIntoView({ block: 'start' }); }
+          return;
+        }
         if (b.dataset.quick) { var sv = servingsFor(r); addRecipe(r, plan(r, sv), sv); card.outerHTML = cardHTML(r); return; }
-        if (b.dataset.undo) { opts.onUndo(added[r[ID]].token); delete added[r[ID]]; card.outerHTML = cardHTML(r); return; }
+        if (b.dataset.undo) { undoRecipe(r); card.outerHTML = cardHTML(r); return; }
       }
       if (state.view !== 'one' || !cur) return;
       if (b.dataset.serv) { setServ((state.oneServ || servingsFor(cur.r)) + (+b.dataset.serv)); return; }
       if (b.id === 'raddall') { addRecipe(cur.r, cur.lines, cur.servings); render(); return; }
-      if (b.dataset.undo1) { opts.onUndo(added[cur.r[ID]].token); delete added[cur.r[ID]]; render(); return; }
+      if (b.dataset.undo1) { undoRecipe(cur.r); render(); return; }
       var l = lineOf(b);
       if (l && b.dataset.full) { l.asNote = false; l.shelf = false; l.on = true; render(); return; }
       if (l && b.dataset.step) {
@@ -2991,7 +3150,7 @@ var DFORecipes = (function () {
       if (t.id === 'rserv') { state.servings = parseInt(t.value, 10) || 0; saveServings(state.servings); render(); return; }
       if (t.id === 'rservings') { var v = parseInt(t.value, 10); if (v > 0) setServ(v); return; }
       var l = lineOf(t); if (!l) return;
-      if (t.dataset.on) { l.on = t.checked; render(); return; }
+      if (t.dataset.on) { l.on = t.checked; render(); var back = mount.querySelector('li[data-k="' + l.k + '"] [data-on]'); if (back) back.focus({ preventScroll: true }); return; }
       if (t.dataset.unit) { l.unit = t.value; reCost(); }
     });
     mount.addEventListener('input', function (e) {
@@ -3002,7 +3161,10 @@ var DFORecipes = (function () {
       if (e.key === 'Enter' && e.target.id === 'rq') { e.preventDefault(); state.q = e.target.value; state.shown = PAGE; render(); }
     });
 
-    return { load: load, isReady: function () { return ready; }, resetMatches: function () { resolved = {}; R.forEach(function (r) { delete r.info; }); if (ready && state.view === 'list' && document.activeElement !== mount.querySelector('#rq')) render(); }, openRequests: function () { loadRequests(); go('request'); } };
+    return { load: load, isReady: function () { return ready; },
+      refresh: function () { if (ready && state.view === 'list' && document.activeElement !== mount.querySelector('#rq')) render(); },
+      forgetAdded: function () { added = {}; cur = null; if (ready && state.view !== 'request') render(); }, // the list was sent, so the same recipe can go on the next one
+      resetMatches: function () { resolved = {}; R.forEach(function (r) { delete r.info; }); if (ready && state.view === 'list' && document.activeElement !== mount.querySelector('#rq')) render(); }, openRequests: function () { loadRequests(); go('request'); } };
   }
 
   return { Browser: Browser, amountText: A.amountText, goodStandIn: goodStandIn };
@@ -3037,6 +3199,7 @@ var DFORecipes = (function () {
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'
   };
 
+  function nm(it) { return OrderSearch.plainName(it); }
   function itemOf(l) { return l.sku ? BY_SKU[l.sku] : null; }
   function callName(n) { var p = String(n || '').trim().split(/\s+/); return /^(mr|mrs|ms|miss|mx|dr|chef|coach|prof)\.?$/i.test(p[0]) && p[1] ? p[0] + ' ' + p[1] : p[0]; }
   function teacherName() { if (PERSONAL) return ME; return $('who').value === OTHER ? $('whoOther').value.trim() : $('who').value; }
@@ -3103,6 +3266,7 @@ var DFORecipes = (function () {
   function start(b) {
     $('loading').hidden = true;
     PERSONAL = !!b.personal; if (PERSONAL) ME = b.teacher.name;
+    if (PERSONAL) loadSync();
     if (b.window) $('winName').textContent = b.window.name;
     if (b.state !== 'open' && !PERSONAL) {
       $('closedBox').hidden = false;
@@ -3115,7 +3279,7 @@ var DFORecipes = (function () {
     $('v-open').hidden = false;
     if (PERSONAL) { $('whoChange').hidden = true; applyWindows(b, false, true); }
     else { showWindow(b.window); pickName(b); }
-    renderWho(); renderDraft(); loadSent();
+    renderWho(); renderDraft(); loadSent(); if (PERSONAL) pullList();
     appStart();
     if (idle() && !viewPicked) showView('recipes');
   }
@@ -3153,20 +3317,99 @@ var DFORecipes = (function () {
         back = back.concat(D.store.get(k, [])); localStorage.removeItem(k);
       });
     } catch (e) { return 0; }
-    if (back.length) D.store.set('dfo.draft.' + CODE, D.store.get('dfo.draft.' + CODE, []).concat(back));
+    if (back.length) { D.store.set('dfo.draft.' + CODE, D.store.get('dfo.draft.' + CODE, []).concat(back)); if (draftKey === 'dfo.draft.' + CODE) draft = D.store.get(draftKey, []); touch(); }
     return back.length;
   }
   /** Each order has its own list. A list made before an order was open (or chosen) moves into it. */
   function useWindow(reload) {
     if (WIN) D.store.set('dfo.win.' + CODE, WIN);
+    readDraft();
+    sentRows = []; sentCount = 0; sentMsg = ''; $('sentBanner').hidden = true; $('sentBox').hidden = true; $('doneBox').hidden = true; D.say($('mineMsg'), '');
+    renderDraft(); if (reload) loadSent();
+  }
+  function readDraft() {
     var loose = 'dfo.draft.' + CODE;
     draftKey = 'dfo.draft.' + api(); draft = D.store.get(draftKey, []);
     if (draftKey !== loose) {
       var early = D.store.get(loose, []);
-      if (early.length) { draft = draft.concat(early); D.store.set(draftKey, draft); D.store.set(loose, []); }
+      if (early.length) { draft = draft.concat(early); D.store.set(draftKey, draft); D.store.set(loose, []); touch(); }
     }
-    sentRows = []; sentCount = 0; sentMsg = ''; $('sentBanner').hidden = true; $('sentBox').hidden = true; $('doneBox').hidden = true; D.say($('mineMsg'), '');
-    renderDraft(); if (reload) loadSent();
+  }
+
+  // ---------- the list stays with the teacher's link, so it can be finished on another phone or computer ----------
+  // SY: what this phone last agreed on with the server. gone = ids of items taken off or sent, so an older copy can't bring them back.
+  var SY = null, syTurn = 0, syBusy = false, syTimer = 0, syKey = 'dfo.sync.' + CODE;
+  function allLists() {
+    var pre = 'dfo.draft.' + CODE, o = {};
+    try { Object.keys(localStorage).forEach(function (k) { if (k === pre || k.indexOf(pre + '.') === 0) o[k.slice(pre.length + 1)] = D.store.get(k, []); }); } catch (e) { /* no storage here */ }
+    o[draftKey.slice(pre.length + 1)] = draft; return o;
+  }
+  function idsIn(o) { var out = []; Object.keys(o).forEach(function (k) { o[k].forEach(function (l) { out.push(l.id); }); }); return out; }
+  function loadSync() {
+    if (SY) return; SY = D.store.get(syKey, null);
+    if (!SY) { var ids = idsIn(allLists()); SY = { rev: 0, dirty: ids.length > 0, known: ids, gone: [], fav: D.store.get('dfo.savedRecipes', {}) }; }
+  }
+  /** Something on this phone changed. */
+  function touch() {
+    if (!PERSONAL || !SY) return;
+    var ids = idsIn(allLists());
+    SY.gone = SY.gone.concat(SY.known.filter(function (id) { return ids.indexOf(id) < 0; })).filter(function (id) { return ids.indexOf(id) < 0; }).slice(-400);
+    SY.known = ids; SY.dirty = true; syTurn++; D.store.set(syKey, SY);
+    clearTimeout(syTimer); syTimer = setTimeout(pushList, 2500);
+  }
+  function cleanLine(l) {
+    if (!l || typeof l !== 'object') return null;
+    var id = String(l.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 40), q = Number(l.qty); if (!id) return null;
+    var o = { id: id, sku: String(l.sku || '').replace(/[^A-Za-z0-9]/g, ''), custom: String(l.custom || '').slice(0, 200), qty: q > 0 ? q : 1, unit: l.unit === 'piece' ? 'piece' : 'case', note: String(l.note || '').slice(0, 900), said: String(l.said || '').slice(0, 160) };
+    if (l.recipe) o.recipe = 1; if (l.quick) o.quick = 1;
+    if (Array.isArray(l.rx)) o.rx = l.rx.slice(0, 30).map(function (r) { return { id: String(r.id || ''), t: String(r.t || '').slice(0, 200), x: Number(r.x) || 0 }; });
+    return o;
+  }
+  function packLists() {
+    var o = allLists(); Object.keys(o).forEach(function (k) { o[k] = o[k].map(cleanLine).filter(Boolean); if (!o[k].length) delete o[k]; });
+    return JSON.stringify({ lists: o, gone: SY.gone, fav: SY.fav });
+  }
+  /** Joins the saved copy with what is on this phone. */
+  function joinLists(rev, text) {
+    var s; try { s = JSON.parse(text); } catch (e) { s = null; }
+    s = s && typeof s === 'object' ? s : {};
+    var mine = SY.dirty ? allLists() : {}, mineIds = idsIn(mine), theirs = s.lists || {}, out = {}, keys = Object.keys(allLists());
+    SY.gone = (Array.isArray(s.gone) ? s.gone.map(String) : []).concat(SY.gone).filter(function (id, i, a) { return a.indexOf(id) === i && mineIds.indexOf(id) < 0; }).slice(-400);
+    Object.keys(theirs).forEach(function (k) { if (/^[A-Za-z0-9_-]*$/.test(k) && Array.isArray(theirs[k])) out[k] = theirs[k].map(cleanLine).filter(function (l) { return l && SY.gone.indexOf(l.id) < 0 && mineIds.indexOf(l.id) < 0; }); });
+    Object.keys(mine).forEach(function (k) { out[k] = mine[k].concat(out[k] || []); });
+    keys.concat(Object.keys(out)).forEach(function (k) { D.store.set('dfo.draft.' + CODE + (k ? '.' + k : ''), out[k] || []); });
+    SY.fav = Object.assign({}, s.fav || {}, SY.dirty ? SY.fav : {}); SY.rev = rev;
+    draft = D.store.get(draftKey, out[draftKey.slice(('dfo.draft.' + CODE).length + 1)] || []); SY.known = idsIn(allLists()); D.store.set(syKey, SY);
+    if (checkedAt) rescue(WINS.map(function (w) { return w.id; }));
+    readDraft(); renderDraft(); recipes.refresh();
+  }
+  function pullList() {
+    if (!PERSONAL || syBusy) return;
+    var f = document.activeElement; if (f && $('draft').contains(f) && f.tagName === 'INPUT') { setTimeout(pullList, 5000); return; } // don't redraw under their fingers
+    D.run('myList', CODE, SY.rev).then(function (r) {
+      if (!r || syBusy) return;
+      if (!r.same && r.data) joinLists(r.rev, r.data);
+      else if (!r.same) { SY.rev = r.rev; if (idsIn(allLists()).length) SY.dirty = true; }
+      if (SY.dirty) pushList();
+    }).catch(function () { /* no signal: this phone still has the list */ });
+  }
+  function pushList(tries) {
+    if (!PERSONAL || !SY || !SY.dirty) return;
+    clearTimeout(syTimer); if (syBusy) { syTimer = setTimeout(pushList, 1500); return; }
+    syBusy = true; var turn = syTurn;
+    D.run('saveMyList', CODE, SY.rev, packLists()).then(function (r) {
+      syBusy = false;
+      if (r.behind) { joinLists(r.rev, r.data); if ((tries || 0) < 4) pushList((tries || 0) + 1); return; }
+      SY.rev = r.rev; if (turn === syTurn) SY.dirty = false; else syTimer = setTimeout(pushList, 1500);
+      D.store.set(syKey, SY);
+    }, function () { syBusy = false; /* stays marked as changed, and goes next time */ });
+  }
+  addEventListener('online', function () { pushList(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pushList(); else pullList(); });
+  function savedRecipes() { return PERSONAL && SY ? SY.fav : D.store.get('dfo.savedRecipes', {}); }
+  function saveRecipe(id, on) {
+    if (PERSONAL && SY) { SY.fav[id] = on ? 1 : 0; touch(); return; }
+    var f = savedRecipes(); f[id] = on ? 1 : 0; D.store.set('dfo.savedRecipes', f);
   }
   function renderWins() {
     showWindow(curWin());
@@ -3175,7 +3418,7 @@ var DFORecipes = (function () {
       return '<button type="button" data-win="' + esc(w.id) + '" aria-pressed="' + (w.id === WIN) + '">' + esc(w.name) + '<small>Send by ' + esc(w.closes) + '</small></button>';
     }).join('');
     $('idleNote').hidden = !idle();
-    $('idleText').textContent = (NEXT ? NEXT.name + ' opens ' + NEXT.opens + '.' : 'No order is open for you right now.') + ' Pick recipes and build your list now. It stays on this phone, ready to send when ordering opens.';
+    $('idleText').textContent = (NEXT ? NEXT.name + ' opens ' + NEXT.opens + '.' : 'No order is open for you right now.') + ' Pick recipes and build your list now. It stays with your link, on any phone or computer, ready to send when ordering opens.';
     renderSend();
   }
   function renderSend() {
@@ -3211,12 +3454,23 @@ var DFORecipes = (function () {
     else if (saved) { $('who').value = OTHER; $('whoOther').value = saved; }
   }
 
+  // ---------- light or dark screen ----------
+  function showTheme() {
+    var light = document.documentElement.classList.contains('light');
+    $('themeBtn').setAttribute('aria-label', light ? 'Use the dark screen' : 'Use a light screen'); $('themeBtn').title = light ? 'Dark screen' : 'Light screen';
+    $('themeBtn').innerHTML = light ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = light ? '#ffffff' : '#000000';
+  }
+  $('themeBtn').addEventListener('click', function () { D.store.set('dfo.theme', document.documentElement.classList.toggle('light') ? 'light' : 'dark'); showTheme(); });
+  showTheme();
+
   // ---------- name ----------
   function renderWho() {
     var n = teacherName();
     $('whoOther').hidden = $('who').value !== OTHER;
     var show = !!n && document.activeElement !== $('whoOther');
-    $('whoPick').hidden = show; $('whoShow').hidden = !show;
+    $('whoPick').hidden = show; $('whoShow').hidden = !show; $('whoCard').classList.toggle('mini', show);
     if (show) { $('whoName').textContent = n; $('whoInit').textContent = n.charAt(0).toUpperCase(); }
   }
   $('who').addEventListener('change', function () {
@@ -3226,20 +3480,53 @@ var DFORecipes = (function () {
   $('whoOther').addEventListener('change', function () { D.store.set('dfo.name', $('whoOther').value.trim()); renderWho(); loadSent(); });
   $('whoOther').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); this.blur(); } });
   $('whoOther').addEventListener('blur', function () { setTimeout(renderWho, 0); });
-  $('whoChange').addEventListener('click', function () { $('whoPick').hidden = false; $('whoShow').hidden = true; $('who').focus(); });
+  $('whoChange').addEventListener('click', function () { $('whoCard').classList.remove('mini'); $('whoPick').hidden = false; $('whoShow').hidden = true; $('who').focus(); });
 
   // ---------- ask ----------
   // computers have their own way to talk; iPhones and iPads may need Dictation turned on (iPads say they are Macs, but they have touch)
   if (/Windows/.test(navigator.userAgent)) $('talkTip').textContent = 'To talk: click the box, then press the Windows key and H together.';
   else if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document)) $('talkTip').textContent += ' No microphone on your keyboard? Open Settings, tap General, tap Keyboard, and turn on Dictation.';
   else if (/Macintosh/.test(navigator.userAgent)) $('talkTip').textContent = 'To talk: click the box, then press the Globe (fn) key twice.';
-  function grow() { var q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(240, Math.max(104, q.scrollHeight + 4)) + 'px'; $('clearq').hidden = !q.value; }
+  function grow() { var q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(240, Math.max(80, q.scrollHeight + 4)) + 'px'; $('clearq').hidden = !q.value; }
   $('q').addEventListener('input', grow);
+  // as they type: up to 4 items for the words being written now. Tapping one puts its name in the box and remembers exactly which item it was.
+  var pins = {}, sgT = 0, sgNow = null;
+  var AMT = /^\s*(?:(?:\d+(?:[.\/]\d+)?|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|half)\s*(?:(?:cases?|cs|pieces?|pcs?|each|bags?|box(?:es)?|packs?|bottles?|cans?|jars?|gallons?|gal|quarts?|qts?|dozen|lbs?|pounds?|oz|ounces?)\b\.?)?\s*(?:of\s+)?)/i;
+  function suggestNow() {
+    var q = $('q'), at = q.selectionEnd, t = q.value, from = Math.max(t.lastIndexOf(',', at - 1), t.lastIndexOf('\n', at - 1)) + 1, part = t.slice(from, at);
+    var amt = (part.match(AMT) || [''])[0], words = part.slice(amt.length);
+    var list = IX && document.activeElement === q && (at === t.length || /[,\n]/.test(t[at])) && !pins[words.trim().toLowerCase()] && words.trim().length >= 2 ? OrderSearch.suggest(IX, words, { limit: 4, halal: $('halalFirst').checked }) : [];
+    sgNow = list.length ? { from: from, to: at, amt: amt.trim(), list: list } : null; $('sugg').hidden = !list.length;
+    $('sugg').innerHTML = list.map(function (o, k) { return '<button type="button" data-sg="' + k + '"><span>' + esc(nm(o.item)) + '<small>' + esc(pack(o.item)) + (o.known ? ' · ✓ your school orders this' : '') + '</small></span>' + ICON.plus + '</button>'; }).join('');
+  }
+  function noSuggest() { clearTimeout(sgT); sgNow = null; $('sugg').hidden = true; $('sugg').innerHTML = ''; }
+  $('q').addEventListener('input', function () { clearTimeout(sgT); sgT = setTimeout(suggestNow, 120); });
+  $('q').addEventListener('blur', function () { setTimeout(function () { if (!$('sugg').contains(document.activeElement)) noSuggest(); }, 200); });
+  $('sugg').addEventListener('pointerdown', function (e) { e.preventDefault(); }); // the keyboard stays up
+  $('sugg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sg]'); if (!b || !sgNow) return;
+    var q = $('q'), s = sgNow, it = s.list[+b.dataset.sg].item, name = nm(it).replace(/,/g, ''), lead = s.from && q.value[s.from - 1] === ',' ? ' ' : '', put = lead + (s.amt ? s.amt + ' ' : '') + name, after = q.value.slice(s.to);
+    pins[name.toLowerCase()] = it; if (!after) put += ', ';
+    q.value = q.value.slice(0, s.from) + put + after; q.focus(); q.setSelectionRange(s.from + put.length, s.from + put.length); noSuggest(); grow();
+  });
+  /** Parts of the text that name a tapped suggestion become that exact item. Returns what is left to search for. */
+  function takePinned(text, out) {
+    var keys = Object.keys(pins).sort(function (a, b) { return b.length - a.length; }); if (!keys.length) return text;
+    return text.split(/([,\n]+)/).map(function (part) {
+      var low = part.trim().toLowerCase(), k = keys.filter(function (n) { return low === n || low.slice(-n.length - 1) === ' ' + n; })[0]; if (!k) return part;
+      var lead = part.trim().slice(0, low.length - k.length).trim(), am = lead && (lead.match(AMT) || [''])[0]; if (lead && am.trim() !== lead) return part;
+      var it = pins[k], p = lead ? OrderSearch.parseRequest(lead + ' rice') : { qty: 1 }, lb = lead.match(/(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/i), one = OrderSearch.howMuch(it, 1, 'case').lb, sc = IX.school && IX.school.get && IX.school.get(it.i);
+      var more = OrderSearch.search(IX, k.replace(/\S*\d\S*/g, ' '), { storage: 'Any', limit: 5, teacher: teacherName() }).filter(function (m) { return m.item.sku !== it.sku; });
+      out.push({ text: part.trim(), query: k, qty: lb && one ? Math.max(1, Math.ceil(lb[1] / one - 0.03)) : lb ? 1 : p.qty || 1, qtySaid: !!lead, unit: p.unit === 'piece' && !lb ? 'piece' : 'case', storageUsed: 'Any', notes: lb ? [lead] : [], pinned: 1,
+        results: [{ item: it, sure: true, score: 1, school: sc || undefined }].concat(more) });
+      return '';
+    }).join('');
+  }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(grow);
   addEventListener('resize', grow);
   function runFind() {
     var t = $('q').value.trim(); if (!t) { $('q').focus(); return; }
-    $('q').blur();
+    $('q').blur(); noSuggest();
     find(t);
   }
   $('go').addEventListener('click', runFind);
@@ -3247,7 +3534,7 @@ var DFORecipes = (function () {
   var cleared = null;
   $('clearq').addEventListener('click', function () {
     cleared = { text: $('q').value, reqs: reqs };
-    $('q').value = ''; grow(); $('results').innerHTML = ''; reqs = []; $('q').focus();
+    $('q').value = ''; grow(); $('results').innerHTML = ''; reqs = []; syncBest(); noSuggest(); $('q').focus();
     $('findStatus').innerHTML = 'Cleared. <button type="button" class="link" id="undoClear">Undo</button>';
   });
   $('findStatus').addEventListener('click', function (e) {
@@ -3262,12 +3549,15 @@ var DFORecipes = (function () {
   // ---------- result cards ----------
   var reqs = [], timesN = 0;
   function find(text) {
-    var found = OrderSearch.find(IX, text, { storage: 'Any', teacher: teacherName() });
+    var pinned = [], rest = takePinned(text, pinned), raw = /[a-z0-9]/i.test(rest) ? OrderSearch.find(IX, rest, { storage: 'Any', teacher: teacherName() }) : [];
+    var found = pinned.concat(raw); found.skipped = raw.skipped; found.times = raw.times;
     var again = found.filter(function (r) { return r.repeat && !r.query.replace(/\b(order|stuff|things?|items?)\b/g, '').trim(); });
     if (again.length && last && last.length) { found = found.filter(function (r) { return again.indexOf(r) < 0; }); openLast(); }
     reqs = found.map(function (r) {
-      var b = r.results[0];
-      return { id: D.uid(), text: r.text, query: r.query, context: r.context, qty: r.qty, qtySaid: r.qtySaid, unit: r.unit === 'piece' ? 'piece' : 'case', storage: r.storageUsed,
+      var base = r.results, h = halalSort(r, base), b = h.results[0]; r.results = h.results;
+      var lbs = r.pinned || r.unit === 'piece' || r.pieceGuess ? 0 : (r.notes || []).map(poundsIn).filter(Boolean)[0] || 0;
+      if (lbs && b) r.qty = qtyFor({ lbs: lbs, qty: r.qty }, b.item);
+      return { lbs: lbs, base: base, halal: h.state, pinned: r.pinned, storageSaid: r.storage, id: D.uid(), text: r.text, query: r.query, context: r.context, qty: r.qty, qtySaid: r.qtySaid, unit: r.unit === 'piece' ? 'piece' : 'case', storage: r.storageUsed,
         results: r.results, notes: r.notes, asked: r.asked, repeat: r.repeat, desk: r.desk, sizeAsk: r.sizeAsk, pieceGuess: r.pieceGuess, added: null, all: false, open: !b || (!b.sure && !b.vague) };
     });
     render();
@@ -3277,13 +3567,21 @@ var DFORecipes = (function () {
     if (found.times && reqs.length) { timesN = found.times;
       $('findStatus').insertAdjacentHTML('beforeend', '<br>Your list says <b>times ' + timesN + '</b>. <button type="button" class="link" id="timesGo">Multiply every amount by ' + timesN + '</button>'); }
     var first = $('results').firstElementChild;
-    if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'start' }); var h3 = first.querySelector('h3'); if (h3) h3.focus({ preventScroll: true }); }
+    if (first) { ($('bestBar').hidden ? first : $('bestBar')).scrollIntoView({ behavior: 'smooth', block: 'start' }); var h3 = first.querySelector('h3'); if (h3) h3.focus({ preventScroll: true }); }
   }
+  /** Halal first (on unless the teacher turns it off): the same cut, labeled halal, goes ahead of the rest. */
+  function halalSort(r, base) { return $('halalFirst').checked && !r.pinned ? OrderSearch.halalFirst(IX, r.query, base, { storage: 'Any', context: r.context, teacher: teacherName() }) : { results: base, state: '' }; }
+  $('halalFirst').checked = D.store.get('dfo.halal', true);
+  $('halalFirst').addEventListener('change', function () {
+    D.store.set('dfo.halal', this.checked);
+    reqs.forEach(function (r) { if (r.added) return; var h = halalSort(r, r.base); r.results = h.results; r.halal = h.state; r.all = false; if (r.lbs && r.results[0]) r.qty = qtyFor(r, r.results[0].item); });
+    if (reqs.length) render();
+  });
   function rerun(r) {
     var so = { storage: r.storage, limit: 5, context: r.context, teacher: teacherName() };
     var res = OrderSearch.search(IX, r.query, so);
     if (!res.length && r.storage !== 'Any') { so.storage = 'Any'; res = OrderSearch.search(IX, r.query, so); }
-    r.results = res; r.all = false; r.open = !res.length || !res[0].sure;
+    r.pinned = 0; r.base = res; var h = halalSort(r, res); res = r.results = h.results; r.halal = h.state; r.all = false; if (r.lbs && res[0]) r.qty = qtyFor(r, res[0].item); r.open = !res.length || !res[0].sure;
   }
   // how much actually comes: "= 20 lb a case", in amber when it's a lot
   function caseAmt(it) {
@@ -3293,7 +3591,11 @@ var DFORecipes = (function () {
   }
   function priceHTML(it) {
     var c = OrderSearch.costOf(it, 1, 'case'); if (!c) return '<span class="price none">No price yet</span>';
-    return '<span class="price">' + esc(c.per === 'PAID' ? c.rate : c.per && c.total ? (c.about ? 'about ' : '') + OrderSearch.money(c.total) + ' a case (' + c.rate + ')' : c.rate) + '</span>';
+    return '<span class="price">' + esc(c.per === 'PAID' ? c.rate : c.per && c.total ? (c.about ? 'about ' : '') + OrderSearch.money(c.total) + ' a case (' + rateOf(it, c) + ')' : c.rate) + '</span>';
+  }
+  function rateOf(it, c) { // Driscoll's weighs cream and milk; cooks buy them by the quart
+    var h = c.per === 'LB' && c.total && /\b(cream|milk|half|juice|oil|buttermilk)\b/i.test(it.desc) && !/\b(ice|cheese|sour|bf|chkn|pork|soup|sauce)\b/i.test(it.desc) ? OrderSearch.howMuch(it, 1, 'case') : null;
+    return h && h.u === 'gal' ? OrderSearch.money(c.total / (h.n * 4)) + ' a quart' : c.rate;
   }
   function lineCost(it, qty, unit) {
     var c = it && OrderSearch.costOf(it, qty, unit); if (!c) return '<span data-cost="1"></span>';
@@ -3313,13 +3615,19 @@ var DFORecipes = (function () {
     if (!it) return ''; var h = OrderSearch.howMuch(it, qty, unit); if (!h.text) return '';
     return '<span class="amt' + (h.big ? ' big' : '') + '" data-amt="1">= ' + esc(h.text) + '</span>';
   }
+  /** "10 lbs onions" is 2 of the 5 lb bags but 1 of the 40 lb ones, so a weight is worked out for each choice until the teacher sets the amount. */
+  function qtyFor(r, it) {
+    var one = r.lbs && r.unit !== 'piece' ? OrderSearch.howMuch(it, 1, 'case').lb : 0;
+    return one ? Math.max(1, Math.ceil(r.lbs / one - 0.03)) : r.qty;
+  }
+  function poundsIn(t) { var m = String(t || '').match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?|#)(?![a-z])/i), two = String(t || '').match(/\d+(?:\.\d+)?/g); return m && two.length === 1 ? Number(m[1]) : 0; }
   function canPiece(r) { return r.results.some(function (m) { return m.item.count > 1; }); }
   function unitFor(r, it) { return r.unit === 'piece' && it.count > 1 ? 'piece' : 'case'; }
   function addLabel(r, it) {
-    var u = unitFor(r, it), c = OrderSearch.costOf(it, r.qty, u);
-    return 'Add ' + D.fmtQty(r.qty) + ' ' + D.unitWord(u, r.qty, it) + (c && c.total ? ' · ' + (c.about ? '≈' : '') + OrderSearch.money(c.total) : '');
+    var u = unitFor(r, it), q = qtyFor(r, it), c = OrderSearch.costOf(it, q, u);
+    return 'Add ' + D.fmtQty(q) + ' ' + D.unitWord(u, q, it) + (c && c.total ? ' · ' + (c.about ? '≈' : '') + OrderSearch.money(c.total) : '');
   }
-  function altLabel(r, it) { var c = OrderSearch.costOf(it, r.qty, unitFor(r, it)); return 'Add' + (c && c.total ? ' · ' + (c.about ? '≈' : '') + OrderSearch.money(c.total) : ''); }
+  function altLabel(r, it) { var q = qtyFor(r, it); return 'Add ' + D.fmtQty(q) + ' ' + D.unitWord(unitFor(r, it), q, it); }
   // a second look before something big goes on the list: "2 cases is 720 eggs, about $82.80"
   function bigCheck(it, qty, unit) {
     var c = OrderSearch.costOf(it, qty, unit), h = OrderSearch.howMuch(it, qty, unit);
@@ -3339,9 +3647,9 @@ var DFORecipes = (function () {
   }
   function matchHTML(r, m, k, sure) {
     var it = m.item, top = k === 0 && sure;
-    return '<li class="' + (top ? 'best' : '') + '"><div class="tapinfo" data-detail="' + k + '" role="button" tabindex="0" aria-label="Details: ' + esc(it.name) + '">' + photoHTML(it, 'ph') + '<div class="info">' + (top ? '<span class="pill">★ Best match</span>' : '') + '<div class="nm">' + esc(it.name) + ' <span class="more-i" aria-hidden="true">›</span></div>' +
+    return '<li class="' + (top ? 'best' : '') + '"><div class="tapinfo" data-detail="' + k + '" role="button" tabindex="0" aria-label="Details: ' + esc(nm(it)) + '">' + photoHTML(it, 'ph') + '<div class="info">' + (top ? '<span class="pill">★ Best match</span>' : '') + '<div class="nm">' + esc(nm(it)) + ' <span class="more-i" aria-hidden="true">›</span></div>' +
       '<div class="mt">' + badge(it.storage) + '<span>' + esc(pack(it)) + '</span>' + caseAmt(it) + priceHTML(it) + (it.brand ? '<span>' + esc(it.brand) + '</span>' : '') + diets(it) + (m.school ? (m.school.off ? '<span class="offlist">Not on this month\'s list. The order desk will confirm.</span>' : '<span class="known">✓ Your school orders this</span>') : '') + '</div></div></div>' +
-      '<button type="button" class="add' + (top ? '' : ' alt') + '" data-add="' + k + '" aria-label="' + esc(addLabel(r, it) + ': ' + it.name) + '">' + ICON.plus + esc(top ? addLabel(r, it) : altLabel(r, it)) + '</button></li>';
+      '<button type="button" class="add' + (top ? '' : ' alt') + '" data-add="' + k + '" aria-label="' + esc(addLabel(r, it) + ': ' + nm(it)) + '">' + ICON.plus + esc(top ? addLabel(r, it) : altLabel(r, it)) + '</button></li>';
   }
   function cardHTML(r) {
     if (r.added) {
@@ -3351,7 +3659,7 @@ var DFORecipes = (function () {
         '<button type="button" class="link" data-undo="1">Undo</button></article>';
     }
     var best = r.results[0], sure = !!(best && best.sure), vague = !!(best && !sure && best.vague), weak = !!(best && !sure && !vague);
-    var show = r.all ? r.results.length : onTopic(r.results);
+    var near = onTopic(r.results), show = r.all ? r.results.length : sure && !r.sizeAsk ? 1 : near;
     var list = r.results.slice(0, show);
     var head = '<div class="req-h"><h3 tabindex="-1"><small>You asked for</small>' + esc(r.text) + '</h3>' +
       (r.results.length ? '<div class="opts">' + stepHTML(r.qty) + (canPiece(r) ? unitHTML(r.unit) : '<span class="unitlbl">' + D.unitWord('case', r.qty, best && best.item) + '</span>') + '</div>' : '') + '</div>';
@@ -3360,6 +3668,7 @@ var DFORecipes = (function () {
     var hint = '';
     if (r.sizeAsk && r.results.length) hint += '<p class="tip">These come in ' + esc(r.sizeAsk.join(' and ')) + ' bags. Pick the size you mean.</p>';
     if (r.pieceGuess && best && r.unit === 'piece') { var hp = OrderSearch.howMuch(best.item, 1, 'piece'); hint += '<p class="tip">We read \u201c' + esc(D.fmtQty(r.qty)) + '\u201d as ' + esc(D.fmtQty(r.qty)) + ' ' + (r.qty === 1 ? 'piece' : 'pieces') + (hp.text ? ' (' + esc(hp.text) + ' each)' : '') + ', not ' + esc(D.fmtQty(r.qty)) + ' full cases. Tap Case if you meant cases.</p>'; }
+    if (r.halal === 'none') hint += '<p class="tip">Nothing like this is labeled halal on the Driscoll\'s list.</p>';
     var body = (r.instead ? '<p class="tip">' + esc(r.instead) + '</p>' + (r.results.length ? askDesk : '') : '') + tell + hint;
     if (!r.results.length && r.desk && !r.repeat) body += '<p class="tip">That isn\'t an item we can look up. Type the items you need, or tap below and the order desk will read it as a note.</p>' + askDesk;
     else if (!r.results.length) body += (r.repeat ? '<p class="tip">' : '<p class="warn">') + (r.repeat ? 'No earlier order from you is saved here yet, so there\'s no \u201clast time\u201d to copy. Type what you need, or tap below and the order desk will repeat your usual order.' : r.dietMiss ? 'Nothing in the Driscoll\'s list is labeled ' + r.dietMiss + '. Ask the order desk: they can check labels and find one.' : r.category ? 'That\'s a whole group of things. Type the items you need, like: romaine, tomatoes, 2 cases onions. Or ask the order desk to choose.' : 'We can\'t find this in the Driscoll\'s list. Try other words, or ask the order desk.') + '</p>' + askDesk;
@@ -3367,7 +3676,7 @@ var DFORecipes = (function () {
     else if (vague) body += '<p class="tip">Which kind? Pick the one you want.</p>';
     if (list.length) body += '<ol class="matches">' + list.map(function (m, k) { return matchHTML(r, m, k, sure); }).join('') + '</ol>';
     var more = r.results.length ? '<div class="more">' +
-      (!r.all && r.results.length > show ? '<button type="button" class="link" data-all="1">' + 'Show ' + (r.results.length - show) + ' more' + '</button>' : '<span></span>') +
+      (!r.all && r.results.length > show ? '<button type="button" class="link" data-all="1">' + (show === 1 && sure ? 'See ' + (r.results.length - 1) + ' other choice' + (r.results.length === 2 ? '' : 's') : 'Show ' + (r.results.length - show) + ' more') + '</button>' : '<span></span>') +
       (!r.open ? '<button type="button" class="link" data-open="1">Not what you need?</button>' : '') + '</div>' : '';
     var again = r.open ? '<div class="again"><div class="row"><input type="text" class="field" value="' + esc(r.query) + '" data-again="1" aria-label="Try other words" placeholder="Try other words" enterkeyhint="search">' +
       '<button type="button" class="btn sm" data-search="1">Search</button></div>' + (r.results.length && !weak ? askDesk : '') + '</div>' : '';
@@ -3417,8 +3726,8 @@ var DFORecipes = (function () {
   function orderLines() {
     return sentRows.map(function (l) {
       var it = l.sku ? BY_SKU[String(l.sku).replace(/^0+/, '')] || BY_SKU[l.sku] : null, unit = /piece/i.test(l.unit) ? 'piece' : 'case';
-      var nm = it ? it.name : String(l.desc || '').replace(/^NOTE:\s*/, '');
-      return { qty: it ? D.fmtQty(l.qty) + ' ' + D.unitWord(unit, l.qty, it) : 'Request', name: nm, sku: it ? String(it.sku).replace(/^0+/, '') : '', note: l.note || '' };
+      var name = it ? nm(it) : String(l.desc || '').replace(/^NOTE:\s*/, '');
+      return { qty: it ? D.fmtQty(l.qty) + ' ' + D.unitWord(unit, l.qty, it) : 'Request', name: name, sku: it ? String(it.sku).replace(/^0+/, '') : '', note: l.note || '' };
     });
   }
   function orderHead() { return { title: 'Bronxdale Culinary Academy · ' + ($('winName').textContent || 'Order'), who: teacherName() + ' · ' + sentRows.length + (sentRows.length === 1 ? ' item' : ' items') + ' sent to the order desk' }; }
@@ -3538,7 +3847,7 @@ var DFORecipes = (function () {
     var whole = it.count === 1 ? 'One pack' : 'One case';
     row(whole, esc(it.count > 1 ? it.count + ' × ' + it.size.toLowerCase() + (cs.text ? ' = ' + cs.text : '') : (cs.text || pack(it))));
     if (pc && pc.text) row('One piece', esc(pc.text));
-    if (c && c.total) row('Price', '<b>' + esc((c.about ? 'about ' : '') + OrderSearch.money(c.total)) + '</b> ' + (it.count === 1 ? 'a pack' : 'a case') + (c.per === 'LB' ? ' <small>(' + esc(c.rate) + ', weighed)</small>' : ''));
+    if (c && c.total) row('Price', '<b>' + esc((c.about ? 'about ' : '') + OrderSearch.money(c.total)) + '</b> ' + (it.count === 1 ? 'a pack' : 'a case') + (c.per === 'LB' ? ' <small>(' + esc(rateOf(it, c)) + ', weighed)</small>' : ''));
     else if (c) row('Price', esc(c.rate)); else row('Price', 'No price yet. The order desk will check.');
     if (cp && cp.total) row('Each piece', esc('about ' + OrderSearch.money(cp.total)));
     if (c && c.total && cs.lb && c.per !== 'LB') row('Per pound', esc('about ' + OrderSearch.money(c.total / cs.lb)));
@@ -3552,7 +3861,7 @@ var DFORecipes = (function () {
     if (m.school) row('Your school', m.school.off ? 'Ordered before, but it isn\'t on this month\'s list. The order desk will confirm.' : esc('Ordered ' + (m.school.n === 1 ? 'once' : m.school.n + ' times') + (m.school.last ? ', last on ' + niceDate(m.school.last) : '')) + '.');
     if (priceDate && c && c.total) rows.push('<p class="fine">Driscoll\'s prices from ' + esc(priceDate) + '. The bill can differ.</p>');
     var big = it.photo && it.photo.length > 10 ? '<img class="bigph" src="https://lh3.googleusercontent.com/d/' + encodeURIComponent(it.photo) + '=w600" data-f="https://drive.google.com/thumbnail?id=' + encodeURIComponent(it.photo) + '&amp;sz=w600" alt="" onerror="phErr(this)">' : '';
-    $('itemBody').innerHTML = big + '<h3 id="itemH">' + esc(it.name) + '</h3>' + (m.school && !m.school.off ? '<span class="known">✓ Your school orders this</span>' : '') + '<dl class="facts">' + rows.join('') + '</dl>';
+    $('itemBody').innerHTML = big + '<h3 id="itemH">' + esc(nm(it)) + '</h3>' + (m.school && !m.school.off ? '<span class="known">✓ Your school orders this</span>' : '') + '<dl class="facts">' + rows.join('') + '</dl>';
     $('itemAdd').innerHTML = ICON.plus + esc(addLabel(r, it));
     $('itemDlg').hidden = false; $('itemClose').focus();
   }
@@ -3581,7 +3890,56 @@ var DFORecipes = (function () {
     $('findStatus').textContent = 'Added ' + list.length + (list.length === 1 ? ' request' : ' requests') + ' for the order desk to your list.';
     $('findStatus').focus && $('findStatus').setAttribute('tabindex', '-1'); $('findStatus').focus();
   });
+  // one tap for everything we are sure of. Big amounts, guesses, and items already on the list still get their own look.
+  var bestDone = null;
+  function easy(r) {
+    var b = r.results[0]; if (r.added || !b || !b.sure || r.sizeAsk || r.pieceGuess || (b.school && b.school.off)) return false;
+    var u = unitFor(r, b.item), c = OrderSearch.costOf(b.item, r.qty, u);
+    if ((c && c.total >= 300) || (u !== 'piece' && r.qty >= 10)) return false;
+    return !draft.some(function (d) { return d.sku === b.item.sku && d.unit === u; });
+  }
+  function easyOnes() { var seen = {}; return reqs.filter(function (r) { if (!easy(r)) return false; var k = r.results[0].item.sku; if (seen[k]) return false; return seen[k] = true; }); }
+  function syncBest() {
+    var l = easyOnes(), n = l.length, back = bestDone && reqs.some(function (r) { return r.added && bestDone.indexOf(r.id) >= 0; });
+    $('bestBar').hidden = n < 2 && !back;
+    if (n >= 2) {
+      var sum = 0, about = false; l.forEach(function (r) { var it = r.results[0].item, c = OrderSearch.costOf(it, r.qty, unitFor(r, it)); if (c && c.total) { sum += c.total; about = about || c.about; } else about = true; });
+      var left = reqs.filter(function (r) { return !r.added; }).length - n;
+      $('bestText').innerHTML = '<b>' + n + ' best matches</b><small>' + (sum ? (about ? 'About ' : '') + esc(OrderSearch.money(sum)) : '') + (left ? (sum ? '. ' : '') + left + ' more need' + (left === 1 ? 's' : '') + ' your look.' : '') + '</small>';
+      $('bestGo').textContent = 'Add all ' + n; $('bestGo').dataset.undo = '';
+    } else if (back) {
+      var todo = reqs.filter(function (r) { return !r.added; }).length;
+      $('bestText').innerHTML = '<b>✓ Added ' + bestDone.length + ' items</b><small>' + (todo ? todo + ' below still need' + (todo === 1 ? 's' : '') + ' your look.' : 'That\'s everything you asked for.') + '</small>';
+      $('bestGo').textContent = 'Undo all'; $('bestGo').dataset.undo = '1';
+    }
+  }
+  $('bestGo').addEventListener('click', function () {
+    if (this.dataset.undo) { reqs.forEach(function (r) { if (r.added && bestDone.indexOf(r.id) >= 0) undoAdd(r); }); bestDone = null; saveDraft(); render(); return; }
+    var l = easyOnes(); bestDone = l.map(function (r) { return r.id; });
+    l.forEach(function (r) { addMatch(r, 0); }); saveDraft(true); render();
+  });
+  function undoAdd(r) {
+    var a = r.added, line = draft.filter(function (x) { return x.id === a.ref; })[0]; r.added = null;
+    if (a.kept) return; // nothing was added
+    if (line && a.merged) line.qty = Number(line.qty) - a.merged; else draft = draft.filter(function (x) { return x.id !== a.ref; });
+  }
+  /** Puts match k of a request on the list. */
+  function addMatch(r, k) {
+    r.qty = qtyFor(r, r.results[k].item);
+    var it = r.results[k].item, unit = unitFor(r, it), note = (r.notes || []).join(', '), extra = '';
+    var same = draft.filter(function (d) { return d.sku === it.sku && d.unit === unit; })[0];
+    if (same) {
+      same.qty = Number(same.qty) + Number(r.qty);
+      if (note && (same.note || '').indexOf(note) < 0) same.note = same.note ? same.note + '; ' + note : note;
+      extra = 'It was already on your list, so you now have ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty, it) + '.';
+    } else { same = { id: D.uid(), sku: it.sku, qty: r.qty, unit: unit, note: note, said: r.text }; draft.push(same); }
+    var was = sentRows.filter(function (s) { return String(s.sku) === String(it.sku); })[0];
+    if (was) extra += (extra ? ' ' : '') + 'You already sent ' + D.fmtQty(was.qty) + ' ' + D.unitWord(String(was.unit).toLowerCase(), was.qty) + ' of this earlier.';
+    var hm = OrderSearch.howMuch(it, r.qty, unit);
+    r.added = { ref: same.id, merged: extra.indexOf('already on your list') >= 0 ? Number(r.qty) : 0, qty: r.qty, unitText: D.unitWord(unit, r.qty, it) + (hm.text ? ' (' + hm.text + ')' : ''), name: nm(it), extra: extra };
+  }
   function syncBulk() {
+    syncBest();
     var l = reqs.filter(lost), n = l.length; $('bulk').hidden = n < 2;
     $('bulkText').textContent = 'We couldn\'t find ' + n + ' of these for sure: ' + l.map(function (r) { return '“' + r.text + '”'; }).join(', ') + '. Send them to the order desk to look up?';
   }
@@ -3595,57 +3953,46 @@ var DFORecipes = (function () {
     var b = e.target.closest('button'); if (!b) return;
     var card = b.closest('.card[data-id]'), r = reqOf(b); if (!r) return;
     function again(sel) { var n = redraw(card, r), f = n.querySelector(sel); if (f) f.focus(); syncBulk(); return n; }
-    if (b.dataset.step) { r.qty = stepQty(r.qty, +b.dataset.step); again('[data-step="' + b.dataset.step + '"]'); return; }
-    if (b.dataset.unit) { r.unit = b.dataset.unit; r.pieceGuess = false; again('[data-unit="' + r.unit + '"]'); return; }
+    if (b.dataset.step) { r.lbs = 0; r.qty = stepQty(r.qty, +b.dataset.step); again('[data-step="' + b.dataset.step + '"]'); return; }
+    if (b.dataset.unit) { r.lbs = 0; r.unit = b.dataset.unit; r.pieceGuess = false; again('[data-unit="' + r.unit + '"]'); return; }
     if (b.dataset.all) { r.all = true; again('[data-add="1"]'); return; }
     if (b.dataset.open) { r.open = true; var n = redraw(card, r); var inp = n.querySelector('[data-again]'); inp.focus(); inp.select(); return; }
     if (b.dataset.search) {
       var q = card.querySelector('[data-again]').value.trim(); if (!q) return;
       var p = OrderSearch.parseRequest(q);
-      if (p.qtySaid) r.qty = p.qty; if (p.unit) r.unit = p.unit === 'piece' ? 'piece' : 'case';
+      r.lbs = poundsIn(q); if (p.qtySaid) r.qty = p.qty; if (p.unit) r.unit = p.unit === 'piece' ? 'piece' : 'case';
       if (p.notes.length) r.notes = p.notes; if (p.context) r.context = p.context; if (p.storage) r.storage = p.storage;
       r.query = p.query || q; rerun(r); r.open = !r.results.length || (!r.results[0].sure && !r.results[0].vague); again('h3'); return;
     }
     if (b.dataset.add != null && !b.dataset.checked) {
       var it0 = r.results[+b.dataset.add].item;
-      bigCheck(it0, r.qty, unitFor(r, it0)).then(function (ok) { if (!ok) return; b.dataset.checked = '1'; b.click(); });
+      bigCheck(it0, qtyFor(r, it0), unitFor(r, it0)).then(function (ok) { if (!ok) return; b.dataset.checked = '1'; b.click(); });
       return;
     }
     if (b.dataset.add != null) {
-      var it = r.results[+b.dataset.add].item, unit = unitFor(r, it), note = (r.notes || []).join(', ');
-      var same = draft.filter(function (d) { return d.sku === it.sku && d.unit === unit; })[0], extra = '';
+      var it = r.results[+b.dataset.add].item, unit = unitFor(r, it); r.qty = qtyFor(r, it);
+      var same = draft.filter(function (d) { return d.sku === it.sku && d.unit === unit; })[0];
       if (same && !b.dataset.merge) {
         var total = Number(same.qty) + Number(r.qty);
-        D.confirmBox(it.name + ' is already on your list: ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty, it) + '. Add ' + D.fmtQty(r.qty) + ' more, for ' + D.fmtQty(total) + ' in all?', 'Make it ' + D.fmtQty(total), 'Keep ' + D.fmtQty(same.qty))
+        D.confirmBox(nm(it) + ' is already on your list: ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty, it) + '. Add ' + D.fmtQty(r.qty) + ' more, for ' + D.fmtQty(total) + ' in all?', 'Make it ' + D.fmtQty(total), 'Keep ' + D.fmtQty(same.qty))
           .then(function (ok) {
             if (ok) { b.dataset.merge = '1'; b.click(); return; }
-            r.added = { ref: same.id, merged: 0, qty: same.qty, unitText: D.unitWord(unit, same.qty, it), name: it.name, extra: 'It was already on your list. Nothing changed.', kept: 1 };
+            r.added = { ref: same.id, merged: 0, qty: same.qty, unitText: D.unitWord(unit, same.qty, it), name: nm(it), extra: 'It was already on your list. Nothing changed.', kept: 1 };
             again('[data-undo]');
           });
         return;
       }
-      if (same) {
-        same.qty = Number(same.qty) + Number(r.qty);
-        if (note && (same.note || '').indexOf(note) < 0) same.note = same.note ? same.note + '; ' + note : note;
-        extra = 'It was already on your list, so you now have ' + D.fmtQty(same.qty) + ' ' + D.unitWord(unit, same.qty, it) + '.';
-      } else { same = { id: D.uid(), sku: it.sku, qty: r.qty, unit: unit, note: note, said: r.text }; draft.push(same); }
-      var was = sentRows.filter(function (s) { return String(s.sku) === String(it.sku); })[0];
-      if (was) extra += (extra ? ' ' : '') + 'You already sent ' + D.fmtQty(was.qty) + ' ' + D.unitWord(String(was.unit).toLowerCase(), was.qty) + ' of this earlier.';
-      saveDraft(true);
-      var hm = OrderSearch.howMuch(it, r.qty, unit);
-      r.added = { ref: same.id, merged: extra.indexOf('already on your list') >= 0 ? Number(r.qty) : 0, qty: r.qty, unitText: D.unitWord(unit, r.qty, it) + (hm.text ? ' (' + hm.text + ')' : ''), name: it.name, extra: extra };
+      addMatch(r, +b.dataset.add); saveDraft(true);
       again('[data-undo]'); return;
     }
     if (b.dataset.note) { noteFor(r); saveDraft(true); again('[data-undo]'); syncBulk(); return; }
     if (b.dataset.undo) {
-      var a = r.added, line = draft.filter(function (x) { return x.id === a.ref; })[0];
-      if (a.kept) { /* nothing was added */ } else if (line && a.merged) line.qty = Number(line.qty) - a.merged; else draft = draft.filter(function (x) { return x.id !== a.ref; });
-      saveDraft(); r.added = null; again('[data-add="0"]');
+      undoAdd(r); saveDraft(); again('[data-add="0"]');
     }
   });
   $('results').addEventListener('input', function (e) {
     if (!e.target.matches('[data-qty]')) return;
-    var r = reqOf(e.target), v = parseFloat(e.target.value); if (r && v > 0) r.qty = v;
+    var r = reqOf(e.target), v = parseFloat(e.target.value); if (r && v > 0) { r.qty = v; r.lbs = 0; }
   });
   $('results').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.matches('[data-again]')) { e.preventDefault(); e.target.closest('.card').querySelector('[data-search]').click(); }
@@ -3654,38 +4001,43 @@ var DFORecipes = (function () {
   // ---------- order a recipe: one tap adds every ingredient; the same item twice adds to the amount ----------
   var recipes = DFORecipes.Browser({
     mount: $('paneRecipes'), ix: function () { return IX; }, bySku: function () { return BY_SKU; },
-    code: api, teacher: teacherName,
+    code: api, teacher: teacherName, saved: savedRecipes, onSave: saveRecipe,
     count: function (n) { $('rtotal').textContent = '(' + n.toLocaleString() + ')'; },
     onAdd: function (lines, title) { // returns what was added, so Undo takes back only this recipe
-      var did = lines.map(function (l) {
+      var shared = [], did = lines.map(function (l) {
         var forText = ('For ' + title + (l.sku ? '' : ': ' + l.needText)).slice(0, 200);
         var same = draft.filter(function (x) {
           return l.sku ? (x.sku === l.sku && x.unit === l.unit) : (!x.sku && String(x.custom || '').toLowerCase() === l.custom.toLowerCase());
-        })[0];
-        if (!same) {
-          same = { id: D.uid(), sku: l.sku, custom: l.custom || '', qty: l.qty, unit: l.unit, note: forText, said: l.said.slice(0, 300), recipe: 1 };
-          draft.push(same);
-          return { id: same.id, qty: l.sku ? l.qty : 0, note: forText };
-        }
+        })[0], fresh = !same, part = { id: D.uid(), t: title, x: l.x == null ? Number(l.qty) || 1 : l.x };
+        if (fresh) { same = { id: D.uid(), sku: l.sku, custom: l.custom || '', qty: 0, unit: l.unit, note: '', said: '', recipe: 1, rx: [] }; draft.push(same); }
+        if (l.sku) { // add up what the recipes really use, then round up to whole packs once
+          if (!same.rx) same.rx = [];
+          var before = packsOf(same.rx), own = Number(same.qty) - before; // own: what the teacher added or took off by hand
+          same.rx.push(part); same.qty = Math.max(fresh ? 1 : Number(same.qty), Math.round((packsOf(same.rx) + own) * 100) / 100);
+          if (!fresh && same.qty < Math.round((before + own + l.qty) * 100) / 100) shared.push(l.name.toLowerCase());
+        } else same.rx = (same.rx || []).concat([part]);
         var had = l.sku && (same.note || '').split('; ').indexOf(forText) >= 0; // a note's amount counts every time the recipe is added
-        if (l.sku) same.qty = Math.round((Number(same.qty) + l.qty) * 100) / 100;
         if (!had) same.note = ((same.note ? same.note + '; ' : '') + forText).slice(0, 900); // pantry amounts travel in the note
         same.said = ((same.said ? same.said + ' | ' : '') + l.said).slice(0, 300);
-        return { id: same.id, qty: l.sku ? l.qty : 0, note: had ? '' : forText };
+        return { id: same.id, part: part.id, note: had ? '' : forText };
       });
       saveDraft(true);
-      return did;
+      did.shared = shared; return did;
     },
     onUndo: function (did) {
       did.forEach(function (a) {
         var l = draft.filter(function (x) { return x.id === a.id; })[0]; if (!l) return; // removed or already sent
+        var was = l.rx || [], own = Number(l.qty) - packsOf(was); l.rx = was.filter(function (p) { return p.id !== a.part; });
+        if (l.rx.length === was.length) return;
         if (a.note) { var parts = String(l.note || '').split('; '), at = parts.lastIndexOf(a.note); if (at >= 0) parts.splice(at, 1); l.note = parts.join('; '); }
-        if (l.sku) l.qty = Math.round((Number(l.qty) - a.qty) * 100) / 100;
-        if (l.sku ? l.qty <= 0 : l.recipe && !l.note) draft = draft.filter(function (x) { return x !== l; });
+        if (l.sku) l.qty = Math.round((packsOf(l.rx) + own) * 100) / 100;
+        if (l.sku ? l.qty <= 0 || (!l.rx.length && l.recipe && own <= 0) : l.recipe && !l.note) draft = draft.filter(function (x) { return x !== l; });
       });
       saveDraft();
     }
   });
+  /** Whole packs for everything the recipes on one line use together. */
+  function packsOf(rx) { return rx && rx.length ? DFOAmounts.packsFor(rx.reduce(function (s, p) { return s + (Number(p.x) || 0); }, 0)) : 0; }
   document.querySelector('.viewtabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-view]'); if (!b) return;
     viewPicked = true; showView(b.dataset.view);
@@ -3698,30 +4050,51 @@ var DFORecipes = (function () {
 
   // ---------- my list ----------
   function saveDraft(added) {
-    D.store.set(draftKey, draft); renderDraft();
+    D.store.set(draftKey, draft); touch(); renderDraft();
     if (added) { $('doneBox').hidden = true; D.say($('mineMsg'), ''); var bar = $('bar'); bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump'); }
   }
+  var openRow = '', removed = null; // one line at a time shows its controls
+  var DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function qtyText(l, it) { var h = OrderSearch.howMuch(it, l.qty, l.unit); return D.fmtQty(l.qty) + ' ' + D.unitWord(l.unit, l.qty, it) + (h.text ? ' · ' + h.text : ''); }
   function lineHTML(l) {
-    var it = itemOf(l);
-    var name = it ? it.name : (l.custom || 'Item #' + l.sku);
-    if (!it) { // a request for the order desk: no case math, just "how much?"
-      return '<li data-id="' + l.id + '"><div class="top"><div class="info"><div class="nm">' + esc(name) + '</div><div class="mt">' + badge('Note') + '<span>The order desk will look for this</span></div></div>' +
-        '<button type="button" class="x" data-rm="1" aria-label="Remove ' + esc(name) + '">' + ICON.x + '</button></div>' +
-        '<input type="text" class="notefld" data-note="1" value="' + esc(l.note || '') + '" placeholder="How much? Anything the desk should know?" aria-label="How much of ' + esc(name) + '"></li>';
-    }
-    var meta = badge(it.storage) + '<span data-pack="1">' + esc(linePack(it, l.unit)) + '</span>' + totalAmt(it, l.qty, l.unit) + lineCost(it, l.qty, l.unit) + (it.brand ? '<span>' + esc(it.brand) + '</span>' : '') + diets(it);
-    var piece = it.count > 1;
-    return '<li data-id="' + l.id + '"><div class="top">' + photoHTML(it, 'ph sm') + '<div class="info"><div class="nm">' + esc(name) + '</div><div class="mt">' + meta + '</div></div>' +
-      '<button type="button" class="x" data-rm="1" aria-label="Remove ' + esc(name) + '">' + ICON.x + '</button></div>' +
-      '<div class="ctl">' + stepHTML(l.qty) + (piece ? unitHTML(l.unit, it) : '<span class="unitlbl">' + (l.qty === 1 ? 'case' : 'cases') + '</span>') + '</div>' +
+    var it = itemOf(l), on = openRow === l.id;
+    var name = it ? nm(it) : (l.custom || 'Item #' + l.sku);
+    var row = '<li data-id="' + l.id + '"><button type="button" class="lrow" data-row="1" aria-expanded="' + on + '"><span class="info"><b>' + esc(name) + '</b><small data-q="1">' +
+      esc(it ? qtyText(l, it) : 'Request for the order desk') + '</small></span>' + (it ? lineCost(it, l.qty, l.unit) : '') + DOWN + '</button>';
+    if (!on) return row + '</li>';
+    var rm = '<button type="button" class="link" data-rm="1" aria-label="Remove ' + esc(name) + '">Remove</button>';
+    if (!it) return row + '<div class="lmore"><input type="text" class="notefld" data-note="1" value="' + esc(l.note || '') + '" placeholder="How much? Anything the desk should know?" aria-label="How much of ' + esc(name) + '"><div class="acts">' + rm + '</div></div></li>'; // no case math, just "how much?"
+    return row + '<div class="lmore"><div class="ctl">' + stepHTML(l.qty) + (it.count > 1 ? unitHTML(l.unit, it) : '<span class="unitlbl">' + D.unitWord('case', l.qty, it) + '</span>') + '</div>' +
+      '<div class="mt">' + badge(it.storage) + '<span data-pack="1">' + esc(linePack(it, l.unit)) + '</span>' + (it.brand ? '<span>' + esc(it.brand) + '</span>' : '') + diets(it) + '</div>' +
       (l.note || l.noteOpen ? '<input type="text" class="notefld" data-note="1" value="' + esc(l.note || '') + '" placeholder="Comment for the order desk" aria-label="Comment for the order desk">' : '') +
-      '<div class="acts">' + (l.note || l.noteOpen ? '' : '<button type="button" class="link" data-addnote="1">+ Comment</button>') + favHTML(it.sku) +
+      '<div class="acts">' + rm + (l.note || l.noteOpen ? '' : '<button type="button" class="link" data-addnote="1">+ Comment</button>') + favHTML(it.sku) +
       (l.reported ? '<p class="small ok" style="align-self:center">Thanks. The desk will check it.</p>' : l.reportOpen ? '' : '<button type="button" class="link" data-report="1">Report a problem</button>') + '</div>' +
-      (l.reportOpen && !l.reported ? '<div class="report"><div class="row"><input type="text" class="field" data-reporttext="1" placeholder="For example: the size says 1786 lb" aria-label="What looks wrong with ' + esc(name) + '"><button type="button" class="btn sm" data-reportgo="1">Tell the desk</button></div></div>' : '') + '</li>';
+      (l.reportOpen && !l.reported ? '<div class="report"><div class="row"><input type="text" class="field" data-reporttext="1" placeholder="For example: the size says 1786 lb" aria-label="What looks wrong with ' + esc(name) + '"><button type="button" class="btn sm" data-reportgo="1">Tell the desk</button></div></div>' : '') + '</div></li>';
   }
+  /** Which recipe a line is for: its name, 'Shared by your recipes', or '' for what the teacher asked for. */
+  function groupOf(l) {
+    var t = l.rx && l.rx.length ? l.rx.map(function (p) { return p.t; }) : String(l.note || '').split('; ').map(function (n) { var m = n.match(/^For (.+ \(\d+ servings\))/); return m && m[1]; }).filter(Boolean);
+    t = t.filter(function (x, i) { return t.indexOf(x) === i; });
+    return !t.length ? '' : t.length === 1 ? t[0] : 'Shared by your recipes';
+  }
+  function draftHTML() {
+    var g = {}, order = []; draft.forEach(function (l) { var k = groupOf(l); if (!g[k]) { g[k] = []; order.push(k); } g[k].push(l); });
+    var rank = function (k) { return k === '' ? 0 : k === 'Shared by your recipes' ? 1 : 2; };
+    order = order.map(function (k, i) { return [rank(k), i, k]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    return order.map(function (k) { return (order.length === 1 && !k ? '' : '<li class="grp">' + esc(k || 'Your items') + ' · ' + g[k].length + '</li>') + g[k].map(lineHTML).join(''); }).join('');
+  }
+  function showRemoved() {
+    $('rmNote').hidden = !removed; if (!removed) return;
+    var it = itemOf(removed.l); $('rmNote').innerHTML = '<span>Took off ' + esc(it ? nm(it) : removed.l.custom) + '</span><button type="button" class="link" id="rmUndo">Undo</button>';
+  }
+  $('rmNote').addEventListener('click', function (e) {
+    if (!e.target.closest('#rmUndo') || !removed) return;
+    if (!draft.some(function (x) { return x.id === removed.l.id; })) { removed.l.id = D.uid(); draft.splice(removed.at, 0, removed.l); }
+    removed = null; saveDraft();
+  });
   function favHTML(sku) { var on = isFav(sku); return '<button type="button" class="link fav" data-fav="1" aria-pressed="' + on + '">' + (on ? '★ Usual item' : '☆ Save as usual') + '</button>'; }
   function renderDraft() {
-    $('draft').innerHTML = draft.map(lineHTML).join('');
+    $('draft').innerHTML = draftHTML(); showRemoved(); syncQuick();
     var n = draft.length;
     $('draftEmpty').hidden = n > 0 || !$('doneBox').hidden;
     $('draftEmptyText').textContent = sentCount ? 'Nothing new yet. To add more, find items above. What you already sent is below.' : 'Your list is empty. Find items above, then tap Add.';
@@ -3736,7 +4109,7 @@ var DFORecipes = (function () {
   function linePack(it, unit) { return unit === 'piece' && it.count > 1 ? (it.size || '').toLowerCase() + ' each' : pack(it); } // "1 lb each", not "36 × 1 lb = 1 lb"
   function updAmt(li, l) {
     var pk = li.querySelector('[data-pack]'); if (pk && itemOf(l)) pk.textContent = linePack(itemOf(l), l.unit);
-    var old = li.querySelector('[data-amt]'), html = totalAmt(itemOf(l), l.qty, l.unit); if (old) old.outerHTML = html || '<span data-amt="1"></span>';
+    var q = li.querySelector('[data-q]'); if (q && itemOf(l)) q.textContent = qtyText(l, itemOf(l));
     var oc = li.querySelector('[data-cost]'); if (oc) oc.outerHTML = lineCost(itemOf(l), l.qty, l.unit);
     $('listTot').innerHTML = listTotal(); $('listTot').hidden = !$('listTot').innerHTML;
   }
@@ -3744,9 +4117,10 @@ var DFORecipes = (function () {
   $('draft').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var l = lineOf(b), li = b.closest('li'); if (!l) return;
-    if (b.dataset.rm) { draft = draft.filter(function (x) { return x !== l; }); saveDraft(); return; }
-    if (b.dataset.step) { l.qty = stepQty(l.qty, +b.dataset.step); li.querySelector('[data-qty]').value = D.fmtQty(l.qty); var u = li.querySelector('.unitlbl'); if (u) u.textContent = l.qty === 1 ? 'case' : 'cases'; D.store.set(draftKey, draft); updAmt(li, l); return; }
-    if (b.dataset.unit) { l.unit = b.dataset.unit; li.querySelectorAll('[data-unit]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.unit === l.unit); }); D.store.set(draftKey, draft); updAmt(li, l); return; }
+    if (b.dataset.row) { openRow = openRow === l.id ? '' : l.id; renderDraft(); var again = $('draft').querySelector('li[data-id="' + l.id + '"] .lrow'); if (again) again.focus(); return; }
+    if (b.dataset.rm) { removed = { l: l, at: draft.indexOf(l) }; openRow = ''; draft = draft.filter(function (x) { return x !== l; }); saveDraft(); $('rmUndo').focus(); return; }
+    if (b.dataset.step) { l.qty = stepQty(l.qty, +b.dataset.step); li.querySelector('[data-qty]').value = D.fmtQty(l.qty); var u = li.querySelector('.unitlbl'); if (u) u.textContent = D.unitWord('case', l.qty, itemOf(l)); D.store.set(draftKey, draft); touch(); updAmt(li, l); return; }
+    if (b.dataset.unit) { l.unit = b.dataset.unit; li.querySelectorAll('[data-unit]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.unit === l.unit); }); D.store.set(draftKey, draft); touch(); updAmt(li, l); return; }
     if (b.dataset.addnote) { l.noteOpen = true; renderDraft(); var f = $('draft').querySelector('li[data-id="' + l.id + '"] [data-note]'); if (f) f.focus(); return; }
     if (b.dataset.fav) { toggleFav(itemOf(l), l, function () { var n = $('draft').querySelector('li[data-id="' + l.id + '"] [data-fav]'); if (n) n.focus(); }); return; }
     if (b.dataset.report) { l.reportOpen = true; renderDraft(); var g = $('draft').querySelector('li[data-id="' + l.id + '"] [data-reporttext]'); if (g) g.focus(); return; }
@@ -3761,7 +4135,7 @@ var DFORecipes = (function () {
     var l = lineOf(e.target); if (!l) return;
     if (e.target.dataset.qty) { var v = parseFloat(e.target.value); if (v > 0) { l.qty = v; updAmt(e.target.closest('li'), l); } }
     if (e.target.dataset.note) l.note = e.target.value;
-    D.store.set(draftKey, draft);
+    D.store.set(draftKey, draft); touch();
   });
 
   // sheet open/close (phones)
@@ -3769,12 +4143,13 @@ var DFORecipes = (function () {
   function openList() { lastFocus = document.activeElement; $('mylist').classList.add('open'); $('scrim').classList.add('show'); document.body.classList.add('sheet'); document.body.style.overflow = 'hidden';
     $('mylist').setAttribute('role', 'dialog'); $('mylist').setAttribute('aria-modal', 'true'); $('bar').setAttribute('aria-expanded', 'true'); var c = document.querySelector('.col'); if (c) c.inert = true;
     setTimeout(function () { $('listH').focus(); }, 50); }
-  function closeList() { $('mylist').classList.remove('open'); $('scrim').classList.remove('show'); document.body.classList.remove('sheet'); document.body.style.overflow = '';
+  function closeList() { removed = null; showRemoved(); $('mylist').classList.remove('open'); $('scrim').classList.remove('show'); document.body.classList.remove('sheet'); document.body.style.overflow = '';
     $('mylist').removeAttribute('role'); $('mylist').removeAttribute('aria-modal'); $('bar').setAttribute('aria-expanded', 'false'); var c = document.querySelector('.col'); if (c) c.inert = false;
     if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   function isSheet() { return true; } // phone layout everywhere: My list is the bottom sheet
   $('bar').addEventListener('click', openList);
   $('closeList').addEventListener('click', closeList);
+  $('doneOk').addEventListener('click', function () { $('doneBox').hidden = true; closeList(); renderDraft(); });
   $('scrim').addEventListener('click', closeList);
 
   // ---------- send ----------
@@ -3782,7 +4157,7 @@ var DFORecipes = (function () {
     var name = teacherName();
     if (!name) {
       if (isSheet()) closeList();
-      $('whoPick').hidden = false; $('whoShow').hidden = true;
+      $('whoPick').hidden = false; $('whoShow').hidden = true; $('whoCard').classList.remove('mini');
       $('whoCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { $('who').focus(); }, 300);
       D.say($('mineMsg'), 'Please pick your name first.', true); return;
     }
@@ -3791,7 +4166,7 @@ var DFORecipes = (function () {
     if (PERSONAL && !WIN) { closeList(); $('winPick').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { $('winBtns').firstChild.focus(); }, 300); return; }
     var to = api();
     $('send').disabled = true; D.say($('mineMsg'), 'Sending…');
-    var payload = draft.map(function (l) { return { sku: l.sku || '', custom: l.custom || '', qty: Number(l.qty) || 1, unit: l.unit, note: l.note || '', said: l.said || '' }; });
+    var payload = draft.map(function (l) { return { id: l.id, sku: l.sku || '', custom: l.custom || '', qty: Number(l.qty) || 1, unit: l.unit, note: l.note || '', said: l.said || '' }; });
     var ids = draft.map(function (l) { return l.id; }), sig = JSON.stringify([to, name, payload]);
     if (!lastSend || lastSend.sig !== sig) lastSend = { sig: sig, id: D.uid() + D.uid() };
     var sendId = lastSend.id;
@@ -3824,16 +4199,19 @@ var DFORecipes = (function () {
   }
   if (OUTSIDE) { addEventListener('online', function () { flushOutbox(); }); setInterval(function () { if (outbox()) flushOutbox(); }, 30000); }
   function sent(r, name, ids, to) {
-      var left = function (l) { return ids.indexOf(l.id) < 0; };
+      var left = function (l) { return ids.indexOf(l.id) < 0; }, went = draft.filter(function (l) { return !left(l); });
       draft = draft.filter(left);
       if (to !== api()) { // it was for another of their orders
         D.store.set('dfo.draft.' + to, D.store.get('dfo.draft.' + to, []).filter(left)); saveDraft();
         D.say($('mineMsg'), 'Your saved list for the other order was sent.'); return;
       }
       D.say($('mineMsg'), '');
-      $('doneText').textContent = 'Sent ' + r.count + ' new item' + (r.count === 1 ? '' : 's') + ' to the order desk. Thank you, ' + callName(name) + '!';
+      removed = null; openRow = ''; recipes.forgetAdded();
       var t = new Date(), hh = t.getHours() % 12 || 12, mm = ('0' + t.getMinutes()).slice(-2), ap = t.getHours() < 12 ? 'AM' : 'PM';
       sentMsg = 'Sent at ' + hh + ':' + mm + ' ' + ap + '. The order desk has {n} from you. You can add more until ' + CLOSES + '.';
+      $('doneText').textContent = 'The order desk has your ' + r.count + (r.count === 1 ? ' item' : ' items') + ' for ' + ($('winName').textContent || 'this order') + '. Thank you, ' + callName(name) + '!';
+      $('doneList').innerHTML = went.map(function (l) { var it = itemOf(l); return '<li><b>' + esc(it ? nm(it) : l.custom) + '</b><span>' + esc(it ? D.fmtQty(l.qty) + ' ' + D.unitWord(l.unit, l.qty, it) : 'Request') + '</span></li>'; }).join('');
+      $('doneNext').innerHTML = '<p><b>Need to change something?</b> You can, until ' + esc(CLOSES) + '. Open “Already sent” below.</p><p><b>What happens next:</b> the order desk puts everyone\'s lists together and orders from Driscoll\'s. Each item here will say “Ordered” when that\'s done.</p>';
       $('doneBox').hidden = false;
       saveDraft();
       if (isSheet() && !$('mylist').classList.contains('open')) openList();
@@ -3860,7 +4238,7 @@ var DFORecipes = (function () {
       var it = l.sku ? BY_SKU[l.sku] || BY_SKU[String(l.sku).replace(/^0+/, '')] : null;
       var unit = /piece/i.test(l.unit) ? 'piece' : 'case', req = !l.sku;
       var head = l.entered && !req ? esc(D.fmtQty(l.qty)) + ' ' + esc(D.unitWord(unit, l.qty, it)) + ' · ' : '';
-      return '<li data-id="' + esc(l.id) + '"><div class="top"><div class="info"><div class="nm">' + head + esc(it ? it.name : l.desc) + '</div>' +
+      return '<li data-id="' + esc(l.id) + '"><div class="top"><div class="info"><div class="nm">' + head + esc(it ? nm(it) : l.desc) + '</div>' +
         '<div class="mt">' + badge(l.storage || 'Note') + (it ? '<span>' + esc(pack(it)) + '</span>' : req ? '<span>' + esc(l.note ? 'How much: ' + l.note : 'The order desk will look for this') + '</span>' : '') + (l.entered ? '<b>Ordered</b>' : '') + '</div></div>' +
         (l.entered ? '' : '<button type="button" class="link" data-back="1">Remove</button>') + '</div>' +
         (l.entered || req ? '' : '<div class="sentctl">' + stepHTML(l.qty) + '<span class="unitlbl">' + D.unitWord(unit, l.qty, it) + '</span><span class="saved" data-saved="1" role="status"></span></div>') +
@@ -3910,59 +4288,66 @@ var DFORecipes = (function () {
     favs = []; renderUsual(); if (!name) return;
     D.run('myFavorites', api(), name).then(function (f) { if (name !== teacherName()) return; favs = f || []; renderUsual(); renderDraft(); renderSent(); }).catch(function () { });
   }
-  function renderUsual() {
-    var list = favs.filter(function (f) { return BY_SKU[f.sku]; });
-    $('usual').hidden = !list.length;
-    if (!list.length) return;
-    $('usualSub').textContent = list.length + (list.length === 1 ? ' item' : ' items') + ' you saved. Pick what you need this time.';
-    $('usualList').innerHTML = list.map(function (f) {
-      var it = BY_SKU[f.sku], amt = OrderSearch.howMuch(it, f.qty, f.unit).text;
-      return '<li><label><input type="checkbox" data-sku="' + esc(f.sku) + '"><span><span class="q">' + esc(D.fmtQty(f.qty)) + ' ' + esc(D.unitWord(f.unit, f.qty)) + '</span> · ' + esc(it.name) +
-        (amt ? ' <span class="unitlbl">(' + esc(amt) + ')</span>' : '') + '</span></label></li>';
+  // ---------- short lists with an Add button on every row: last order, usual items, what the school buys ----------
+  var QUICK = { redo: [], usual: [] }, qAll = {};
+  function onList(x) { return draft.filter(function (d) { return x.sku ? d.sku === x.sku : d.custom && d.custom.toLowerCase() === String(x.custom).toLowerCase(); })[0]; }
+  function quickHTML(w) {
+    var rows = QUICK[w], show = qAll[w] ? rows.length : Math.min(5, rows.length);
+    $(w + 'List').innerHTML = rows.slice(0, show).map(function (x, k) {
+      var on = onList(x), name = x.it ? nm(x.it) : x.custom, amt = x.it ? OrderSearch.howMuch(x.it, x.qty, x.unit).text : '';
+      return '<li><span class="info">' + esc(name) + '<small>' + (x.it ? esc(D.fmtQty(x.qty) + ' ' + D.unitWord(x.unit, x.qty, x.it)) + (amt ? ' · ' + esc(amt) : '') : 'Request') + '</small></span>' +
+        '<button type="button" class="qadd" data-k="' + k + '" aria-pressed="' + !!on + '" aria-label="' + (on ? 'On your list: ' : 'Add ') + esc(name) + '">' + (on ? ICON.check + 'On list' : ICON.plus + 'Add') + '</button></li>';
     }).join('');
-    setUsualBtn();
+    var left = rows.filter(function (x) { return !onList(x); }).length, all = w === 'usual' || redoMode === 'last';
+    $(w + 'Foot').innerHTML = (rows.length > 5 ? '<button type="button" class="link" data-more="1">' + (qAll[w] ? 'Show fewer' : 'Show all ' + rows.length) + '</button>' : '<span></span>') +
+      (all && left > 1 ? '<button type="button" class="link" data-every="1">Add all ' + left + '</button>' : '');
   }
-  function setUsualBtn() { var n = $('usualList').querySelectorAll('input:checked').length; $('usualAdd').disabled = !n; $('usualAdd').textContent = n ? 'Add ' + n + (n === 1 ? ' item' : ' items') + ' to my list' : 'Pick at least one'; }
-  $('usualList').addEventListener('change', setUsualBtn);
-  $('usualToggle').addEventListener('click', function () { var open = $('usualBody').hidden; $('usualBody').hidden = !open; this.setAttribute('aria-expanded', open); $('usualDone').hidden = true; });
-  $('usualAdd').addEventListener('click', function () {
-    var n = 0, had = 0;
-    [].slice.call($('usualList').querySelectorAll('input:checked')).forEach(function (c) {
-      var f = favs.filter(function (x) { return x.sku === c.dataset.sku; })[0]; if (!f) return;
-      if (draft.some(function (d) { return d.sku === f.sku; })) { had++; return; }
-      n++; draft.push({ id: D.uid(), sku: f.sku, qty: f.qty, unit: f.unit, note: '', said: 'usual item' });
+  function syncQuick() { ['redo', 'usual'].forEach(function (w) { if (QUICK[w].length) quickHTML(w); }); }
+  function quickAdd(x) { draft.push({ id: D.uid(), sku: x.sku, custom: x.custom || undefined, qty: x.qty, unit: x.unit, note: x.note || '', said: x.said, quick: 1 }); }
+  ['redo', 'usual'].forEach(function (w) {
+    $(w).addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.more) { qAll[w] = !qAll[w]; quickHTML(w); $(w).querySelector('[data-more]').focus(); return; }
+      if (b.dataset.every) {
+        var twin = [], left = QUICK[w].filter(function (x) { return !onList(x); });
+        left.forEach(function (x) { if (x.it && draft.some(function (d) { var o = itemOf(d); return o && kindOf(o.name) === kindOf(x.it.name); })) twin.push(kindOf(x.it.name)); });
+        left.forEach(quickAdd); saveDraft(true);
+        $('redoDone').textContent = twin.length ? 'Check My list: you now have two kinds of ' + twin.filter(function (t, i) { return twin.indexOf(t) === i; }).join(', ') + '.' : ''; $('redoDone').hidden = !twin.length; return;
+      }
+      if (!b.dataset.k) return;
+      var x = QUICK[w][+b.dataset.k], on = onList(x);
+      if (!on) { quickAdd(x); saveDraft(true); }
+      else if (on.quick && Number(on.qty) === Number(x.qty) && on.unit === x.unit && !(on.rx && on.rx.length)) { draft = draft.filter(function (d) { return d !== on; }); saveDraft(); } // a second tap takes it back
+      else { openRow = on.id; renderDraft(); openList(); return; }
+      var n = $(w).querySelector('[data-k="' + b.dataset.k + '"]'); if (n) n.focus();
     });
-    saveDraft(true); renderUsual();
-    $('usualBody').hidden = true; $('usualToggle').setAttribute('aria-expanded', false);
-    $('usualDone').textContent = '✓ Added ' + n + (n === 1 ? ' item' : ' items') + (had ? ' (' + had + ' were already on your list)' : '') + '. Change amounts in My list.'; $('usualDone').hidden = false;
   });
+  function kindOf(name) { return String(name || '').toLowerCase().replace(/^(cheese|chkn|chicken|beef|bf|pork|sauce|oil|spice)\s+/, '').split(' ')[0]; }
+  function renderUsual() {
+    QUICK.usual = favs.filter(function (f) { return BY_SKU[f.sku]; }).map(function (f) { return { it: BY_SKU[f.sku], sku: f.sku, custom: '', qty: f.qty, unit: f.unit, said: 'usual item' }; });
+    $('usual').hidden = !QUICK.usual.length; if (QUICK.usual.length) quickHTML('usual');
+  }
 
   // ---------- order what you got last time ----------
   var last = null;
   function loadLast(name) {
-    last = null; $('redo').hidden = true; $('redoDone').hidden = true;
+    last = null; QUICK.redo = []; $('redo').hidden = true; $('redoDone').hidden = true;
     if (!name) return;
     D.run('myLastOrder', api(), name).then(function (o) {
       if (name !== teacherName()) return;
       if (!o || !o.lines || !o.lines.length) { seedSchool(); return; }
-      redoMode = 'last'; $('redoTitle').textContent = 'Order what you got last time';
+      redoMode = 'last'; $('redoTitle').textContent = 'What you got last time';
       last = o.lines.map(function (l, k) {
         var it = l.sku ? BY_SKU[String(l.sku).replace(/^0+/, '')] || BY_SKU[l.sku] : null;
         var unit = /piece|each|ea/i.test(l.unit || '') ? 'piece' : 'case';
-        return { k: k, it: it, sku: it ? it.sku : '', custom: it ? '' : (l.desc || l.said || ''), qty: Number(l.qty) || 1, unit: unit, note: l.note || '', said: l.said || '' };
+        return { k: k, it: it, sku: it ? it.sku : '', custom: it ? '' : (l.desc || l.said || ''), qty: Number(l.qty) || 1, unit: unit, note: l.note || '', said: l.said || 'same as last time' };
       }).filter(function (x) { return x.it || x.custom; });
       if (!last.length) return;
-      $('redoSub').textContent = last.length + (last.length === 1 ? ' item' : ' items') + (o.name ? ' from ' + o.name : '') + '. Pick what you need again.';
-      $('redoList').innerHTML = last.map(function (x) {
-        var name = x.it ? x.it.name : '“' + x.custom + '” (note)';
-        var amt = x.it ? OrderSearch.howMuch(x.it, x.qty, x.unit).text : '';
-        return '<li><label><input type="checkbox" checked data-k="' + x.k + '"><span><span class="q">' + esc(D.fmtQty(x.qty)) + ' ' + esc(D.unitWord(x.unit, x.qty, x.it)) + '</span> · ' + esc(name) +
-          (amt ? ' <span class="unitlbl">(' + esc(amt) + ')</span>' : '') + '</span></label></li>';
-      }).join('');
-      setRedoBtn(); $('redo').hidden = false;
+      $('redoSub').textContent = (o.name ? 'From ' + o.name + '. ' : '') + 'Tap Add on what you need again.';
+      QUICK.redo = last; quickHTML('redo'); $('redo').hidden = false;
     }).catch(function () { if (name === teacherName()) seedSchool(); /* the button is a shortcut; without it, typing still works */ });
   }
-  /* No order from this teacher yet: start them from what the school buys most (Driscoll's order history), nothing checked */
+  /* No order from this teacher yet: start them from what the school buys most (Driscoll's order history) */
   var redoMode = 'last';
   function seedSchool() {
     if (!IX || !IX.school || !IX.school.size) return;
@@ -3972,34 +4357,11 @@ var DFORecipes = (function () {
     last = rows.slice(0, 30).map(function (x, k) { return { k: k, it: x.it, sku: x.it.sku, custom: '', qty: 1, unit: 'case', note: '', said: 'school usual' }; });
     if (!last.length) return;
     redoMode = 'school';
-    $('redoTitle').textContent = 'Start from the school\'s usual items';
-    $('redoSub').textContent = 'No order from you yet. These are what the school orders most. Check what you need.';
-    $('redoList').innerHTML = last.map(function (x) {
-      var amt = OrderSearch.howMuch(x.it, 1, 'case').text;
-      return '<li><label><input type="checkbox" data-k="' + x.k + '"><span><span class="q">1 ' + esc(D.unitWord('case', 1, x.it)) + '</span> · ' + esc(x.it.name) + (amt ? ' <span class="unitlbl">(' + esc(amt) + ')</span>' : '') + '</span></label></li>';
-    }).join('');
-    setRedoBtn(); $('redoToggle').hidden = false; $('redo').hidden = false;
+    $('redoTitle').textContent = 'What the school orders most';
+    $('redoSub').textContent = 'After your first order, your own items will be here.';
+    QUICK.redo = last; quickHTML('redo'); $('redo').hidden = false;
   }
-  function openLast() { $('redoBody').hidden = false; $('redoToggle').setAttribute('aria-expanded', true); $('redo').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('findStatus').textContent = redoMode === 'school' ? 'There\'s no saved order from you yet, so here are the items the school orders most. Check what you need.' : 'Here is what you got last time. Uncheck what you don\'t need.'; }
-  function setRedoBtn() { var n = $('redoList').querySelectorAll('input:checked').length; $('redoAdd').disabled = !n; $('redoAdd').textContent = n ? 'Add ' + n + (n === 1 ? ' item' : ' items') + ' to my list' : 'Pick at least one'; }
-  $('redoList').addEventListener('change', setRedoBtn);
-  $('redoToggle').addEventListener('click', function () { var open = $('redoBody').hidden; $('redoBody').hidden = !open; this.setAttribute('aria-expanded', open); });
-  $('redoAdd').addEventListener('click', function () {
-    var picks = [].slice.call($('redoList').querySelectorAll('input:checked')).map(function (c) { return last[+c.dataset.k]; });
-    var n = 0, had = [], twin = [];
-    var kindOf = function (name) { return String(name || '').toLowerCase().replace(/^(cheese|chkn|chicken|beef|bf|pork|sauce|oil|spice)\s+/, '').split(' ')[0]; };
-    picks.forEach(function (x) {
-      var nm = x.it ? x.it.name : x.custom;
-      if (draft.some(function (d) { return (x.sku && d.sku === x.sku) || (!x.sku && d.custom && d.custom.toLowerCase() === String(x.custom).toLowerCase()); })) { had.push(nm); return; }
-      if (x.it && draft.some(function (d) { var o = itemOf(d); return o && kindOf(o.name) === kindOf(x.it.name); })) twin.push(nm);
-      n++;
-      draft.push({ id: D.uid(), sku: x.sku, custom: x.custom || undefined, qty: x.qty, unit: x.unit, note: x.note, said: x.said || 'same as last time' });
-    });
-    saveDraft(true);
-    $('redoBody').hidden = true; $('redoToggle').setAttribute('aria-expanded', false); $('redoToggle').hidden = true;
-    $('redoDone').textContent = '✓ Added ' + n + (n === 1 ? ' item' : ' items') + (redoMode === 'school' ? '.' : ' from last time.') + (had.length ? ' Already on your list, so not added again: ' + had.join(', ') + '.' : '') +
-      (twin.length ? ' Check My list: you now have two kinds of ' + twin.map(function (x) { return x.split(' ')[0].toLowerCase(); }).join(', ') + '.' : '') + ' Change amounts in My list.'; $('redoDone').hidden = false;
-  });
+  function openLast() { qAll.redo = true; quickHTML('redo'); $('redo').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('findStatus').textContent = redoMode === 'school' ? 'There\'s no saved order from you yet, so here are the items the school orders most. Tap Add on what you need.' : 'Here is what you got last time. Tap Add on what you need, or add it all.'; }
   $('sentList').addEventListener('click', function (e) {
     var st = e.target.closest('[data-step]'), fv = e.target.closest('[data-fav]');
     if (st || fv) {
