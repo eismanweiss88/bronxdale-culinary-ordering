@@ -189,6 +189,15 @@ ol.matches .info{flex:1}
 #findStatus{margin:0 4px;color:var(--mute);font-size:15px}
 #findStatus:empty{display:none}
 
+/* ---------- which order (when two are open), and nothing open yet ---------- */
+.winpick{display:grid;gap:10px}
+.winpick h2,.idle h2{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.15;margin:0}
+.winpick button{display:grid;gap:2px;text-align:left;min-height:56px;padding:10px 16px;border-radius:16px;background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-size:17px;font-weight:700}
+.winpick button small{font-size:15px;font-weight:400;color:var(--mute)}
+.winpick button[aria-pressed=true]{background:var(--silver);color:var(--onacc)}
+.winpick button[aria-pressed=true] small{color:inherit}
+.idle p{margin:8px 0 0;color:var(--mute)}
+
 /* ---------- find items / order a recipe ---------- */
 .viewtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .viewtabs button{min-height:48px;padding:4px 10px;border-radius:999px;color:var(--mute);font-weight:700;font-size:16px;line-height:1.15}
@@ -340,6 +349,9 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
         </div>
       </section>
 
+      <section class="card winpick" id="winPick" hidden aria-labelledby="winPickH"><h2 id="winPickH">Which order is this for?</h2><div class="winpick" id="winBtns"></div></section>
+      <section class="card idle" id="idleNote" hidden role="status"><h2>Plan your next order</h2><p id="idleText"></p></section>
+
       <section class="card sentnote" id="sentBanner" hidden role="status">
         <span class="chk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
         <p id="sentBannerText"></p>
@@ -418,7 +430,7 @@ dl.facts .fine{font-size:13px;color:var(--mute);margin:8px 0 0}
       <div class="sh-f" id="sendFoot">
         <p class="listtot" id="listTot" hidden></p>
         <p class="msg" id="mineMsg" role="status"></p>
-        <button type="button" id="send" class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg>Send my list</button>
+        <button type="button" id="send" class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg><span id="sendLbl">Send my list</span></button>
       </div>
     </aside>
   </div>
@@ -3007,6 +3019,10 @@ var DFORecipes = (function () {
   if (OUTSIDE) { if (CODE) D.store.set('dfo.code', CODE); else CODE = D.store.get('dfo.code', ''); }
   var SHARED = OUTSIDE ? [QS.get('text'), QS.get('title'), QS.get('url')].filter(Boolean).join('\n').trim() : '';
   if (OUTSIDE && CODE && (SHARED || !QS.get('w')) && history.replaceState) history.replaceState(null, '', location.pathname + '?w=' + CODE);
+  /* A teacher's own link works for every order they are in. WINS: their open orders, WIN: the one this list is for. */
+  var PERSONAL = false, ME = '', WINS = [], WIN = '', NEXT = null, checkedAt = 0, viewPicked = false;
+  function api() { return PERSONAL && WIN ? CODE + '.' + WIN : CODE; }
+  function idle() { return PERSONAL && !WINS.length; }
   var IX = null, BY_SKU = {}, priceDate = '';
   var draftKey = 'dfo.draft.' + CODE;
   var draft = D.store.get(draftKey, []);
@@ -3023,7 +3039,7 @@ var DFORecipes = (function () {
 
   function itemOf(l) { return l.sku ? BY_SKU[l.sku] : null; }
   function callName(n) { var p = String(n || '').trim().split(/\s+/); return /^(mr|mrs|ms|miss|mx|dr|chef|coach|prof)\.?$/i.test(p[0]) && p[1] ? p[0] + ' ' + p[1] : p[0]; }
-  function teacherName() { return $('who').value === OTHER ? $('whoOther').value.trim() : $('who').value; }
+  function teacherName() { if (PERSONAL) return ME; return $('who').value === OTHER ? $('whoOther').value.trim() : $('who').value; }
   function pack(it) { return it.count > 1 ? it.count + ' × ' + it.size.toLowerCase() : (it.size || it.pack).toLowerCase(); }
   function diets(it) { return OrderSearch.dietTags(it).map(function (t) { return '<span class="diet">' + esc(t) + '</span>'; }).join(''); }
   function isFav(sku) { return favs.some(function (f) { return f.sku === sku; }); }
@@ -3047,12 +3063,12 @@ var DFORecipes = (function () {
     return caches.open('dfo-boot').then(function (c) { return c.match('boot/' + CODE); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; });
   }
   function saveBoot(b) {
-    if (!OUTSIDE || !window.caches || b.state !== 'open') return;
+    if (!OUTSIDE || !window.caches || (b.state !== 'open' && !b.personal)) return;
     caches.open('dfo-boot').then(function (c) { return c.put('boot/' + CODE, new Response(JSON.stringify({ at: Date.now(), b: b }), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {});
   }
   function dropBoot() { return window.caches ? caches.open('dfo-boot').then(function (c) { return c.delete('boot/' + CODE); }).catch(function () {}) : Promise.resolve(); }
   function boot(b) { // an old code: the app asks for this month's order before saying the link is over
-    if (OUTSIDE && b.state !== 'open' && CODE && !sessionStorage.getItem('dfo.next.' + CODE)) {
+    if (OUTSIDE && !b.personal && b.state !== 'open' && CODE && !sessionStorage.getItem('dfo.next.' + CODE)) {
       try { sessionStorage.setItem('dfo.next.' + CODE, '1'); } catch (e) {}
       return D.run('currentWindow', CODE).then(function (n) {
         if (n && n.code && n.code !== CODE) { D.store.set('dfo.code', n.code); location.replace(location.pathname + '?w=' + n.code); return; }
@@ -3064,12 +3080,12 @@ var DFORecipes = (function () {
   function noLoad(msg) { $('loading').querySelector('.spin').hidden = true; $('loadingText').textContent = msg; }
   if (OUTSIDE && !CODE) noLoad('Open the Order Now link from the order desk once, and this page will remember it.');
   else savedBoot().then(function (c) {
-    if (c && c.b && c.b.state === 'open' && c.b.window && (!c.b.window.closesAt || c.b.window.closesAt > Date.now()) && Date.now() - c.at < 14 * 864e5) { started = true; start(c.b); }
+    if (c && c.b && (c.b.personal ? Date.now() - c.at < 60 * 864e5 : c.b.state === 'open' && c.b.window && (!c.b.window.closesAt || c.b.window.closesAt > Date.now()) && Date.now() - c.at < 14 * 864e5)) { started = true; start(c.b); }
     D.run('teacherBoot', CODE).then(function (b) {
       saveBoot(b);
-      if (!started) { started = true; boot(b); return; }
-      if (b.state !== 'open') { dropBoot().then(function () { location.reload(); }); return; } // closed since the copy was saved
-      loadData(b); $('offNote').hidden = true;
+      if (!started) { started = true; boot(b); if (b.personal) applyWindows(b, true); return; }
+      if (b.state !== 'open' && !b.personal) { dropBoot().then(function () { location.reload(); }); return; } // closed since the copy was saved
+      loadData(b); $('offNote').hidden = true; if (b.personal) applyWindows(b, true);
     }).catch(function (e) {
       if (!started) noLoad(navigator.onLine === false ? 'No internet right now. Once this page has opened with signal, it also opens without.' : 'The page did not load: ' + e.message + ' Please reload.');
       else { $('offNote').hidden = false; }
@@ -3086,28 +3102,113 @@ var DFORecipes = (function () {
   }
   function start(b) {
     $('loading').hidden = true;
+    PERSONAL = !!b.personal; if (PERSONAL) ME = b.teacher.name;
     if (b.window) $('winName').textContent = b.window.name;
-    if (b.state !== 'open') {
+    if (b.state !== 'open' && !PERSONAL) {
       $('closedBox').hidden = false;
-      if (b.state === 'missing') { $('closedH').textContent = 'This link isn\'t working'; $('closedP').textContent = 'Please ask the order desk for this month\'s Order Now link.'; }
+      if (b.state === 'missing') { $('closedH').textContent = 'This link isn\'t working'; $('closedP').textContent = 'Please ask the order desk for your own Order Now link.'; }
       else if (b.state === 'not open yet') { $('closedH').textContent = 'Not open yet'; $('closedP').textContent = 'Ordering opens ' + b.window.opens + '.'; }
-      else { $('closedH').textContent = 'Ordering is closed'; $('closedP').textContent = 'This order closed ' + b.window.closes + '. If you still need something, please ask the order desk.'; }
+      else { $('closedH').textContent = 'Ordering is closed'; $('closedP').textContent = 'This order closed ' + b.window.closes + '. Ask the order desk for your own Order Now link. It works for every order, so you can keep it on your phone.'; }
       return;
     }
     loadData(b);
     $('v-open').hidden = false;
-    $('dueChip').hidden = false;
-    $('winWhen').innerHTML = 'Send by <b>' + esc(b.window.closes) + '</b>' + (OUTSIDE && b.window.closesAt ? '<span class="bell">Remind me</span>' : '');
-    CLOSES_AT = b.window.closesAt || 0;
-    if (OUTSIDE && CLOSES_AT) { var dc = $('dueChip'); dc.classList.add('tap'); dc.setAttribute('role', 'button'); dc.tabIndex = 0; }
-    CLOSES = b.window.closes;
+    if (PERSONAL) { $('whoChange').hidden = true; applyWindows(b, false, true); }
+    else { showWindow(b.window); pickName(b); }
+    renderWho(); renderDraft(); loadSent();
+    appStart();
+    if (idle() && !viewPicked) showView('recipes');
+  }
+  /** The heading and closing time for one order, or for none. */
+  function showWindow(w) {
+    CLOSES = w ? w.closes : ''; CLOSES_AT = w && w.closesAt || 0;
+    $('winName').textContent = w ? w.name : WINS.length ? 'Your orders' : 'Your kitchen';
+    var dc = $('dueChip'), tap = !!(OUTSIDE && CLOSES_AT);
+    dc.hidden = !w && !(idle() && NEXT);
+    $('winWhen').innerHTML = w ? 'Send by <b>' + esc(w.closes) + '</b>' + (tap ? '<span class="bell">Remind me</span>' : '') : NEXT ? 'Opens <b>' + esc(NEXT.opens) + '</b>' : '';
+    dc.classList.toggle('tap', tap);
+    if (tap) { dc.setAttribute('role', 'button'); dc.tabIndex = 0; } else { dc.removeAttribute('role'); dc.removeAttribute('tabindex'); }
+  }
+
+  // ---------- a teacher's own link: which orders are open for them ----------
+  function curWin() { return WINS.filter(function (w) { return w.id === WIN; })[0] || null; }
+  /** live: the server just said so (not the copy saved on the phone). */
+  function applyWindows(b, live, first) {
+    var now = Date.now(), was = api(), wasIdle = idle(), kept = D.store.get('dfo.win.' + CODE, ''), moved = 0;
+    WINS = (b.windows || []).filter(function (w) { return !w.closesAt || w.closesAt > now; }); NEXT = b.next || null;
+    var ids = WINS.map(function (w) { return w.id; });
+    if (ids.indexOf(WIN) < 0) WIN = ids.length === 1 ? ids[0] : ids.indexOf(kept) >= 0 ? kept : '';
+    if (live) { checkedAt = now; moved = rescue(ids); }
+    if (first || moved || was !== api()) useWindow(!first);
+    if (moved) D.say($('mineMsg'), 'The last order closed before you sent ' + moved + (moved === 1 ? ' item' : ' items') + ', so ' + (moved === 1 ? 'it is' : 'they are') + ' still on this list.');
+    renderWins();
+    if (wasIdle && !idle() && !viewPicked) showView('find');
+  }
+  /** Lists for orders that have closed: what was never sent goes back to the teacher's list. */
+  function rescue(openIds) {
+    var pre = 'dfo.draft.' + CODE + '.', back = [];
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf(pre) !== 0 || openIds.indexOf(k.slice(pre.length)) >= 0) return;
+        back = back.concat(D.store.get(k, [])); localStorage.removeItem(k);
+      });
+    } catch (e) { return 0; }
+    if (back.length) D.store.set('dfo.draft.' + CODE, D.store.get('dfo.draft.' + CODE, []).concat(back));
+    return back.length;
+  }
+  /** Each order has its own list. A list made before an order was open (or chosen) moves into it. */
+  function useWindow(reload) {
+    if (WIN) D.store.set('dfo.win.' + CODE, WIN);
+    var loose = 'dfo.draft.' + CODE;
+    draftKey = 'dfo.draft.' + api(); draft = D.store.get(draftKey, []);
+    if (draftKey !== loose) {
+      var early = D.store.get(loose, []);
+      if (early.length) { draft = draft.concat(early); D.store.set(draftKey, draft); D.store.set(loose, []); }
+    }
+    sentRows = []; sentCount = 0; sentMsg = ''; $('sentBanner').hidden = true; $('sentBox').hidden = true; $('doneBox').hidden = true; D.say($('mineMsg'), '');
+    renderDraft(); if (reload) loadSent();
+  }
+  function renderWins() {
+    showWindow(curWin());
+    $('winPick').hidden = WINS.length < 2;
+    $('winBtns').innerHTML = WINS.length < 2 ? '' : WINS.map(function (w) {
+      return '<button type="button" data-win="' + esc(w.id) + '" aria-pressed="' + (w.id === WIN) + '">' + esc(w.name) + '<small>Send by ' + esc(w.closes) + '</small></button>';
+    }).join('');
+    $('idleNote').hidden = !idle();
+    $('idleText').textContent = (NEXT ? NEXT.name + ' opens ' + NEXT.opens + '.' : 'No order is open for you right now.') + ' Pick recipes and build your list now. It stays on this phone, ready to send when ordering opens.';
+    renderSend();
+  }
+  function renderSend() {
+    var w = curWin();
+    $('send').disabled = idle();
+    $('sendLbl').textContent = idle() ? 'Not open yet' : PERSONAL && !w ? 'Choose an order' : WINS.length > 1 ? 'Send to ' + w.name : 'Send my list';
+  }
+  $('winBtns').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-win]'); if (!b || b.dataset.win === WIN) return;
+    WIN = b.dataset.win; useWindow(true); renderWins();
+    var again = $('winBtns').querySelector('[aria-pressed=true]'); if (again) again.focus();
+  });
+  /** The app can stay open for days on a phone, so it asks again when it comes back to the front. */
+  function checkWindows() {
+    if (!PERSONAL) return; checkedAt = Date.now();
+    D.run('teacherWindows', CODE).then(function (b) {
+      if (!b.personal) { dropBoot().then(function () { location.reload(); }); return; }
+      applyWindows(b, true);
+    }).catch(function () { /* no signal: try again next time */ });
+  }
+  function windowsStale() {
+    if (!PERSONAL || document.hidden) return;
+    var now = Date.now(), over = WINS.some(function (w) { return w.closesAt && w.closesAt < now; });
+    if (now - checkedAt > (over ? 60000 : 600000)) checkWindows();
+  }
+  document.addEventListener('visibilitychange', windowsStale); setInterval(windowsStale, 60000);
+
+  function pickName(b) {
     var saved = D.store.get('dfo.name', '');
     var opts = b.teachers.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
     $('who').innerHTML = '<option value="">Pick your name</option>' + opts + '<option value="' + OTHER + '">Someone else…</option>';
     if (saved && b.teachers.indexOf(saved) >= 0) $('who').value = saved;
     else if (saved) { $('who').value = OTHER; $('whoOther').value = saved; }
-    renderWho(); renderDraft(); loadSent();
-    appStart();
   }
 
   // ---------- name ----------
@@ -3287,7 +3388,7 @@ var DFORecipes = (function () {
   addEventListener('appinstalled', function () { $('installCard').hidden = true; });
   function showInstall(afterSend) {
     if (!OUTSIDE || standalone() || D.store.get('dfo.installNo', 0) > Date.now()) return;
-    if (!afterSend && D.store.get('dfo.visits', 0) < 2) return;
+    if (!afterSend && !PERSONAL && D.store.get('dfo.visits', 0) < 2) return; // a personal link is meant to be kept
     if (installEvt) { $('installText').textContent = 'One tap opens the order every month, even with bad signal.'; $('installBtn').hidden = false; }
     else if (isIOS) { $('installText').innerHTML = 'Tap the Share button <b aria-hidden="true">(square with an arrow)</b>, then <b>Add to Home Screen</b>. One tap opens the order every month.'; $('installBtn').hidden = true; }
     else return;
@@ -3304,7 +3405,7 @@ var DFORecipes = (function () {
     showInstall(); showOutbox(); flushOutbox();
     $('paste').hidden = !(navigator.clipboard && typeof navigator.clipboard.readText === 'function');
     $('photo').hidden = false; $('qtools').hidden = false;
-    if (SHARED) { $('q').value = SHARED; grow(); setTimeout(runFind, 50); SHARED = ''; }
+    if (SHARED) { viewPicked = true; showView('find'); $('q').value = SHARED; grow(); setTimeout(runFind, 50); SHARED = ''; }
   }
   $('paste').addEventListener('click', function () {
     navigator.clipboard.readText().then(function (t) {
@@ -3342,7 +3443,7 @@ var DFORecipes = (function () {
     var name = $('winName').textContent || 'Supply order', link = location.origin + location.pathname + '?w=' + CODE;
     var title = 'Send my Bronxdale supply order', start = CLOSES_AT - 30 * 60000;
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bronxdale Culinary Academy//Order//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-      'UID:order-' + CODE + '@bronxdale', 'DTSTAMP:' + icsTime(Date.now()), 'DTSTART:' + icsTime(start), 'DTEND:' + icsTime(CLOSES_AT),
+      'UID:order-' + api() + '@bronxdale', 'DTSTAMP:' + icsTime(Date.now()), 'DTSTART:' + icsTime(start), 'DTEND:' + icsTime(CLOSES_AT),
       'SUMMARY:' + title, 'DESCRIPTION:' + icsText(name + ' closes ' + CLOSES + '. Order here: ' + link), 'URL:' + link,
       'BEGIN:VALARM', 'TRIGGER:-PT1410M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(name + ' closes tomorrow'), 'END:VALARM',
       'BEGIN:VALARM', 'TRIGGER:-PT90M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(name + ' closes in 2 hours'), 'END:VALARM',
@@ -3553,7 +3654,7 @@ var DFORecipes = (function () {
   // ---------- order a recipe: one tap adds every ingredient; the same item twice adds to the amount ----------
   var recipes = DFORecipes.Browser({
     mount: $('paneRecipes'), ix: function () { return IX; }, bySku: function () { return BY_SKU; },
-    code: function () { return CODE; }, teacher: teacherName,
+    code: api, teacher: teacherName,
     count: function (n) { $('rtotal').textContent = '(' + n.toLocaleString() + ')'; },
     onAdd: function (lines, title) { // returns what was added, so Undo takes back only this recipe
       var did = lines.map(function (l) {
@@ -3587,10 +3688,13 @@ var DFORecipes = (function () {
   });
   document.querySelector('.viewtabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-view]'); if (!b) return;
-    var rec = b.dataset.view === 'recipes';
-    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    $('paneRecipes').hidden = !rec; $('paneFind').hidden = rec;
+    viewPicked = true; showView(b.dataset.view);
   });
+  function showView(v) {
+    var rec = v === 'recipes';
+    document.querySelectorAll('.viewtabs button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.view === v); });
+    $('paneRecipes').hidden = !rec; $('paneFind').hidden = rec;
+  }
 
   // ---------- my list ----------
   function saveDraft(added) {
@@ -3625,8 +3729,8 @@ var DFORecipes = (function () {
     $('sendFoot').hidden = !n;
     $('listTot').innerHTML = n ? listTotal() : ''; $('listTot').hidden = !$('listTot').innerHTML;
     if (n) $('barCount').textContent = n; else $('barCount').innerHTML = ICON.check;
-    $('barSub').textContent = n ? 'Not sent yet' : (sentCount ? sentCount + ' already sent' : '');
-    $('barGo').textContent = n ? 'Review & send' : 'See what I sent';
+    $('barSub').textContent = n ? (idle() ? 'Saved for the next order' : 'Not sent yet') : (sentCount ? sentCount + ' already sent' : '');
+    $('barGo').textContent = n ? (idle() ? 'Review' : 'Review & send') : 'See what I sent';
     $('bar').classList.toggle('show', n > 0 || sentCount > 0);
   }
   function linePack(it, unit) { return unit === 'piece' && it.count > 1 ? (it.size || '').toLowerCase() + ' each' : pack(it); } // "1 lb each", not "36 × 1 lb = 1 lb"
@@ -3649,7 +3753,7 @@ var DFORecipes = (function () {
     if (b.dataset.reportgo) {
       var txt = li.querySelector('[data-reporttext]').value.trim(); if (!txt) { li.querySelector('[data-reporttext]').focus(); return; }
       b.disabled = true;
-      D.run('reportItem', CODE, teacherName(), l.sku, txt).then(function () { l.reported = true; l.reportOpen = false; renderDraft(); })
+      D.run('reportItem', api(), teacherName(), l.sku, txt).then(function () { l.reported = true; l.reportOpen = false; renderDraft(); })
         .catch(function (err) { b.disabled = false; D.say($('mineMsg'), err.message, true); });
     }
   });
@@ -3683,19 +3787,22 @@ var DFORecipes = (function () {
       D.say($('mineMsg'), 'Please pick your name first.', true); return;
     }
     if (outbox()) { flushOutbox(true); return; }
-    if (!draft.length) return;
+    if (!draft.length || idle()) return;
+    if (PERSONAL && !WIN) { closeList(); $('winPick').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { $('winBtns').firstChild.focus(); }, 300); return; }
+    var to = api();
     $('send').disabled = true; D.say($('mineMsg'), 'Sending…');
     var payload = draft.map(function (l) { return { sku: l.sku || '', custom: l.custom || '', qty: Number(l.qty) || 1, unit: l.unit, note: l.note || '', said: l.said || '' }; });
-    var ids = draft.map(function (l) { return l.id; }), sig = JSON.stringify([name, payload]);
+    var ids = draft.map(function (l) { return l.id; }), sig = JSON.stringify([to, name, payload]);
     if (!lastSend || lastSend.sig !== sig) lastSend = { sig: sig, id: D.uid() + D.uid() };
     var sendId = lastSend.id;
-    D.run('submitOrder', CODE, name, payload, sendId).then(function (r) {
+    D.run('submitOrder', to, name, payload, sendId).then(function (r) {
       reqs = []; render(); $('q').value = ''; grow();
-      sent(r, name, ids);
+      sent(r, name, ids, to);
     }).catch(function (e) {
-      if (OUTSIDE && offline(e)) { D.store.set(outKey, { name: name, payload: payload, ids: ids, sendId: sendId }); showOutbox(); return; }
+      if (OUTSIDE && offline(e)) { D.store.set(outKey, { code: to, name: name, payload: payload, ids: ids, sendId: sendId }); showOutbox(); return; }
+      if (/window is closed/.test(e.message)) { D.say($('mineMsg'), 'This order just closed, so your list was not sent. It is saved on this phone.', true); if (PERSONAL) setTimeout(checkWindows, 4000); return; }
       D.say($('mineMsg'), 'We couldn\'t send your list. Check your internet and tap Send again. Your list is saved on this phone.', true);
-    }).then(function () { $('send').disabled = false; });
+    }).then(function () { renderSend(); });
   });
   var lastSend = null, outKey = 'dfo.outbox.' + CODE;
   function offline(e) { return navigator.onLine === false || /could not reach|failed to fetch|network/i.test(String(e && e.message || e)); }
@@ -3708,16 +3815,21 @@ var DFORecipes = (function () {
     var ob = outbox(); if (!ob) return;
     if (navigator.onLine === false && !byHand) return;
     $('send').disabled = true; D.say($('mineMsg'), 'Sending your saved list…');
-    D.run('submitOrder', CODE, ob.name, ob.payload, ob.sendId).then(function (r) {
-      D.store.set(outKey, null); sent(r, ob.name, ob.ids);
+    D.run('submitOrder', ob.code || CODE, ob.name, ob.payload, ob.sendId).then(function (r) {
+      D.store.set(outKey, null); sent(r, ob.name, ob.ids, ob.code || CODE);
     }).catch(function (e) {
       if (offline(e)) { showOutbox(); return; }
       D.store.set(outKey, null); D.say($('mineMsg'), 'Your saved list was not sent: ' + e.message, true);
-    }).then(function () { $('send').disabled = false; });
+    }).then(function () { renderSend(); });
   }
   if (OUTSIDE) { addEventListener('online', function () { flushOutbox(); }); setInterval(function () { if (outbox()) flushOutbox(); }, 30000); }
-  function sent(r, name, ids) {
-      draft = draft.filter(function (l) { return ids.indexOf(l.id) < 0; });
+  function sent(r, name, ids, to) {
+      var left = function (l) { return ids.indexOf(l.id) < 0; };
+      draft = draft.filter(left);
+      if (to !== api()) { // it was for another of their orders
+        D.store.set('dfo.draft.' + to, D.store.get('dfo.draft.' + to, []).filter(left)); saveDraft();
+        D.say($('mineMsg'), 'Your saved list for the other order was sent.'); return;
+      }
       D.say($('mineMsg'), '');
       $('doneText').textContent = 'Sent ' + r.count + ' new item' + (r.count === 1 ? '' : 's') + ' to the order desk. Thank you, ' + callName(name) + '!';
       var t = new Date(), hh = t.getHours() % 12 || 12, mm = ('0' + t.getMinutes()).slice(-2), ap = t.getHours() < 12 ? 'AM' : 'PM';
@@ -3730,8 +3842,9 @@ var DFORecipes = (function () {
 
   // ---------- already sent ----------
   function loadSent() {
-    var name = teacherName(); loadLast(name); loadFavs(name); if (!name) { sentCount = 0; $('sentBox').hidden = true; renderDraft(); return; }
-    D.run('mySentLines', CODE, name).then(function (rows) {
+    var name = teacherName(), at = api(); loadLast(name); loadFavs(name); if (!name) { sentCount = 0; $('sentBox').hidden = true; renderDraft(); return; }
+    D.run('mySentLines', api(), name).then(function (rows) {
+      if (at !== api()) return;
       sentCount = rows.length; sentRows = rows; sentRows0 = {}; rows.forEach(function (x) { sentRows0[x.id] = x.qty; });
       $('sentBanner').hidden = !rows.length;
       var nItems = rows.length + ' item' + (rows.length === 1 ? '' : 's');
@@ -3756,12 +3869,12 @@ var DFORecipes = (function () {
   }
   function saveSent(l, li) {
     if (l.qty0 == null) l.qty0 = l.saved != null ? l.saved : (sentRows0[l.id] != null ? sentRows0[l.id] : l.qty);
-    clearTimeout(sentTimers[l.id]);
+    clearTimeout(sentTimers[l.id]); var at = api();
     var s = li.querySelector('[data-saved]'); if (s) s.textContent = '';
     sentTimers[l.id] = setTimeout(function () {
       if (s) s.textContent = 'Saving…';
       var was = l.saved != null ? l.saved : l.qty0;
-      D.run('changeSentLine', CODE, teacherName(), l.id, l.qty).then(function (q) {
+      D.run('changeSentLine', at, teacherName(), l.id, l.qty).then(function (q) {
         l.qty = q; l.saved = q;
         if (s) s.innerHTML = was != null && was !== q ? '✓ Changed from ' + esc(D.fmtQty(was)) + ' to ' + esc(D.fmtQty(q)) + '. <button type="button" class="link" data-undosent="' + esc(String(was)) + '">Undo</button>' : '✓ Saved';
       })
@@ -3788,14 +3901,14 @@ var DFORecipes = (function () {
     var on = !isFav(it.sku), entry = { sku: it.sku, desc: it.desc, qty: Number(l.qty) || 1, unit: l.unit === 'piece' ? 'piece' : 'case' };
     favs = on ? favs.concat([entry]) : favs.filter(function (f) { return f.sku !== it.sku; });
     renderDraft(); renderSent(); renderUsual(); if (after) after();
-    D.run('setFavorite', CODE, name, entry, on).catch(function (err) {
+    D.run('setFavorite', api(), name, entry, on).catch(function (err) {
       favs = on ? favs.filter(function (f) { return f.sku !== it.sku; }) : favs.concat([entry]);
       renderDraft(); renderSent(); renderUsual(); D.say($('mineMsg'), 'That wasn\'t saved. Check your internet and try again.', true);
     });
   }
   function loadFavs(name) {
     favs = []; renderUsual(); if (!name) return;
-    D.run('myFavorites', CODE, name).then(function (f) { if (name !== teacherName()) return; favs = f || []; renderUsual(); renderDraft(); renderSent(); }).catch(function () { });
+    D.run('myFavorites', api(), name).then(function (f) { if (name !== teacherName()) return; favs = f || []; renderUsual(); renderDraft(); renderSent(); }).catch(function () { });
   }
   function renderUsual() {
     var list = favs.filter(function (f) { return BY_SKU[f.sku]; });
@@ -3829,7 +3942,7 @@ var DFORecipes = (function () {
   function loadLast(name) {
     last = null; $('redo').hidden = true; $('redoDone').hidden = true;
     if (!name) return;
-    D.run('myLastOrder', CODE, name).then(function (o) {
+    D.run('myLastOrder', api(), name).then(function (o) {
       if (name !== teacherName()) return;
       if (!o || !o.lines || !o.lines.length) { seedSchool(); return; }
       redoMode = 'last'; $('redoTitle').textContent = 'Order what you got last time';
@@ -3899,7 +4012,7 @@ var DFORecipes = (function () {
     var id = b.closest('li').dataset.id;
     D.confirmBox('It comes off the order you already sent.', 'Remove it').then(function (ok) {
       if (!ok) return;
-      D.run('takeBackLine', CODE, id).then(loadSent).catch(function (err) { D.say($('mineMsg'), err.message, true); $('sendFoot').hidden = false; });
+      D.run('takeBackLine', api(), id).then(loadSent).catch(function (err) { D.say($('mineMsg'), err.message, true); $('sendFoot').hidden = false; });
     });
   });
   addEventListener('keydown', function (e) {
