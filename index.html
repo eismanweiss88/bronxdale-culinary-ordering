@@ -2352,6 +2352,155 @@ var DFO = (function () {
 })();
 </script>
 
+<script>
+/* Recipe amounts: turns a recipe line ("2 cups rice") into how much of a Driscoll's item to order.
+   Shared by the teacher page and the recipe build checks (same code, so the checks test what teachers get).
+   Ingredient table entry (from recipeIngredients_()): [name, diet, sku, search words, pantry, note, conv]
+   conv: { d: ounces per cup, w: ounces per one counted thing, u: {unit: [amount, 'oz'|'floz'|'ct'|'pc' (pc = pieces of the Driscoll's item, like one can)]}, liq: 1 if a liquid,
+           pk: {pack text: [pieces per case, amount per piece, 'oz'|'floz'|'ct']} for packs the parser can't read } */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DFOAmounts = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  var W = { oz: 1, lb: 16, g: 0.03527, kg: 35.27 };
+  var V = { tsp: 1 / 6, tbsp: 0.5, cup: 8, 'fl oz': 1, pt: 16, qt: 32, gal: 128, ml: 0.0338, l: 33.8, pinch: 1 / 96 };
+  var PACKU = { LB: [16, 'oz'], LBS: [16, 'oz'], LBA: [16, 'oz'], '#': [16, 'oz'], OZ: [1, 'oz'], G: [0.03527, 'oz'], GM: [0.03527, 'oz'], GR: [0.03527, 'oz'],
+    KG: [35.27, 'oz'], KILO: [35.27, 'oz'], GAL: [128, 'floz'], GL: [128, 'floz'], QT: [32, 'floz'], PT: [16, 'floz'], PINT: [1, 'ct'], PINTS: [1, 'ct'],
+    L: [33.8, 'floz'], LT: [33.8, 'floz'], LTR: [33.8, 'floz'], ML: [0.0338, 'floz'], CT: [1, 'ct'], COUNT: [1, 'ct'], EA: [1, 'ct'], EACH: [1, 'ct'],
+    PC: [1, 'ct'], PCS: [1, 'ct'], DOZ: [12, 'ct'], DZ: [12, 'ct'], BNCH: [1, 'ct'], BUNCH: [1, 'ct'], HEAD: [1, 'ct'], LOAF: [1, 'ct'] };
+  var UNITRX = '(LBS|LBA|LB|#|OZ|GM|GR|G|KG|KILO|GAL|GL|QT|PINTS|PINT|PT|LTR|LT|ML|L|CT|COUNT|EACH|EA|PCS|PC|DOZ|DZ|BNCH|BUNCH|HEAD|LOAF)';
+
+  /** "6/96 OZ" -> {per: 6, n: 96, u: 'oz'}: per = pieces in a case, n u = what one piece holds. null if unreadable. */
+  function parsePack(text, liq) {
+    var s = String(text || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    var N = '(\\d*\\.?\\d+(?:-\\d*\\.?\\d+)?)', E = '(?:AVG|UP)?(?![A-Z])';
+    var num = function (t) { var r = String(t).split('-'); return r.length > 1 ? (+r[0] + +r[1]) / 2 : +r[0]; };
+    var m, per, n, u;
+    if ((m = s.match(/^(\d+)\s*\/\s*#\s*10\b/))) return { per: +m[1], n: liq ? 104 : 106, u: liq ? 'floz' : 'oz' };
+    s = s.replace(/(\d)Z\b/, '$1 OZ').replace(/(\d)\s*AVG\b/, '$1 LB');
+    if ((m = s.match(new RegExp('^(\\d+)\\s*/\\s*' + N + '\\s*/\\s*' + N + '\\s*' + UNITRX + E)))) {
+      per = +m[1]; var a = num(m[2]), b = num(m[3]); n = a < b ? a / b : a * b; u = m[4];
+    } else if ((m = s.match(new RegExp('^(\\d*\\.?\\d+)\\s*/\\s*' + N + '\\s*' + UNITRX + E)))) {
+      per = +m[1]; n = num(m[2]); u = m[3];
+      if (per !== Math.floor(per)) return null;
+    } else if ((m = s.match(new RegExp('^(\\d*\\.?\\d+)\\s*/\\s*' + UNITRX + E)))) {
+      per = +m[1]; n = 1; u = m[2];
+      if (/^(LBS?|#)$/.test(u)) { n = per; per = 1; }      // "2.2/LB" = one 2.2 lb piece
+    } else return null;
+    if (!(per >= 1) || per !== Math.floor(per) || !(n > 0)) return null;
+    var pu = PACKU[u]; n = n * pu[0]; u = pu[1];
+    if (u === 'oz' && liq) u = 'floz';
+    return { per: per, n: n, u: u };
+  }
+  function packFor(item, conv) {
+    var t = String(item.pack || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    if (conv && conv.pk && conv.pk[t]) { var f = conv.pk[t]; return { per: f[0], n: f[1], u: f[2] }; }
+    return parsePack(t, conv && conv.liq);
+  }
+  /** amount + recipe unit -> {q, u} in oz, floz or ct */
+  function canon(amt, unit, conv) {
+    conv = conv || {};
+    var cu = conv.u || {};
+    if (cu[unit]) return { q: amt * cu[unit][0], u: cu[unit][1] };
+    if (W[unit]) return { q: amt * W[unit], u: conv.liq ? 'floz' : 'oz' };
+    if (V[unit]) return { q: amt * V[unit], u: 'floz' };
+    if ((unit === 'piece' || unit === '') && cu.each) return { q: amt * cu.each[0], u: cu.each[1] };
+    return { q: amt, u: 'ct' };
+  }
+  function toUnit(c, want, conv) {
+    if (!c) return null;
+    if (c.u === want) return c.q;
+    var d = conv.d, w = conv.w;
+    if (c.u === 'floz' && want === 'oz') return conv.liq ? c.q : d ? c.q * d / 8 : null;
+    if (c.u === 'oz' && want === 'floz') return c.q;
+    if (c.u === 'ct' && (want === 'oz' || want === 'floz')) return w ? c.q * w : null;
+    if (c.u === 'oz' && want === 'ct') return w ? c.q / w : null;
+    if (c.u === 'floz' && want === 'ct') return w ? (conv.liq ? c.q : d ? c.q * d / 8 : null) / w : null;
+    return null;
+  }
+  function round1(x) { return Math.round(x * 10) / 10; }
+  function measureText(q, u) {
+    if (u === 'oz') return q >= 16 ? round1(q / 16) + ' lb' : round1(q) + ' oz';
+    if (u === 'floz') return q >= 128 ? round1(q / 128) + ' gal' : q >= 16 ? round1(q / 8) + ' cups' : round1(q) + ' fl oz';
+    return round1(q) + '';
+  }
+  function pieceText(p) {
+    if (p.u === 'ct') return p.n === 1 ? '' : p.n + ' ct';
+    return measureText(p.n, p.u);
+  }
+
+  /**
+   * How much to order for one ingredient.
+   * parts: [[amount|null, unit], ...] for this ingredient in the recipe, already scaled to the servings wanted.
+   * item: catalog item {pack}; conv: the ingredient's conversions; piecesOK: Driscoll's sells single pieces.
+   * Returns {qty, unit: 'piece'|'case', exact, need (text), pack (text), big (true when the smallest order is much more than needed)}
+   */
+  function orderFor(parts, item, conv, piecesOK) {
+    conv = conv || {};
+    var p = packFor(item, conv);
+    var res = { qty: 1, unit: p && p.per > 1 && piecesOK ? 'piece' : 'case', exact: false, need: '', pack: '', big: false };
+    if (!p) return res;
+    var total = 0, ok = true, any = false;
+    parts.forEach(function (x) {
+      if (x[0] == null) return;
+      any = true;
+      var c = canon(x[0], x[1], conv);
+      var q = c.u === 'pc' ? c.q * p.n : toUnit(c, p.u, conv);
+      if (q == null) ok = false; else total += q;
+    });
+    if (!any || !ok || !(total > 0)) return res;
+    var pieces = total / p.n;
+    res.exact = true;
+    res.need = p.u === 'ct' ? null : measureText(total, p.u);
+    if (piecesOK && p.per > 1) { res.qty = Math.max(1, Math.ceil(pieces - 0.03)); res.unit = 'piece'; }
+    else { res.qty = Math.max(1, Math.ceil(pieces / p.per - 0.03)); res.unit = 'case'; }
+    var got = res.qty * (res.unit === 'case' ? p.per : 1) * p.n;
+    res.ratio = got / total;
+    res.big = res.ratio >= 4 && (p.u === 'ct' ? got >= 6 : got >= (p.u === 'oz' ? 48 : 64));
+    res.pieceSize = pieceText(p); res.per = p.per;
+    return res;
+  }
+
+  function amountText(amt, unit) {
+    if (amt == null) return 'to taste';
+    var n = Math.round(amt * 100) / 100;
+    var frac = { 0.13: '⅛', 0.25: '¼', 0.5: '½', 0.75: '¾', 0.33: '⅓', 0.67: '⅔', 0.38: '⅜', 0.63: '⅝', 0.88: '⅞' };
+    var whole = Math.floor(n), part = Math.round((n - whole) * 100) / 100;
+    var t = frac[part] ? (whole ? whole + ' ' : '') + frac[part] : String(n);
+    var plural = n > 1 && unit && /^(cup|clove|bunch|sprig|stalk|slice|can|piece|pinch)$/.test(unit);
+    return t + (unit && unit !== 'each' ? ' ' + unit + (plural ? (unit === 'pinch' || unit === 'bunch' ? 'es' : 's') : '') : '');
+  }
+  function nearest(x) { // cups the way a measuring cup shows them
+    var w = Math.floor(x), best = 0, opts = [0, 0.25, 0.33, 0.5, 0.67, 0.75, 1];
+    opts.forEach(function (o) { if (Math.abs(x - w - o) < Math.abs(x - w - best)) best = o; });
+    return w + best;
+  }
+  /** Big amounts in the measures a cook would reach for: 33 tsp -> about ⅔ cup, 18 cups -> 1 gal ½ qt, 40 oz -> 2½ lb. */
+  function kitchenText(amt, unit) {
+    if (amt == null) return 'to taste';
+    var T = { tsp: 1, tbsp: 3, cup: 48, qt: 192, gal: 768 }, t = T[unit] ? amt * T[unit] : 0;
+    if (t >= 768) { var q = Math.round(t / 192 * 2) / 2, g = Math.floor(q / 4); q -= g * 4; return g + ' gal' + (q ? ' ' + amountText(q, 'qt') : ''); }
+    if (t >= 192) { var c = Math.round(t / 48 * 2) / 2, qt = Math.floor(c / 4); c -= qt * 4; return qt >= 4 ? '1 gal' : qt + ' qt' + (c ? ' ' + amountText(c, 'cup') : ''); }
+    if (t >= 12) return amountText(nearest(t / 48), 'cup');
+    if (t >= 3) return amountText(Math.round(t / 3 * 2) / 2, 'tbsp');
+    if (t) return amountText(Math.round(t * 4) / 4 || 0.25, 'tsp');
+    if (unit === 'oz' && amt >= 16) { amt = amt / 16; unit = 'lb'; }
+    if (unit === 'lb') return amountText(amt >= 2 ? Math.round(amt * 4) / 4 : amt, 'lb');
+    if (unit === 'clove' && amt >= 12) return Math.round(amt) + ' cloves (about ' + amountText(nearest(amt / 96), 'cup') + ' chopped)';
+    return amountText(/^(each|can|slice|piece|stalk|sprig|bunch|)$/.test(unit || '') && amt >= 10 ? Math.ceil(amt - 0.1) : amt, unit);
+  }
+  /** Nice scaling: keeps small counts whole where a cook would. */
+  function scale(amt, unit, f) {
+    if (amt == null) return null;
+    var x = amt * f;
+    if (/^(each|clove|can|slice|piece|stalk|sprig|bunch)$/.test(unit || 'each')) return x < 1 ? Math.round(x * 4) / 4 || 0.25 : Math.round(x * 2) / 2;
+    if (unit === 'tsp' || unit === 'tbsp' || unit === 'cup') return Math.round(x * 8) / 8 || 0.125;
+    return Math.round(x * 100) / 100;
+  }
+  return { parsePack: parsePack, packFor: packFor, canon: canon, toUnit: toUnit, orderFor: orderFor, amountText: amountText, kitchenText: kitchenText, scale: scale, measureText: measureText };
+});
+</script>
+
 <style>
 /* Recipe library. Colors are variables so they can follow the page's own look. */
 .rk{--rk-bg:#09090a;--rk-panel:#161618;--rk-line:#26272b;--rk-line2:#45484d;--rk-ink:#eeeff1;--rk-soft:#d6d9dd;--rk-mute:#b6babf;--rk-accent:#d5d8dc;--rk-accentink:#0a0a0b;--rk-kicker:#c9cdd2;--rk-err:#f08b7b;
@@ -2395,6 +2544,8 @@ var DFO = (function () {
 .rk-one{display:flex;flex-direction:column;gap:14px}
 .rk-one h2{margin:0;font-size:30px;line-height:1.1}.rk-one h3{margin:8px 0 0;font-size:21px}.rk-one p{margin:0}
 .rk-ahead{border-radius:12px;background:#33261a;color:#f6dcb8;padding:12px 14px}
+.rk-badge.pork{background:#4a1f22;color:#ffc9c4}.rk-badge.allergy{background:#3b3413;color:#f3df8e}
+.rk-changed{border-radius:12px;border:1px solid var(--rk-line2);padding:12px 14px}
 .rk-tip{border-radius:12px;background:var(--rk-panel);padding:12px 14px}
 .rk-batch{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px;background:var(--rk-panel);padding:12px 14px}
 .rk-qtyrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -2418,6 +2569,7 @@ var DFO = (function () {
 .rk-h,.rk-card h3,.rk-one h2,.rk-one h3,.rk-form h2,.rk-askbox h2,.rk-mine h3{font-family:var(--display,inherit);font-weight:400;letter-spacing:.02em}
 .rk-h{font-size:28px}.rk-card h3{font-size:25px}
 .rk-cost b{color:var(--rk-ink)}
+.rk-batch .rk-qtyrow{flex:none;flex-wrap:nowrap}.rk-batch .rk-qtyrow input{width:64px}.rk-batch{flex-wrap:nowrap}
 body:has(.bar.show) .rk-sticky{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .rk-mine{display:flex;flex-direction:column;gap:10px;margin-top:6px}.rk-mine h3{margin:0;font-size:20px}
 .rk-req{border:1px solid var(--rk-line);border-radius:14px;background:var(--rk-panel);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -2428,95 +2580,29 @@ body:has(.bar.show) .rk-sticky{padding-bottom:calc(88px + env(safe-area-inset-bo
 /* Recipe library for the Order Now page: browse recipes, then add every ingredient to "My list" in one tap.
    Data comes from the server (RecipeIndex.js + RecipeData*.js). Each ingredient has a catalog item # picked
    when the library was built; if a new month's catalog drops that item, the page looks for a close match by
-   the ingredient's search words, and if nothing is close the ingredient goes to the order desk as a note. */
+   the ingredient's search words, and if nothing is close the ingredient goes to the order desk as a note.
+   Order amounts come from DFOAmounts (RecipeAmounts.html, include it before this file): pieces where the
+   catalog pack splits into pieces, whole cases where it doesn't. Pantry items (spices, salt, oil...) that
+   Driscoll's doesn't sell, or sells only in packs far bigger than the recipe needs, go on the order as notes
+   with the amount. */
 var DFORecipes = (function () {
   var D = DFO, esc = D.esc;
   // recipe array positions
-  var ID = 0, TITLE = 1, CUISINE = 2, COURSE = 3, ABOUT = 4, SERVES = 5, MIN = 6, AHEAD = 7, LEVEL = 8, INGS = 9, STEPS = 10, TIP = 11, SRC = 12, URL = 13, FLAGS = 14;
+  var ID = 0, TITLE = 1, CUISINE = 2, COURSE = 3, ABOUT = 4, SERVES = 5, MIN = 6, AHEAD = 7, LEVEL = 8, INGS = 9, STEPS = 10, TIP = 11, SRC = 12, URL = 13, FLAGS = 14, CHANGED = 15, JOBS = 16, PLANB = 17;
+  var F_HALAL = 1, F_VEG = 2, F_PORK = 8, F_NUTS = 16, F_PEANUTS = 32, F_SESAME = 64;
+  var ALLERGENS = [[128, 'milk'], [256, 'eggs'], [512, 'wheat'], [1024, 'soy'], [2048, 'fish'], [4096, 'shellfish'], [F_SESAME, 'sesame'], [F_PEANUTS, 'peanuts'], [F_NUTS, 'tree nuts']];
+  var CLASS = 45; // minutes
+  var USUAL = 100; // most classes here cook for 80 to 100
   // ingredient array positions
-  var I_NAME = 0, I_DIET = 1, I_SKU = 2, I_Q = 3, I_STAPLE = 4, I_NOTE = 5;
-  var STUDENT_CUISINES = ['Dominican', 'Puerto Rican', 'Black American', 'Yemeni', 'Guyanese', 'Pakistani', 'Bangladeshi', 'Albanian'];
+  var I_NAME = 0, I_DIET = 1, I_SKU = 2, I_Q = 3, I_STAPLE = 4, I_NOTE = 5, I_CONV = 6;
+  var A = DFOAmounts, SHELF_RATIO = 20, SERVE_KEY = 'dfo.recipeServings';
+  var SERVE_OPTS = [4, 6, 8, 10, 12, 15, 16, 18, 20, 24, 25, 28, 30, 32, 35, 40, 50, 60, 70, 80, 90, 100];
+  var STUDENT_CUISINES = ['Bronx Classics', 'Dominican', 'Puerto Rican', 'Jamaican', 'Black American', 'Yemeni', 'Garifuna', 'Mexican', 'Guyanese', 'Pakistani', 'Bangladeshi', 'Albanian'];
   var COURSES = ['Breakfast', 'Main', 'Side', 'Soup', 'Salad', 'Snack', 'Dessert', 'Drink', 'Bread'];
   var PAGE = 24;
 
   function normText(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-
-  // ---------- amounts ----------
-  var W = { oz: 1, lb: 16, g: 0.03527, kg: 35.27 };              // weight in ounces
-  var V = { tsp: 1 / 6, tbsp: 0.5, cup: 8, 'fl oz': 1, pt: 16, qt: 32, gal: 128, ml: 0.0338, l: 33.8 }; // volume in fluid ounces
-  var C = { each: 1, piece: 1, slice: 1, dozen: 12, can: 1, bunch: 1, sprig: 1, stalk: 1 };
-  // rough weight of one "each" for produce bought by weight
-  var EACH_OZ = { onion: 8, 'onion-red': 8, 'onion-white': 8, potato: 8, 'potato-red': 6, 'sweet-potato': 10, yam: 16, yuca: 16, 'yuca-frozen': 16,
-    tomato: 6, 'tomato-plum': 3, 'pepper-green': 6, 'pepper-red': 6, 'pepper-yellow': 6, carrot: 3, 'plantain-green': 10, 'plantain-ripe': 10,
-    'plantain-frozen': 10, 'green-banana': 5, banana: 5, eggplant: 16, zucchini: 7, 'squash-yellow': 7, eddo: 6, cucumber: 10, jalapeno: 0.7,
-    'scotch-bonnet': 0.4, 'green-chili': 0.2, 'chili-long-hot': 1, 'aji-dulce': 0.5, chayote: 9, poblano: 4, tomatillo: 1.5, 'tomato-green': 6,
-    leek: 9, mango: 12, lime: 2, lemon: 3, garlic: 0.18 };
-  // produce sold by the bunch or head: how many of what the recipe counts come in one
-  var PER_BUNCH = { stalk: 8, sprig: 12 }, EACH_PER_BUNCH = { scallion: 7, leek: 3, radish: 9 };
-  var CAN_OZ = 15; // an ordinary can
-  function amountText(amt, unit) {
-    if (amt == null) return 'to taste';
-    var n = Math.round(amt * 100) / 100;
-    var frac = { 0.25: '¼', 0.5: '½', 0.75: '¾', 0.33: '⅓', 0.67: '⅔' };
-    var whole = Math.floor(n), part = Math.round((n - whole) * 100) / 100;
-    var t = frac[part] ? (whole ? whole + ' ' : '') + frac[part] : String(n);
-    return t + (unit && unit !== 'each' ? ' ' + unit : '');
-  }
-  function sizeOf(sizeText) { // "5 LB", "32 OZ", "1 GAL", "1/2 GAL", "#10", "DOZ", "12 CT", "BNCH"
-    var s = String(sizeText || '').toUpperCase().replace(/\s+/g, ' ').trim();
-    if (/^#\s*10\b/.test(s)) return { w: 106, v: 104 };
-    var m = s.match(/^(\d*\.?\d+\s*[\/-]\s*\d*\.?\d+|\d*\.?\d+)?\s*(LBS?|#|OZ|GAL|GL|QT|PINTS?|PT|LT|LTR|L|ML|KG|KILO|G|GM|GR|DOZ|DZ|CT|CNT|COUNT|EA|EACH|BNCH|BUNCH|HEAD|PCS?)(?![A-Z])/);
-    if (!m) return null;
-    var n = 1;
-    if (m[1]) { // "1/2 GAL" is a half; "5-6 CT" and "40/48 CT" are ranges
-      var p = m[1].split(/\s*[\/-]\s*/).map(Number);
-      n = p.length < 2 ? p[0] : m[1].indexOf('/') > 0 && p[0] < p[1] && [2, 3, 4, 8].indexOf(p[1]) >= 0 ? p[0] / p[1] : (p[0] + p[1]) / 2;
-    }
-    var u = m[2];
-    if (u === 'LB' || u === 'LBS' || u === '#') return { w: n * 16 };
-    if (u === 'OZ') return { w: n, v: n };
-    if (u === 'KG' || u === 'KILO') return { w: n * 35.27 };
-    if (u === 'G' || u === 'GM' || u === 'GR') return { w: n * 0.03527 };
-    if (u === 'GAL' || u === 'GL') return { v: n * 128 };
-    if (u === 'QT') return { v: n * 32 };
-    if (u === 'PT' || u === 'PINT' || u === 'PINTS') return { v: n * 16 };
-    if (u === 'BNCH' || u === 'BUNCH' || u === 'HEAD') return { c: n, bunch: true };
-    if (u === 'LT' || u === 'LTR' || u === 'L') return { v: n * 33.8 };
-    if (u === 'ML') return { v: n * 0.0338 };
-    if (u === 'DOZ' || u === 'DZ') return { c: n * 12 };
-    return { c: n };
-  }
-  function need(key, amt, unit) { // returns {w|v|c: amount}
-    if (amt == null) return null;
-    if (W[unit]) return { w: amt * W[unit] };
-    if (V[unit]) return { v: amt * V[unit] };
-    if (unit === 'clove') return { w: amt * 0.18, c: amt };
-    if (C[unit] != null) { var o = { c: amt * C[unit] }; if (EACH_OZ[key] && unit !== 'dozen') o.w = amt * EACH_OZ[key]; return o; }
-    return null;
-  }
-  // how much of the item's own measure (w, v or c) is needed: {want, per, exact}; null when they can't be compared
-  function compare(key, amt, unit, sz) {
-    var n = need(key, amt, unit); if (!n) return null;
-    if (sz.bunch) { var k = PER_BUNCH[unit] || (unit === 'each' && EACH_PER_BUNCH[key]); if (k) return { want: amt / k, per: sz.c, exact: true }; }
-    if (unit === 'can' && sz.w) return sz.w <= 36 ? { want: amt, per: 1, exact: true } : { want: amt * CAN_OZ, per: sz.w, exact: false };
-    var hit = ['w', 'v', 'c'].filter(function (m) { return n[m] != null && sz[m]; })[0];
-    if (hit) return { want: n[hit], per: sz[hit], exact: true };
-    if (n.v != null && sz.w) return { want: n.v * 0.9, per: sz.w, exact: false }; // cups of something sold by weight: a little generous
-    return null;
-  }
-  /** How much of a catalog item to order for `amt unit` of an ingredient. Returns {qty, unit:'case'|'piece', exact} */
-  function orderAmount(key, amt, unit, it) {
-    var canPiece = it.count > 1;
-    var dflt = { qty: 1, unit: canPiece ? 'piece' : 'case', exact: false };
-    var sz = sizeOf(it.size || it.pack), m = sz && compare(key, amt, unit, sz);
-    if (!m) return dflt;
-    var want = m.want, per = m.per;
-    var pieces = Math.max(1, Math.ceil(want / per - 0.05));
-    if (canPiece && pieces < it.count) return { qty: pieces, unit: 'piece', exact: m.exact };
-    var perCase = per * (canPiece ? it.count : 1);
-    return { qty: Math.max(1, Math.ceil(want / perCase - 0.05)), unit: 'case', exact: m.exact };
-  }
 
   /** A stand-in for an item that left the list, only when the search is sure and the item really is that kind of thing
       (never butter for "salt bulk", or a patty that isn't halal). Otherwise the ingredient goes to the desk as a note. */
@@ -2529,8 +2615,8 @@ var DFORecipes = (function () {
   function costText(lines) { // what the ticked lines come to, from the list's own prices
     var sum = 0, about = false, missing = 0;
     lines.forEach(function (l) {
-      if (!l.on || l.skip) return;
-      var c = l.item && OrderSearch.costOf(l.item, l.qty, l.unit);
+      if (!l.on || l.skip || l.dup != null || (l.asNote && l.pantry)) return; // pantry notes aren't bought for the recipe
+      var c = l.item && !l.asNote && OrderSearch.costOf(l.item, l.qty, l.unit);
       if (c && c.total) { sum += c.total; if (c.about) about = true; } else missing++;
     });
     return sum ? (about || missing ? 'About ' : '') + '<b>' + esc(OrderSearch.money(sum)) + '</b>' + (missing ? ', plus ' + missing + (missing === 1 ? ' item' : ' items') + ' without a price' : '') : '';
@@ -2544,10 +2630,13 @@ var DFORecipes = (function () {
   function Browser(opts) {
     // opts: { mount, ix(), bySku(), onAdd(lines, label) -> undo token, onUndo(token), count(n), code(), teacher() }
     var R = [], ING = {}, ready = false, resolved = {};
-    var state = { view: 'list', q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, shown: PAGE, open: null, batches: 1, more: false };
+    var state = { view: 'list', q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, nonuts: false, shown: PAGE, open: null, more: false, servings: savedServings(), oneServ: 0 };
     var added = {}; // recipe id -> {token, text}
     var reqs = null, reqMsg = '', reqErr = false, draftReq = {};
     var mount = opts.mount;
+    function savedServings() { try { var v = localStorage.getItem(SERVE_KEY); return v == null ? USUAL : parseInt(v, 10) || 0; } catch (e) { return USUAL; } }
+    function saveServings(n) { try { localStorage.setItem(SERVE_KEY, String(n || 0)); } catch (e) { } }
+    function servingsFor(r) { return state.servings || r[SERVES] || 4; }
 
     var loading = null;
     function load() { return loading || (loading = fetchAll().then(function () { loading = null; })); }
@@ -2579,34 +2668,44 @@ var DFORecipes = (function () {
       resolved[key] = it ? { item: it, rematched: re } : null;
       return resolved[key];
     }
-    function stock(r) { // "4 of 5 ingredients from Driscoll's"
-      if (r.stock) return r.stock;
-      var all = 0, have = 0;
-      r[INGS].forEach(function (g) { var d = ING[g[0]]; if (!d || d[I_STAPLE]) return; all++; if (itemFor(g[0])) have++; });
-      var miss = all - have;
-      r.stock = have + ' of ' + all + ' ingredients from Driscoll\'s' + (miss ? ', ' + miss + (miss === 1 ? ' goes' : ' go') + ' to the order desk as ' + (miss === 1 ? 'a note' : 'notes') : '');
-      return r.stock;
+    function about(r) { // {stock: "All 5 main ingredients from Driscoll's · 3 pantry items go on the order as notes", cost}, for the servings chosen
+      var sv = servingsFor(r); if (r.info && r.info.sv === sv) return r.info;
+      var lines = plan(r, sv).filter(function (l) { return !l.skip && l.dup == null; });
+      var main = lines.filter(function (l) { return !l.pantry; }), miss = main.filter(function (l) { return !l.item; }).length;
+      var notes = lines.filter(function (l) { return l.pantry && l.asNote; }).length;
+      r.info = { sv: sv, cost: costText(lines), stock: (miss ? (main.length - miss) + ' of ' + main.length + ' main ingredients from Driscoll\'s; ' + miss + (miss === 1 ? ' goes to the order desk as a note' : ' go to the order desk as notes') : 'All ' + main.length + ' main ingredients from Driscoll\'s') +
+        (notes ? ' · ' + notes + (notes === 1 ? ' pantry item goes' : ' pantry items go') + ' on the order as ' + (notes === 1 ? 'a note' : 'notes') : '') };
+      return r.info;
     }
 
-    function plan(r, batches) {
+    /** Lines for a recipe at a number of servings: what it orders and what goes as a note. */
+    function plan(r, servings) {
+      var f = servings / (r[SERVES] || 4), parts = {}, first = {};
+      r[INGS].forEach(function (g) { (parts[g[0]] = parts[g[0]] || []).push([g[1] == null ? null : g[1] * f, g[2]]); });
       return r[INGS].map(function (g, k) {
-        var key = g[0], d = ING[key] || [key, 'plant', '', key, 0, ''];
-        var amt = g[1] == null ? null : g[1] * batches, unit = g[2];
-        var line = { k: k, key: key, name: d[I_NAME], amtText: amountText(amt, unit), prep: g[3] || '', staple: d[I_STAPLE], note: d[I_NOTE] };
+        var key = g[0], d = ING[key] || [key, 'plant', '', key, 0, '', {}];
+        var amt = A.scale(g[1], g[2], f), unit = g[2];
+        var line = { k: k, key: key, name: d[I_NAME], amtText: f === 1 ? A.amountText(amt, unit) : A.kitchenText(g[1] == null ? null : g[1] * f, unit), prep: g[3] || '', pantry: d[I_STAPLE], note: d[I_NOTE], on: true };
         if (d[I_STAPLE] === 2) { line.skip = true; return line; }
+        if (first[key] != null) { line.dup = first[key]; return line; }
+        first[key] = k;
+        line.needText = parts[key].map(function (p) { return f === 1 ? A.amountText(p[0], p[1]) : A.kitchenText(p[0], p[1]); }).join(' + ');
         var m = itemFor(key);
-        if (m) { var o = orderAmount(key, amt, unit, m.item); line.item = m.item; line.rematched = m.rematched; line.qty = o.qty; line.unit = o.unit; line.exact = o.exact; }
-        else { line.qty = 1; line.unit = 'piece'; }
-        line.on = !d[I_STAPLE];
+        if (!m) { line.asNote = true; return line; }
+        var o = A.orderFor(parts[key], m.item, d[I_CONV], m.item.count > 1), pk = A.packFor(m.item, d[I_CONV]);
+        line.item = m.item; line.rematched = m.rematched; line.qty = o.qty; line.unit = o.unit; line.exact = o.exact;
+        line.need = o.need; line.big = o.big; line.canPiece = m.item.count > 1 && !(pk && pk.per <= 1); line.packSize = o.pieceSize || '';
+        if (d[I_STAPLE] && o.exact && o.ratio >= SHELF_RATIO) { line.shelf = true; line.asNote = true; }
         return line;
       });
     }
-    function toOrderLines(r, lines, batches) {
-      var label = r[TITLE] + (batches > 1 ? ' ×' + batches : '');
-      return lines.filter(function (l) { return l.on && !l.skip; }).map(function (l) {
-        var said = 'Recipe: ' + label + ' (' + l.name + ', ' + l.amtText + ')';
-        if (l.item) return { sku: l.item.sku, qty: l.qty, unit: l.unit, recipe: r[TITLE], said: said };
-        return { sku: '', custom: l.name, qty: 1, unit: 'piece', recipe: r[TITLE], said: said, needText: l.amtText };
+    function toOrderLines(r, lines, servings) {
+      var label = r[TITLE] + ' (' + servings + ' servings)';
+      return lines.filter(function (l) { return l.on && !l.skip && l.dup == null; }).map(function (l) {
+        var said = 'Recipe: ' + label + ' (' + l.name + ', ' + l.needText + ')';
+        if (l.item && !l.asNote) return { sku: l.item.sku, qty: l.qty, unit: l.unit, recipe: r[TITLE], said: said };
+        return { kind: 'note', sku: '', custom: l.name, qty: 1, unit: 'piece', needText: l.needText, recipe: r[TITLE],
+          said: said + (l.shelf ? '. Pantry item: Driscoll\'s sells it only as #' + l.item.sku + ' ' + D.packText(l.item) : (l.pantry ? '. Pantry item: not' : '. Not') + ' on the Driscoll\'s list') };
       });
     }
 
@@ -2618,26 +2717,51 @@ var DFORecipes = (function () {
         if (state.halal && !(r[FLAGS] & 1)) return false;
         if (state.veg && !(r[FLAGS] & 2)) return false;
         if (state.quick && r[MIN] > 30) return false;
+        if (state.nonuts && r[FLAGS] & (F_NUTS | F_PEANUTS)) return false;
         for (var i = 0; i < qs.length; i++) if (!new RegExp('\\b' + qs[i]).test(r.search)) return false;
         return true;
       });
       if (qs.length) {
         list.forEach(function (r) { r.rank = qs.filter(function (q) { return new RegExp('\\b' + q).test(r.titleN); }).length; });
         list.sort(function (a, b) { return b.rank - a.rank || a.titleN.localeCompare(b.titleN); });
-      } else list.sort(function (a, b) { return a.mix - b.mix; });
+      } else list.sort(function (a, b) { return (b[SERVES] >= 80) - (a[SERVES] >= 80) || a.mix - b.mix; }); // written for a crowd first
       return list;
     }
     function countText(n) {
       var bits = [];
-      if (state.halal) bits.push('halal'); if (state.veg) bits.push('vegetarian');
+      if (state.halal) bits.push('halal-ingredient'); if (state.veg) bits.push('vegetarian'); if (state.nonuts) bits.push('no-nut');
       if (state.cuisine) bits.push(state.cuisine);
       var noun = state.course ? state.course.toLowerCase() + ' recipe' : 'recipe';
       return n.toLocaleString() + ' ' + (bits.length ? bits.join(' ') + ' ' : '') + noun + (n === 1 ? '' : 's') + (state.quick ? ' in 30 minutes or less' : '') + (state.q ? ' for "' + state.q + '"' : '');
     }
     function chip(label, attr, on) { return '<button type="button" class="rk-chip' + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + !!on + '">' + esc(label) + '</button>'; }
+    function allergens(r) { return ALLERGENS.filter(function (a) { return r[FLAGS] & a[0]; }).map(function (a) { return a[1]; }).join(', '); }
+    function hasMeat(r) { return r[INGS].some(function (g) { return ING[g[0]] && ING[g[0]][I_DIET] === 'halal'; }); }
+    function sourceLine(r) { // where the recipe comes from: ~ checked against the same dish, ≈ against a close relative, |Name first adapted from Name
+      var p = String(r[SRC]).replace(/^[~≈]/, '').split('|'), k = String(r[SRC])[0];
+      if (!r[URL]) return 'A traditional recipe, written for this class.';
+      var a = '<a href="' + esc(r[URL]) + '" target="_blank" rel="noopener">' + esc(p[0]) + '</a>.';
+      var near = k === '≈' ? 'a close relative: ' : '';
+      if (p[1]) return 'Written for this class, adapted from a recipe by ' + esc(p[1].replace(/\.$/, '')) + ' and checked against ' + near + a;
+      return k === '~' || near ? 'A traditional recipe, written for this class and checked against ' + near + a : 'Written for this class, adapted from a recipe by ' + a;
+    }
+    function cookTo(r) { // safe inside temperatures for what's in this recipe
+      var has = function (re) { return r[INGS].some(function (g) { return re.test(g[0]); }); };
+      return [[/^chicken/, 'chicken 165°F'], [/^ground-beef/, 'ground beef 160°F'], [/^beef-st/, 'beef pieces 145°F, or longer until tender'], [/^pork-/, 'pork 150°F'], [/^(cod|catfish|tilapia|whiting|salmon|snapper|shrimp|crab|salt-cod)$/, 'fish and shellfish 145°F'], [/^eggs$/, 'eggs 160°F, or until firm']]
+        .filter(function (x) { return has(x[0]); }).map(function (x) { return x[1]; }).join('; ');
+    }
     function badges(r) {
-      return (r[FLAGS] & 1 ? '<span class="rk-badge halal">Halal</span>' : '') + (r[FLAGS] & 2 ? '<span class="rk-badge veg">Vegetarian</span>' : '') +
+      return (r[FLAGS] & 1 ? '<span class="rk-badge halal">Halal ingredients</span>' : '') + (r[FLAGS] & 2 ? '<span class="rk-badge veg">Vegetarian</span>' : '') +
+        (r[FLAGS] & F_PORK ? '<span class="rk-badge pork">Contains pork</span>' : '') +
+        (allergens(r) ? '<span class="rk-badge allergy">Allergens: ' + allergens(r) + '</span>' : '') +
         (r[AHEAD] ? '<span class="rk-badge ahead">Prep before class</span>' : '');
+    }
+    /** A recipe for 6 can't be cooked for 100 in one pot: split the class into teams of about 12 servings. null when it isn't needed. */
+    function teams(r, sv) {
+      if (r[SERVES] > 20 || sv < 24 || sv / r[SERVES] < 2.5) return null;
+      var n = Math.max(2, Math.round(sv / 12)), x = Math.round(sv / n / r[SERVES] * 2) / 2 || 0.5;
+      if (n * x * r[SERVES] < sv) n = Math.ceil(sv / (x * r[SERVES])); // enough teams that everyone eats
+      return { n: n, x: x, say: x === 1 ? 'Each team makes the recipe as written.' : x === 0.5 ? 'Each team makes about half the recipe, so halve the amounts in the steps.' : x === 2 ? 'Each team doubles the recipe, so double the amounts in the steps.' : 'Each team makes about ' + String(x).replace('.5', '½') + ' times the recipe, so multiply the amounts in the steps by ' + String(x).replace('.5', '½') + '.' };
     }
 
     function render() {
@@ -2656,11 +2780,16 @@ var DFORecipes = (function () {
         STUDENT_CUISINES.filter(function (c) { return counts[c]; }).map(function (c) { return chip(c, 'data-cuisine="' + esc(c) + '"', state.cuisine === c); }).join('') +
         chip(otherOn ? state.cuisine : 'More', 'data-more="1"', otherOn || state.more) + '</div>' +
         (state.more ? '<div class="rk-wrap">' + others.map(function (c) { return chip(c + ' (' + counts[c] + ')', 'data-cuisine="' + esc(c) + '"', state.cuisine === c); }).join('') + '</div>' : '') +
-        '<div class="rk-wrap">' + chip('Halal', 'data-flag="halal"', state.halal) + chip('Vegetarian', 'data-flag="veg"', state.veg) +
-        chip('30 min or less', 'data-flag="quick"', state.quick) +
+        '<div class="rk-wrap">' + chip('Halal ingredients', 'data-flag="halal"', state.halal) + chip('Vegetarian', 'data-flag="veg"', state.veg) +
+        chip('30 min or less', 'data-flag="quick"', state.quick) + chip('No nuts', 'data-flag="nonuts"', state.nonuts) +
         '<select id="rcourse" class="rk-select" aria-label="Kind of dish"><option value="">Any dish</option>' +
         COURSES.map(function (c) { return '<option' + (state.course === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' +
-        (state.q || state.cuisine || state.course || state.halal || state.veg || state.quick ? '<button type="button" class="rk-link" id="rclear">Clear</button>' : '') + '</div>' +
+        (state.q || state.cuisine || state.course || state.halal || state.veg || state.quick || state.nonuts ? '<button type="button" class="rk-link" id="rclear">Clear</button>' : '') + '</div>' +
+        '<div class="rk-wrap"><label for="rserv"><b>Order for</b></label><select id="rserv" class="rk-select" aria-label="Servings to order for">' +
+        '<option value="0"' + (state.servings ? '' : ' selected') + '>Each recipe\'s own size</option>' +
+        SERVE_OPTS.concat(state.servings && SERVE_OPTS.indexOf(state.servings) < 0 ? [state.servings] : []).sort(function (a, b) { return a - b; }).map(function (n) {
+          return '<option value="' + n + '"' + (state.servings === n ? ' selected' : '') + '>' + n + ' servings</option>'; }).join('') + '</select></div>' +
+        (state.nonuts ? '<p class="rk-mute sm">These recipes don\'t call for peanuts or tree nuts. Check every package label too.</p>' : '') +
         '<p class="rk-mute" id="rcount">' + (list.length ? esc(countText(list.length)) : 'No recipes match. Try fewer words, clear the filters, or request a kit below.') + '</p></div>';
       var shown = list.slice(0, state.shown);
       mount.innerHTML = '<div class="rk">' + head + '<div class="rk-list">' + shown.map(cardHTML).join('') +
@@ -2671,69 +2800,93 @@ var DFORecipes = (function () {
     function cardHTML(r) {
       var a = added[r[ID]];
       return '<article class="rk-card" data-id="' + r[ID] + '">' +
-        '<div class="rk-top"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + '</span><span class="rk-mute">' + r[MIN] + ' min · serves ' + r[SERVES] + '</span></div>' +
+        '<div class="rk-top"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + '</span><span class="rk-mute">' + r[MIN] + ' min · written for ' + r[SERVES] + '</span></div>' +
         '<div><h3>' + esc(r.t.name) + '</h3>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
         '<div class="rk-badges">' + badges(r) + '</div>' +
-        '<p class="rk-about">' + esc(r[ABOUT]) + '</p><p class="rk-mute">' + esc(stock(r)) + '</p>' + (r.cost || (r.cost = costText(plan(r, 1))) ? '<p class="rk-mute rk-cost">' + r.cost + ' to order</p>' : '') +
+        '<p class="rk-about">' + esc(r[ABOUT]) + '</p><p class="rk-mute">' + esc(about(r).stock) + '</p>' + (about(r).cost ? '<p class="rk-mute rk-cost">' + about(r).cost + ' to order</p>' : '') +
         (a ? '<div class="rk-added"><span>' + esc(a.text) + '</span><button type="button" data-undo="1">Undo</button></div>' :
-          '<div class="rk-btns"><button type="button" class="rk-btn" data-quick="1">Add all ingredients</button><button type="button" class="rk-btn2" data-open="1">See recipe and amounts</button></div>') +
+          '<div class="rk-btns"><button type="button" class="rk-btn" data-quick="1">Add all for ' + servingsFor(r) + ' servings</button><button type="button" class="rk-btn2" data-open="1">See recipe and amounts</button></div>') +
         '</article>';
     }
     function byId(id) { for (var i = 0; i < R.length; i++) if (R[i][ID] === id) return R[i]; return null; }
 
-    function addRecipe(r, lines, batches) {
-      var ol = toOrderLines(r, lines, batches);
+    function addRecipe(r, lines, servings) {
+      var ol = toOrderLines(r, lines, servings);
       if (!ol.length) return null;
-      var token = opts.onAdd(ol, r[TITLE]);
-      var text = 'Added ' + ol.length + ' item' + (ol.length === 1 ? '' : 's') + ' to My list';
+      var token = opts.onAdd(ol, r.t.name + ' (' + servings + ' servings)');
+      var notes = ol.filter(function (x) { return x.kind === 'note'; }).length, items = ol.length - notes;
+      var text = 'Added ' + items + ' item' + (items === 1 ? '' : 's') + (notes ? ' and ' + notes + ' note' + (notes === 1 ? '' : 's') : '') + ' for ' + servings + ' servings';
       added[r[ID]] = { token: token, text: text };
       return text;
     }
 
     // ---------- one recipe ----------
-    var cur = null; // {r, batches, lines}
+    var cur = null; // {r, servings, lines}
+    function rowHTML(l) {
+      if (l.dup != null) return '<li class="rk-ing note" data-k="' + l.k + '"><div class="rk-ingb"><div><b>' + esc(l.name) + '</b> <span class="rk-mute">' + esc(l.amtText) + (l.prep ? ', ' + esc(l.prep) : '') + '</span></div><div class="rk-mute sm">Included with the ' + esc(l.name.toLowerCase()) + ' above.</div></div></li>';
+      var it = l.item, cls = 'rk-ing' + (l.asNote ? ' note' : '') + (l.on ? '' : ' off');
+      var head = '<div><b>' + esc(l.name) + '</b> <span class="rk-mute">' + esc(l.amtText) + (l.prep ? ', ' + esc(l.prep) : '') + '</span></div>';
+      var body = '', warn = [];
+      if (l.asNote) {
+        var one = l.shelf ? (l.canPiece && it.size ? String(it.size).toLowerCase() + ' pack' : String(D.packText(it)).replace(/^Case = /i, '') + ' case') : '';
+        body = '<div class="rk-mute sm">' + (l.shelf ? 'Pantry item. Driscoll\'s sells it only by the ' + esc(one) + ', far more than this recipe needs, so it goes on the order as a note: ' :
+          (l.pantry ? 'Pantry item, not' : 'Not') + ' on the Driscoll\'s list. It goes on the order as a note: ') + '<b>' + esc(l.needText) + '</b>.</div>' +
+          (l.shelf ? '<button type="button" class="rk-link sm" data-full="1">Order one ' + esc(one) + ' instead</button>' : '');
+      } else {
+        body = '<div class="rk-mute sm">' + esc(it.storage) + ' · ' + esc(it.name) + ' · ' + esc(D.packText(it)) + ' · #' + esc(it.sku) + '</div>';
+        if (l.need) body += '<div class="rk-mute sm">You need about ' + esc(l.need) + (l.big ? '. The smallest order is ' + (l.unit === 'case' ? 'a case (' + esc(D.packText(it)) + ')' : 'one ' + esc(l.packSize)) : '') + '.</div>';
+        if (l.note) warn.push(l.note); if (l.rematched) warn.push('Closest item in this month\'s catalog');
+        if (!l.exact) warn.push('Check the amount');
+        if (l.pantry) warn.push('Pantry item. Untick it if the kitchen has it.');
+        body += '<div class="rk-qtyrow"><button type="button" data-step="-1" aria-label="One less">−</button>' +
+          '<input type="number" min="0.5" step="0.5" inputmode="decimal" value="' + esc(D.fmtQty(l.qty)) + '" data-qty="1" aria-label="How many">' +
+          '<button type="button" data-step="1" aria-label="One more">+</button>' +
+          '<select data-unit="1" aria-label="Case or piece"><option value="case"' + (l.unit !== 'piece' ? ' selected' : '') + '>Case</option>' +
+          (l.canPiece ? '<option value="piece"' + (l.unit === 'piece' ? ' selected' : '') + '>Piece</option>' : '') + '</select></div>';
+      }
+      return '<li class="' + cls + '" data-k="' + l.k + '"><input type="checkbox" data-on="1"' + (l.on ? ' checked' : '') + ' aria-label="' + (l.asNote ? 'Add a note for ' : 'Order ') + esc(l.name) + '">' +
+        '<div class="rk-ingb">' + head + body + (warn.length ? '<div class="rk-warnsm">' + esc(warn.join(' · ')) + '</div>' : '') + '</div></li>';
+    }
     function renderOne() {
       var r = byId(state.open); if (!r) { state.view = 'list'; return render(); }
-      if (!cur || cur.r !== r || cur.batches !== state.batches) cur = { r: r, batches: state.batches, lines: plan(r, state.batches) };
+      var sv = state.oneServ || servingsFor(r);
+      if (!cur || cur.r !== r || cur.servings !== sv) cur = { r: r, servings: sv, lines: plan(r, sv) };
       var lines = cur.lines, a = added[r[ID]];
-      var onCount = lines.filter(function (l) { return l.on && !l.skip; }).length;
+      var live = lines.filter(function (l) { return l.on && !l.skip && l.dup == null; });
+      var nNotes = live.filter(function (l) { return l.asNote; }).length, nItems = live.length - nNotes;
       var skips = lines.filter(function (l) { return l.skip; }).map(function (l) { return l.name; });
-      var ingHTML = lines.filter(function (l) { return !l.skip; }).map(function (l) {
-        var it = l.item, canPiece = it && it.count > 1;
-        var cls = 'rk-ing' + (!it ? ' note' : '') + (l.on ? '' : ' off');
-        var where = it ? '<div class="rk-mute sm">' + esc(it.storage) + ' · ' + esc(it.name) + ' · ' + esc(D.packText(it)) + ' · #' + esc(it.sku) + '</div>' :
-          '<div class="rk-mute sm">Not in the Driscoll\'s list. Goes to the order desk as a note.</div>';
-        var warn = [];
-        if (it && l.note) warn.push(l.note); if (l.rematched) warn.push('Closest item in this month\'s catalog');
-        if (it && !l.exact) warn.push('Check the amount');
-        if (l.staple) warn.push('Most kitchens have this. Tick it to order it.');
-        return '<li class="' + cls + '" data-k="' + l.k + '"><input type="checkbox" data-on="1"' + (l.on ? ' checked' : '') + ' aria-label="Order ' + esc(l.name) + '">' +
-          '<div class="rk-ingb"><div><b>' + esc(l.name) + '</b> <span class="rk-mute">' + esc(l.amtText) + (l.prep ? ', ' + esc(l.prep) : '') + '</span></div>' + where +
-          (warn.length ? '<div class="rk-warnsm">' + esc(warn.join(' · ')) + '</div>' : '') +
-          (it ? '<div class="rk-qtyrow"><button type="button" data-step="-1" aria-label="One less">−</button>' +
-            '<input type="number" min="0.5" step="0.5" inputmode="decimal" value="' + esc(D.fmtQty(l.qty)) + '" data-qty="1" aria-label="How many">' +
-            '<button type="button" data-step="1" aria-label="One more">+</button>' +
-            '<select data-unit="1" aria-label="Case or piece"><option value="case"' + (l.unit !== 'piece' ? ' selected' : '') + '>Case</option>' +
-            (canPiece ? '<option value="piece"' + (l.unit === 'piece' ? ' selected' : '') + '>Piece</option>' : '') + '</select></div>' : '') +
-          '</div></li>';
-      }).join('');
+      var pantryNote = function (l) { var x = l.dup != null ? lines[l.dup] : l; return x.asNote && x.pantry; };
+      var orderRows = lines.filter(function (l) { return !l.skip && !pantryNote(l); }).map(rowHTML).join('');
+      var noteRows = lines.filter(function (l) { return !l.skip && pantryNote(l); }).map(rowHTML).join('');
+      var tm = teams(r, sv);
+      var scaled = sv !== r[SERVES] ? 'The recipe was written for ' + r[SERVES] + ' servings. Amounts below are for ' + sv + '; the steps keep the recipe\'s own amounts.' : 'Amounts are the recipe\'s own.';
       mount.innerHTML = '<div class="rk"><button type="button" class="rk-back" id="rback">' + ICON_BACK + 'All recipes</button>' +
         '<article class="rk-one"><span class="rk-kicker">' + esc(r[CUISINE]) + ' · ' + esc(r[COURSE]) + ' · ' + esc(r[LEVEL]) + '</span>' +
         '<div><h2>' + esc(r.t.name) + '</h2>' + (r.t.english ? '<p class="rk-sub">' + esc(r.t.english) + '</p>' : '') + '</div>' +
         '<div class="rk-badges">' + badges(r) + '<span class="rk-badge plain">' + r[MIN] + ' min in class</span></div>' +
         '<p>' + esc(r[ABOUT]) + '</p>' +
         (r[AHEAD] ? '<p class="rk-ahead"><b>Before class:</b> ' + esc(r[AHEAD]) + '</p>' : '') +
-        '<div class="rk-batch"><div><b>How many batches?</b><div class="rk-mute sm">Each batch serves ' + r[SERVES] + '</div></div><div class="rk-qtyrow">' +
-        '<button type="button" data-batch="-1" aria-label="One less batch">−</button><input type="number" min="1" max="20" step="1" value="' + state.batches + '" id="rbatches" aria-label="Batches">' +
-        '<button type="button" data-batch="1" aria-label="One more batch">+</button></div></div>' +
-        '<h3>What to order</h3><p class="rk-mute sm">Amounts are worked out from the case sizes. Untick anything you already have.</p>' +
-        '<ul class="rk-ings">' + ingHTML + '</ul>' + (skips.length ? '<p class="rk-mute sm">' + esc(skips.join(', ')) + ': no need to order.</p>' : '') +
+        '<div class="rk-batch"><div><b>How many servings?</b><div class="rk-mute sm">' + esc(scaled) + '</div></div><div class="rk-qtyrow">' +
+        '<button type="button" data-serv="-1" aria-label="One less serving">−</button><input type="number" min="1" max="300" step="1" inputmode="numeric" value="' + sv + '" id="rservings" aria-label="Servings">' +
+        '<button type="button" data-serv="1" aria-label="One more serving">+</button></div></div>' +
+        (tm ? '<p class="rk-tip" id="rteams"><b>Cooking for ' + sv + ':</b> split the class into ' + tm.n + ' teams. ' + tm.say + ' The cooking times fit a team\'s batch, not one giant pot.</p>' : '') +
+        '<h3>What to order</h3><p class="rk-mute sm">Pieces where Driscoll\'s sells single pieces, cases where it doesn\'t. Untick anything you already have.</p>' +
+        '<ul class="rk-ings">' + orderRows + '</ul>' +
+        (noteRows ? '<h3>Pantry notes</h3><p class="rk-mute sm">Spices and other pantry items go on the order as notes with the amount, for the order desk.</p><ul class="rk-ings">' + noteRows + '</ul>' : '') +
+        (skips.length ? '<p class="rk-mute sm">' + esc(skips.join(', ')) + ': no need to order.</p>' : '') +
         '<h3>Steps</h3><ol class="rk-steps">' + r[STEPS].map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+        '<p class="rk-mute" id="rtime">' + (r[MIN] <= CLASS - 10 ? 'Food is ready by about minute ' + r[MIN] + ', which leaves ' + (CLASS - r[MIN]) + ' minutes to clean up.' : 'This takes about ' + r[MIN] + ' of the ' + CLASS + ' minutes in class. Do as much as you can before class, and wash up as you go.') + '</p>' +
+        (r[JOBS] && r[JOBS].length ? '<h3>Student jobs</h3><ul class="rk-steps" id="rjobs">' + r[JOBS].map(function (j) { var c = j.indexOf(': '); return '<li><b>' + esc(j.slice(0, c)) + ':</b> ' + esc(j.slice(c + 2)) + '</li>'; }).join('') + '</ul>' : '') +
+        (r[PLANB] ? '<p class="rk-ahead" id="rplanb"><b>If the prep didn\'t happen:</b> ' + esc(r[PLANB]) + '</p>' : '') +
         (r[TIP] ? '<p class="rk-tip"><b>Tip:</b> ' + esc(r[TIP]) + '</p>' : '') +
-        '<p class="rk-mute sm">' + (r[URL] ? 'Written for this class, adapted from a recipe by <a href="' + esc(r[URL]) + '" target="_blank" rel="noopener">' + esc(r[SRC]) + '</a>.' : 'A traditional recipe, written for this class.') + '</p>' +
+        (r[CHANGED] ? '<p class="rk-changed" id="rchanged"><b>' + (r[URL] && r[SRC][0] === '≈' ? 'How ours is different:' : 'Changed from the original:') + '</b> ' + esc(r[CHANGED]) + '</p>' : '') +
+        '<p class="rk-changed" id="rallergy"><b>Allergy check:</b> ' + (allergens(r) ? 'this recipe has ' + allergens(r) + '. ' : 'none of the nine major allergens are in the ingredient list. ') + 'Ask about allergies before you start, and read every package label.</p>' +
+        (r[FLAGS] & F_HALAL && hasMeat(r) ? '<p class="rk-changed" id="rhalal"><b>Halal:</b> the meat on this list is sold as halal. Check the box for the halal mark when it comes in, and keep it away from pork, including pans and knives.</p>' : '') +
+        (cookTo(r) || ['Drink', 'Dessert', 'Bread'].indexOf(r[COURSE]) < 0 || /cook|boil|simmer|roast/i.test(r[AHEAD]) ? '<p class="rk-changed" id="rsafe"><b>Food safety:</b> keep hot food at 140°F or hotter and cold food at 41°F or colder. To save cooked food, or to cook ahead, spread it in shallow pans and cool it from 140°F to 70°F within 2 hours, then to 41°F within 4 more. Reheat to 165°F.' + (cookTo(r) ? ' <b>Cook to:</b> ' + cookTo(r) + '.' : '') + '</p>' : '') +
+        '<p class="rk-mute sm" id="rsource">' + sourceLine(r) + '</p>' +
         '</article><div class="rk-sticky"><p class="rk-mute rk-cost" id="rcost" style="margin:0 0 8px;text-align:center">' + costText(lines) + '</p>' +
         (a ? '<div class="rk-added"><span>' + esc(a.text) + '</span><button type="button" data-undo1="1">Undo</button></div>' :
-          '<button type="button" class="rk-btn" id="raddall"' + (onCount ? '' : ' disabled') + '>Add ' + onCount + ' item' + (onCount === 1 ? '' : 's') + ' to My list</button>') +
+          '<button type="button" class="rk-btn" id="raddall"' + (live.length ? '' : ' disabled') + '>Add ' + nItems + ' item' + (nItems === 1 ? '' : 's') + (nNotes ? ' and ' + nNotes + ' note' + (nNotes === 1 ? '' : 's') : '') + ' to My list</button>') +
         '</div></div>';
     }
     function reCost() { var p = mount.querySelector('#rcost'); if (p && cur) p.innerHTML = costText(cur.lines); }
@@ -2785,12 +2938,16 @@ var DFORecipes = (function () {
       }).catch(function (e) { reqMsg = e.message; reqErr = true; renderRequest(); });
     }
 
+    function setServ(n) {
+      n = Math.max(1, Math.min(300, Math.round(n) || 1));
+      state.oneServ = n; state.servings = n; saveServings(n); cur = null; render();
+    }
     // ---------- events ----------
     function go(view) { state.view = view; render(); mount.scrollIntoView({ block: 'start' }); }
     mount.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.id === 'rgo') { state.q = mount.querySelector('#rq').value; state.shown = PAGE; render(); return; }
-      if (b.id === 'rclear') { state = Object.assign(state, { q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, shown: PAGE, more: false }); render(); return; }
+      if (b.id === 'rclear') { state = Object.assign(state, { q: '', cuisine: '', course: '', halal: false, veg: false, quick: false, nonuts: false, shown: PAGE, more: false }); render(); return; }
       if (b.id === 'rmore') { state.shown += PAGE; render(); return; }
       if (b.dataset.cuisine != null) { state.cuisine = b.dataset.cuisine; state.shown = PAGE; if (STUDENT_CUISINES.indexOf(state.cuisine) >= 0 || !state.cuisine) state.more = false; render(); return; }
       if (b.dataset.more) { state.more = !state.more; render(); return; }
@@ -2800,15 +2957,16 @@ var DFORecipes = (function () {
       var card = b.closest('.rk-card');
       if (card) {
         var r = byId(card.dataset.id);
-        if (b.dataset.open) { state.open = r[ID]; state.batches = 1; cur = null; go('one'); return; }
-        if (b.dataset.quick) { addRecipe(r, plan(r, 1), 1); card.outerHTML = cardHTML(r); return; }
+        if (b.dataset.open) { state.open = r[ID]; state.oneServ = 0; cur = null; go('one'); return; }
+        if (b.dataset.quick) { var sv = servingsFor(r); addRecipe(r, plan(r, sv), sv); card.outerHTML = cardHTML(r); return; }
         if (b.dataset.undo) { opts.onUndo(added[r[ID]].token); delete added[r[ID]]; card.outerHTML = cardHTML(r); return; }
       }
       if (state.view !== 'one' || !cur) return;
-      if (b.dataset.batch) { state.batches = Math.max(1, Math.min(20, state.batches + (+b.dataset.batch))); render(); return; }
-      if (b.id === 'raddall') { addRecipe(cur.r, cur.lines, cur.batches); render(); return; }
+      if (b.dataset.serv) { setServ((state.oneServ || servingsFor(cur.r)) + (+b.dataset.serv)); return; }
+      if (b.id === 'raddall') { addRecipe(cur.r, cur.lines, cur.servings); render(); return; }
       if (b.dataset.undo1) { opts.onUndo(added[cur.r[ID]].token); delete added[cur.r[ID]]; render(); return; }
       var l = lineOf(b);
+      if (l && b.dataset.full) { l.asNote = false; l.shelf = false; l.on = true; render(); return; }
       if (l && b.dataset.step) {
         l.qty = Math.max(0.5, (parseFloat(l.qty) || 0) + parseFloat(b.dataset.step)); if (l.qty > 1 && l.qty % 1) l.qty = Math.round(l.qty);
         b.closest('li').querySelector('[data-qty]').value = D.fmtQty(l.qty); reCost();
@@ -2818,7 +2976,8 @@ var DFORecipes = (function () {
     mount.addEventListener('change', function (e) {
       var t = e.target;
       if (t.id === 'rcourse') { state.course = t.value; state.shown = PAGE; render(); return; }
-      if (t.id === 'rbatches') { var v = parseInt(t.value, 10); if (v > 0) { state.batches = Math.min(20, v); render(); } return; }
+      if (t.id === 'rserv') { state.servings = parseInt(t.value, 10) || 0; saveServings(state.servings); render(); return; }
+      if (t.id === 'rservings') { var v = parseInt(t.value, 10); if (v > 0) setServ(v); return; }
       var l = lineOf(t); if (!l) return;
       if (t.dataset.on) { l.on = t.checked; render(); return; }
       if (t.dataset.unit) { l.unit = t.value; reCost(); }
@@ -2831,10 +2990,10 @@ var DFORecipes = (function () {
       if (e.key === 'Enter' && e.target.id === 'rq') { e.preventDefault(); state.q = e.target.value; state.shown = PAGE; render(); }
     });
 
-    return { load: load, isReady: function () { return ready; }, resetMatches: function () { resolved = {}; R.forEach(function (r) { delete r.stock; delete r.cost; }); if (ready && state.view === 'list' && document.activeElement !== mount.querySelector('#rq')) render(); }, openRequests: function () { loadRequests(); go('request'); } };
+    return { load: load, isReady: function () { return ready; }, resetMatches: function () { resolved = {}; R.forEach(function (r) { delete r.info; }); if (ready && state.view === 'list' && document.activeElement !== mount.querySelector('#rq')) render(); }, openRequests: function () { loadRequests(); go('request'); } };
   }
 
-  return { Browser: Browser, orderAmount: orderAmount, sizeOf: sizeOf, amountText: amountText, goodStandIn: goodStandIn };
+  return { Browser: Browser, amountText: A.amountText, goodStandIn: goodStandIn };
 })();
 </script>
 
@@ -3407,9 +3566,9 @@ var DFORecipes = (function () {
           draft.push(same);
           return { id: same.id, qty: l.sku ? l.qty : 0, note: forText };
         }
-        var had = (same.note || '').indexOf(forText) >= 0;
+        var had = l.sku && (same.note || '').split('; ').indexOf(forText) >= 0; // a note's amount counts every time the recipe is added
         if (l.sku) same.qty = Math.round((Number(same.qty) + l.qty) * 100) / 100;
-        if (!had) same.note = ((same.note ? same.note + '; ' : '') + forText).slice(0, 300);
+        if (!had) same.note = ((same.note ? same.note + '; ' : '') + forText).slice(0, 900); // pantry amounts travel in the note
         same.said = ((same.said ? same.said + ' | ' : '') + l.said).slice(0, 300);
         return { id: same.id, qty: l.sku ? l.qty : 0, note: had ? '' : forText };
       });
@@ -3419,7 +3578,7 @@ var DFORecipes = (function () {
     onUndo: function (did) {
       did.forEach(function (a) {
         var l = draft.filter(function (x) { return x.id === a.id; })[0]; if (!l) return; // removed or already sent
-        if (a.note) l.note = String(l.note || '').split(a.note).join('').replace(/^(; )+|(; )+$/g, '').replace(/(; ){2,}/g, '; ');
+        if (a.note) { var parts = String(l.note || '').split('; '), at = parts.lastIndexOf(a.note); if (at >= 0) parts.splice(at, 1); l.note = parts.join('; '); }
         if (l.sku) l.qty = Math.round((Number(l.qty) - a.qty) * 100) / 100;
         if (l.sku ? l.qty <= 0 : l.recipe && !l.note) draft = draft.filter(function (x) { return x !== l; });
       });
